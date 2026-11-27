@@ -1,0 +1,115 @@
+{
+  "gcs_uri": "gs://usersim-trace-store-347838016394/tau2_calibrated_user/exhaustive_dataset_v1/",
+  "models": [
+    "gemini-2.5-flash",
+    "gemini-2.5-pro",
+    "claude-haiku-4-5",
+    "claude-sonnet-4-5",
+    "gpt-oss-120b"
+  ],
+  "option_a_counterfactuals": {
+    "num_contexts": 1000,
+    "cost_by_model": {
+      "gemini-2.5-flash": {
+        "calls": 1000,
+        "prompt_tokens": 771268,
+        "completion_tokens": 45015,
+        "cost_usd": 0.34391789999999983,
+        "errors": 0
+      },
+      "gemini-2.5-pro": {
+        "calls": 1000,
+        "prompt_tokens": 771268,
+        "completion_tokens": 28256,
+        "cost_usd": 1.2466449999999993,
+        "errors": 0
+      },
+      "claude-haiku-4-5": {
+        "calls": 1000,
+        "prompt_tokens": 837034,
+        "completion_tokens": 63469,
+        "cost_usd": 1.1543789999999985,
+        "errors": 0
+      },
+      "claude-sonnet-4-5": {
+        "calls": 1000,
+        "prompt_tokens": 837034,
+        "completion_tokens": 39120,
+        "cost_usd": 3.0979019999999995,
+        "errors": 0
+      },
+      "gpt-oss-120b": {
+        "calls": 1000,
+        "prompt_tokens": 829150,
+        "completion_tokens": 319977,
+        "cost_usd": 0.18981521999999998,
+        "errors": 0
+      }
+    },
+    "total_cost_usd": 6.0327
+  },
+  "option_b_rollouts": {
+    "num_scenarios": 200,
+    "cost_by_model": {
+      "gemini-2.5-flash": {
+        "rollouts": 200,
+        "user_turns": 1658,
+        "cost_usd": 1.7520796999999995,
+        "errors": 0
+      },
+      "gemini-2.5-pro": {
+        "rollouts": 200,
+        "user_turns": 1437,
+        "cost_usd": 3.2632672999999994,
+        "errors": 0
+      },
+      "claude-haiku-4-5": {
+        "rollouts": 200,
+        "user_turns": 1848,
+        "cost_usd": 4.827974600000001,
+        "errors": 0
+      },
+      "claude-sonnet-4-5": {
+        "rollouts": 200,
+        "user_turns": 1702,
+        "cost_usd": 9.950281300000006,
+        "errors": 0
+      },
+      "gpt-oss-120b": {
+        "rollouts": 200,
+        "user_turns": 1700,
+        "cost_usd": 2.2793484999999998,
+        "errors": 0
+      }
+    },
+    "total_cost_usd": 22.073
+  },
+  "unified_trajectory_bank": {
+    "abcd_train": 8034,
+    "abcd_dev": 1004,
+    "abcd_test": 1004,
+    "realusersim_test": 0,
+    "tau2_final": 10832,
+    "tau2_day1_live": 88,
+    "option_b_rollouts": 1000
+  },
+  "features_and_embeddings": {
+    "num_features": 113,
+    "num_counterfactual_rows": 6000,
+    "num_rollout_user_turns": 8345,
+    "embeddings": {
+      "gemini/text-embedding-004": {
+        "num_unique": 5718,
+        "dim": 768
+      },
+      "gemini/gemini-embedding-001": {
+        "num_unique": 5718,
+        "dim": 3072
+      },
+      "local/char-ngram-256": {
+        "num_unique": 5718,
+        "dim": 256
+      }
+    }
+  }
+}

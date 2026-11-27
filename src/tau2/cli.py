@@ -621,6 +621,10 @@ def run_intro():
     cmd_table.add_row(
         "tau2 evaluate-trajs <paths>", "Re-evaluate trajectories and recompute rewards"
     )
+    cmd_table.add_row(
+        "tau2 user-fidelity <paths>",
+        "Score user simulator fidelity (D1-D6 + multi-embedding geometry)",
+    )
     cmd_table.add_row("tau2 submit prepare", "Prepare a leaderboard submission")
     cmd_table.add_row("tau2 submit validate", "Validate a submission directory")
     cmd_table.add_row("tau2 check-data", "Verify data directory is set up correctly")
@@ -1140,8 +1144,15 @@ def main():
     leaderboard_parser.set_defaults(func=lambda args: run_leaderboard(args))
 
     from tau2.scripts.leaderboard.cli import add_submit_args
+    from tau2.scripts.user_fidelity_cli import add_user_fidelity_args
 
     add_submit_args(subparsers.add_parser("submit", help="Leaderboard submissions"))
+    add_user_fidelity_args(
+        subparsers.add_parser(
+            "user-fidelity",
+            help="Evaluate user simulator behavioral & embedding fidelity against human baselines",
+        )
+    )
 
     # Convert results format command
     convert_parser = subparsers.add_parser(

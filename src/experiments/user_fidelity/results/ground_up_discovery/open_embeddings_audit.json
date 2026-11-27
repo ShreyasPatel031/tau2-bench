@@ -1,0 +1,84 @@
+{
+  "models": {
+    "BAAI/bge-base-en-v1.5": {
+      "dim": 768,
+      "num_matched_contexts": 350,
+      "ss_fractions": {
+        "universal_mean_shift_pct": 1.75,
+        "between_llm_family_pct": 0.53,
+        "context_dependent_human_sim_pct": 66.43,
+        "within_context_model_residual_pct": 31.28
+      },
+      "c2st_auroc_raw": 0.6779,
+      "c2st_auroc_orthogonalized_to_d1_d4": 0.4741,
+      "per_model_mmd_vs_human": {
+        "claude-haiku-4-5": 0.04977,
+        "claude-sonnet-4-5": 0.0,
+        "gemini-2.5-flash": 0.0,
+        "gemini-2.5-pro": 0.0,
+        "gpt-oss-120b": 0.06518
+      },
+      "encode_seconds": 555.4
+    },
+    "Snowflake/snowflake-arctic-embed-m-v1.5": {
+      "dim": 768,
+      "num_matched_contexts": 350,
+      "ss_fractions": {
+        "universal_mean_shift_pct": 1.61,
+        "between_llm_family_pct": 0.72,
+        "context_dependent_human_sim_pct": 64.68,
+        "within_context_model_residual_pct": 32.98
+      },
+      "c2st_auroc_raw": 0.6804,
+      "c2st_auroc_orthogonalized_to_d1_d4": 0.4847,
+      "per_model_mmd_vs_human": {
+        "claude-haiku-4-5": 0.0456,
+        "claude-sonnet-4-5": 0.0,
+        "gemini-2.5-flash": 0.0,
+        "gemini-2.5-pro": 0.0,
+        "gpt-oss-120b": 0.07535
+      },
+      "encode_seconds": 558.4
+    },
+    "Qwen/Qwen3-Embedding-0.6B": {
+      "dim": 1024,
+      "num_matched_contexts": 350,
+      "ss_fractions": {
+        "universal_mean_shift_pct": 0.98,
+        "between_llm_family_pct": 0.32,
+        "context_dependent_human_sim_pct": 69.27,
+        "within_context_model_residual_pct": 29.42
+      },
+      "c2st_auroc_raw": 0.6727,
+      "c2st_auroc_orthogonalized_to_d1_d4": 0.4431,
+      "per_model_mmd_vs_human": {
+        "claude-haiku-4-5": 0.0,
+        "claude-sonnet-4-5": 0.0,
+        "gemini-2.5-flash": 0.0,
+        "gemini-2.5-pro": 0.0,
+        "gpt-oss-120b": 0.03793
+      },
+      "encode_seconds": 2933.0
+    }
+  },
+  "cross_embedding_mmd_rank_agreement": [
+    {
+      "emb_a": "BAAI/bge-base-en-v1.5",
+      "emb_b": "Snowflake/snowflake-arctic-embed-m-v1.5",
+      "spearman_rho_mmd_5llms": 1.0,
+      "p_value": 0.0
+    },
+    {
+      "emb_a": "BAAI/bge-base-en-v1.5",
+      "emb_b": "Qwen/Qwen3-Embedding-0.6B",
+      "spearman_rho_mmd_5llms": 0.7906,
+      "p_value": 0.1114
+    },
+    {
+      "emb_a": "Snowflake/snowflake-arctic-embed-m-v1.5",
+      "emb_b": "Qwen/Qwen3-Embedding-0.6B",
+      "spearman_rho_mmd_5llms": 0.7906,
+      "p_value": 0.1114
+    }
+  ]
+}

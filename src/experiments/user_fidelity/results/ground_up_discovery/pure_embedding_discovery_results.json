@@ -1,0 +1,1372 @@
+{
+  "step1_embedding_hh_noise_floor": {
+    "BAAI/bge-base-en-v1.5": {
+      "dim": 768,
+      "hh_noise_floor": {
+        "d_emb_mean": 0.1065,
+        "d_emb_p99": 0.1467,
+        "mmd_mean": 0.0115,
+        "mmd_p99": 0.0632,
+        "c2st_auroc_mean": 0.4949
+      },
+      "human_vs_sim_observed": {
+        "d_emb": 0.0771,
+        "ratio_to_hh_p99_d": 0.53,
+        "mmd": 0.0,
+        "ratio_to_hh_p99_mmd": 0.0,
+        "c2st_auroc": 0.6806
+      }
+    },
+    "Snowflake/snowflake-arctic-embed-m-v1.5": {
+      "dim": 768,
+      "hh_noise_floor": {
+        "d_emb_mean": 0.1083,
+        "d_emb_p99": 0.159,
+        "mmd_mean": 0.0153,
+        "mmd_p99": 0.0802,
+        "c2st_auroc_mean": 0.5082
+      },
+      "human_vs_sim_observed": {
+        "d_emb": 0.0744,
+        "ratio_to_hh_p99_d": 0.47,
+        "mmd": 0.0,
+        "ratio_to_hh_p99_mmd": 0.0,
+        "c2st_auroc": 0.7002
+      }
+    },
+    "Qwen/Qwen3-Embedding-0.6B": {
+      "dim": 1024,
+      "hh_noise_floor": {
+        "d_emb_mean": 0.1058,
+        "d_emb_p99": 0.1344,
+        "mmd_mean": 0.0074,
+        "mmd_p99": 0.0544,
+        "c2st_auroc_mean": 0.5198
+      },
+      "human_vs_sim_observed": {
+        "d_emb": 0.0736,
+        "ratio_to_hh_p99_d": 0.55,
+        "mmd": 0.0,
+        "ratio_to_hh_p99_mmd": 0.0,
+        "c2st_auroc": 0.6766
+      }
+    },
+    "gemini/text-embedding-004": {
+      "dim": 768,
+      "hh_noise_floor": {
+        "d_emb_mean": 0.104,
+        "d_emb_p99": 0.1224,
+        "mmd_mean": 0.0081,
+        "mmd_p99": 0.0373,
+        "c2st_auroc_mean": 0.4976
+      },
+      "human_vs_sim_observed": {
+        "d_emb": 0.0771,
+        "ratio_to_hh_p99_d": 0.63,
+        "mmd": 0.0,
+        "ratio_to_hh_p99_mmd": 0.0,
+        "c2st_auroc": 0.7392
+      }
+    },
+    "gemini/gemini-embedding-001": {
+      "dim": 3072,
+      "hh_noise_floor": {
+        "d_emb_mean": 0.1087,
+        "d_emb_p99": 0.1302,
+        "mmd_mean": 0.0138,
+        "mmd_p99": 0.0474,
+        "c2st_auroc_mean": 0.5133
+      },
+      "human_vs_sim_observed": {
+        "d_emb": 0.0847,
+        "ratio_to_hh_p99_d": 0.65,
+        "mmd": 0.0,
+        "ratio_to_hh_p99_mmd": 0.0,
+        "c2st_auroc": 0.7644
+      }
+    },
+    "openai/text-embedding-3-small": {
+      "dim": 1536,
+      "hh_noise_floor": {
+        "d_emb_mean": 0.1044,
+        "d_emb_p99": 0.1236,
+        "mmd_mean": 0.0093,
+        "mmd_p99": 0.0414,
+        "c2st_auroc_mean": 0.4796
+      },
+      "human_vs_sim_observed": {
+        "d_emb": 0.0943,
+        "ratio_to_hh_p99_d": 0.76,
+        "mmd": 0.0245,
+        "ratio_to_hh_p99_mmd": 0.59,
+        "c2st_auroc": 0.7932
+      }
+    },
+    "openai/text-embedding-3-large": {
+      "dim": 3072,
+      "hh_noise_floor": {
+        "d_emb_mean": 0.1081,
+        "d_emb_p99": 0.1379,
+        "mmd_mean": 0.0121,
+        "mmd_p99": 0.0536,
+        "c2st_auroc_mean": 0.5022
+      },
+      "human_vs_sim_observed": {
+        "d_emb": 0.1151,
+        "ratio_to_hh_p99_d": 0.83,
+        "mmd": 0.0497,
+        "ratio_to_hh_p99_mmd": 0.93,
+        "c2st_auroc": 0.8299
+      }
+    }
+  },
+  "step2_organic_consensus_clusters_and_axes": {
+    "num_embedders_in_consensus": 7,
+    "embedders_used": [
+      "BAAI/bge-base-en-v1.5",
+      "Qwen/Qwen3-Embedding-0.6B",
+      "Snowflake/snowflake-arctic-embed-m-v1.5",
+      "gemini/gemini-embedding-001",
+      "gemini/text-embedding-004",
+      "openai/text-embedding-3-large",
+      "openai/text-embedding-3-small"
+    ],
+    "silhouette_by_k": {
+      "4": 0.0849,
+      "5": 0.0921,
+      "6": 0.0766,
+      "7": 0.0798,
+      "8": 0.0835
+    },
+    "selected_k": 5,
+    "cross_embedder_cluster_ari": [
+      {
+        "emb_a": "BAAI/bge-base-en-v1.5",
+        "emb_b": "Qwen/Qwen3-Embedding-0.6B",
+        "adjusted_rand_index": 0.1009
+      },
+      {
+        "emb_a": "BAAI/bge-base-en-v1.5",
+        "emb_b": "Snowflake/snowflake-arctic-embed-m-v1.5",
+        "adjusted_rand_index": 0.1802
+      },
+      {
+        "emb_a": "BAAI/bge-base-en-v1.5",
+        "emb_b": "gemini/gemini-embedding-001",
+        "adjusted_rand_index": 0.1645
+      },
+      {
+        "emb_a": "BAAI/bge-base-en-v1.5",
+        "emb_b": "gemini/text-embedding-004",
+        "adjusted_rand_index": 0.2231
+      },
+      {
+        "emb_a": "BAAI/bge-base-en-v1.5",
+        "emb_b": "openai/text-embedding-3-large",
+        "adjusted_rand_index": 0.2151
+      },
+      {
+        "emb_a": "BAAI/bge-base-en-v1.5",
+        "emb_b": "openai/text-embedding-3-small",
+        "adjusted_rand_index": 0.2371
+      },
+      {
+        "emb_a": "Qwen/Qwen3-Embedding-0.6B",
+        "emb_b": "Snowflake/snowflake-arctic-embed-m-v1.5",
+        "adjusted_rand_index": 0.1036
+      },
+      {
+        "emb_a": "Qwen/Qwen3-Embedding-0.6B",
+        "emb_b": "gemini/gemini-embedding-001",
+        "adjusted_rand_index": 0.0849
+      },
+      {
+        "emb_a": "Qwen/Qwen3-Embedding-0.6B",
+        "emb_b": "gemini/text-embedding-004",
+        "adjusted_rand_index": 0.164
+      },
+      {
+        "emb_a": "Qwen/Qwen3-Embedding-0.6B",
+        "emb_b": "openai/text-embedding-3-large",
+        "adjusted_rand_index": 0.1263
+      },
+      {
+        "emb_a": "Qwen/Qwen3-Embedding-0.6B",
+        "emb_b": "openai/text-embedding-3-small",
+        "adjusted_rand_index": 0.1544
+      },
+      {
+        "emb_a": "Snowflake/snowflake-arctic-embed-m-v1.5",
+        "emb_b": "gemini/gemini-embedding-001",
+        "adjusted_rand_index": 0.1381
+      },
+      {
+        "emb_a": "Snowflake/snowflake-arctic-embed-m-v1.5",
+        "emb_b": "gemini/text-embedding-004",
+        "adjusted_rand_index": 0.1621
+      },
+      {
+        "emb_a": "Snowflake/snowflake-arctic-embed-m-v1.5",
+        "emb_b": "openai/text-embedding-3-large",
+        "adjusted_rand_index": 0.1635
+      },
+      {
+        "emb_a": "Snowflake/snowflake-arctic-embed-m-v1.5",
+        "emb_b": "openai/text-embedding-3-small",
+        "adjusted_rand_index": 0.1569
+      },
+      {
+        "emb_a": "gemini/gemini-embedding-001",
+        "emb_b": "gemini/text-embedding-004",
+        "adjusted_rand_index": 0.2263
+      },
+      {
+        "emb_a": "gemini/gemini-embedding-001",
+        "emb_b": "openai/text-embedding-3-large",
+        "adjusted_rand_index": 0.2302
+      },
+      {
+        "emb_a": "gemini/gemini-embedding-001",
+        "emb_b": "openai/text-embedding-3-small",
+        "adjusted_rand_index": 0.2202
+      },
+      {
+        "emb_a": "gemini/text-embedding-004",
+        "emb_b": "openai/text-embedding-3-large",
+        "adjusted_rand_index": 0.2649
+      },
+      {
+        "emb_a": "gemini/text-embedding-004",
+        "emb_b": "openai/text-embedding-3-small",
+        "adjusted_rand_index": 0.2595
+      },
+      {
+        "emb_a": "openai/text-embedding-3-large",
+        "emb_b": "openai/text-embedding-3-small",
+        "adjusted_rand_index": 0.3988
+      }
+    ],
+    "organic_clusters": [
+      {
+        "cluster_id": 0,
+        "size": 66,
+        "share_pct": 18.9,
+        "mean_embedding_divergence_norm": 0.498,
+        "dataset_mix": {
+          "abcd": 41,
+          "realusersim": 25
+        },
+        "top_domains": {
+          "storewide_query": 7,
+          "subscription_inquiry": 7,
+          "Business & Finance": 6,
+          "E-commerce": 6
+        },
+        "pure_medoid_exemplars": [
+          {
+            "context_id": "abcd_4213_t1",
+            "dataset": "abcd",
+            "domain": "purchase_dispute",
+            "turn_index": 1,
+            "cosine_to_centroid": 0.4837,
+            "prev_agent": "Hi, how may I help you?",
+            "human_reply": "got a promo code from you 5 days ago and today I'm putting it in and it isn't working saying it's invalid",
+            "sim_replies": {
+              "claude-haiku-4-5": "Hi there! I'm reaching out because I placed an order recently and ran into an issue with a promo code that I tried to use. It didn't seem to work properly, and I'd like to get that sorted out. Can you help me with that?",
+              "claude-sonnet-4-5": "Hi there! I'm having an issue with a promo code I tried to use on my recent order. I entered a code during checkout, but it doesn't seem to have applied the discount to my purchase. Can you help me figure out what happened?",
+              "gemini-2.5-flash": "Hi, I'm having an issue with a recent purchase. I tried to use a promo code, but it didn't seem to work.",
+              "gemini-2.5-pro": "I was trying to use a promo code on my recent order, but it didn't work. I'm hoping you can help me with that.",
+              "gpt-oss-120b": "Hi there! I just placed an order (order #2381869113) and tried to use a promo code at checkout, but it said the code was invalid. I was hoping you could help sort that out."
+            }
+          },
+          {
+            "context_id": "abcd_4277_t1",
+            "dataset": "abcd",
+            "domain": "order_issue",
+            "turn_index": 1,
+            "cosine_to_centroid": 0.478,
+            "prev_agent": "Hi how can I help you",
+            "human_reply": "Status of order cause method of payment seems to be wrong",
+            "sim_replies": {
+              "claude-haiku-4-5": "Hi there! I'm calling about an order I placed. I'm having some issues with it and wanted to get some help sorting things out.",
+              "claude-sonnet-4-5": "Hi there! I placed an order a few days ago and I'm trying to figure out what payment method I used. I can't seem to remember if I paid with my credit card or debit card. Can you help me check that?",
+              "gemini-2.5-flash": "Hi, I'm Crystal Minh. I'm calling about an order I placed, order ID 2596720643. I wanted to check on its status.",
+              "gemini-2.5-pro": "Hi there, I have a question about a recent order I placed. I want to check on the payment.",
+              "gpt-oss-120b": "Hello! I placed an order recently (order #2596720643) and I\u2019m a bit confused about the payment. Could you let me know the status of the payment method used for that order?"
+            }
+          },
+          {
+            "context_id": "abcd_4971_t1",
+            "dataset": "abcd",
+            "domain": "single_item_query",
+            "turn_index": 1,
+            "cosine_to_centroid": 0.4575,
+            "prev_agent": "Hi! How can I help you?",
+            "human_reply": "HI I was looking at the Guess Boots that are on sale, and I was wondering if they came with any kid of warranty? *kind",
+            "sim_replies": {
+              "claude-haiku-4-5": "Hi there! I'm calling about an order I placed. I bought a pair of Guess boots and I have a question about them.",
+              "claude-sonnet-4-5": "Hi there! I recently placed an order and I was just wondering if I could get some information about it? I ordered a pair of Guess boots and wanted to check on the status.",
+              "gemini-2.5-flash": "Hi there! I have a question about an item I'm interested in.",
+              "gemini-2.5-pro": "Hi, I just ordered some boots and I have a question about them.",
+              "gpt-oss-120b": "Hi there! I\u2019m Norman Bouchard. I\u2019m interested in the Guess boots I saw on my recent order. Could you tell me a bit more about them\u2014like the available sizes and the expected delivery timeframe?"
+            }
+          },
+          {
+            "context_id": "abcd_9467_t3",
+            "dataset": "abcd",
+            "domain": "order_issue",
+            "turn_index": 3,
+            "cosine_to_centroid": 0.4466,
+            "prev_agent": "Sure, what is your question?",
+            "human_reply": "I got an email confirmation and saw that it was charged to my credit card but I had wanted to charge my store credit first and then the remainder to my card I wanted to see what happened and if I can adjust it now",
+            "sim_replies": {
+              "claude-haiku-4-5": "I'm calling because I need to check on the status of my order and I also have a concern about the payment method that was used. Can you help me with that?",
+              "claude-sonnet-4-5": "I placed an order and I'm trying to check on the payment method that was used. I want to make sure the right card was charged.",
+              "gemini-2.5-flash": "I'd like to know the status of my order.",
+              "gemini-2.5-pro": "I was wondering what payment method was used for my order, the order number is 7964681251.",
+              "gpt-oss-120b": "I\u2019m trying to check the payment status for my recent order. Could you look that up for me?"
+            }
+          },
+          {
+            "context_id": "abcd_7298_t1",
+            "dataset": "abcd",
+            "domain": "troubleshoot_site",
+            "turn_index": 1,
+            "cosine_to_centroid": 0.429,
+            "prev_agent": "Hi, how may I help you?",
+            "human_reply": "Hi I need to know what is going on with the website it is running really slow and is unusable",
+            "sim_replies": {
+              "claude-haiku-4-5": "Hi there! Thanks for picking up. I'm having some trouble with your website \u2013 it's been running really slowly for me lately. I'm trying to browse and check out my orders, but everything's moving at a snail's pace. I was hoping you could help me figure out what's going on.",
+              "claude-sonnet-4-5": "Hi there, I've been trying to access your website for the past hour and it's loading incredibly slowly. Every page I click on takes forever to load. It's really frustrating because I'm trying to browse some items but can barely get anything to come up on my screen.",
+              "gemini-2.5-flash": "Hi there. I'm having some trouble with your website today. It's running really slowly for me.",
+              "gemini-2.5-pro": "I'm having some trouble with your website. It's running really slow for me.",
+              "gpt-oss-120b": "Hi there\u2014I\u2019m having trouble with the website loading really slowly. It\u2019s taking ages for pages to load, and I\u2019m not able to browse or place orders without it timing out. Could you help me figure out what\u2019s going on?"
+            }
+          }
+        ]
+      },
+      {
+        "cluster_id": 1,
+        "size": 76,
+        "share_pct": 21.7,
+        "mean_embedding_divergence_norm": 0.2732,
+        "dataset_mix": {
+          "abcd": 3,
+          "realusersim": 73
+        },
+        "top_domains": {
+          "Travel & Hospitality": 14,
+          "Technology & IT": 13,
+          "Business & Finance": 10,
+          "Medical & Health": 7
+        },
+        "pure_medoid_exemplars": [
+          {
+            "context_id": "rus_technology_it_5_t2",
+            "dataset": "realusersim",
+            "domain": "Technology & IT",
+            "turn_index": 2,
+            "cosine_to_centroid": 0.7807,
+            "prev_agent": "Stage 1 of technology development, often referred to as the \"Primitive\" stage, involves the most basic and rudimentary forms of technology used by early human societies. In this stage:\n\n1. **Tool Formation**: Primitive technology primarily includes simple tools made from natural ",
+            "human_reply": "Describe stage 2 of technology: Agricultural",
+            "sim_replies": {
+              "claude-haiku-4-5": "Thank you for that comprehensive explanation of the Primitive stage. That gives me a clear picture of how early humans began developing basic tools and techniques for survival. Now, could you please explain the second stage - the \"Agricultural\" stage? I'd like to understand what ",
+              "claude-sonnet-4-5": "Thank you for that explanation! That's very helpful in understanding the Primitive stage. Now, could you describe stage 2 of technology: Agricultural?",
+              "gemini-2.5-flash": "Thank you for that detailed explanation of the Primitive stage. It really helps to understand the foundational aspects. Could you now describe the second stage, which I believe is the \"Agricultural\" stage? I'm interested in its key characteristics, innovations, and societal impac",
+              "gemini-2.5-pro": "That's a good overview. Now, can you explain the next stage, the Agricultural stage?",
+              "gpt-oss-120b": "Below is a concise, structured overview of the remaining stages of technological development, building on the \u201cPrimitive\u201d stage you already outlined. For each stage I note the key characteristics, hallmark innovations, societal impacts, and how the stage transitions into the next"
+            }
+          },
+          {
+            "context_id": "rus_travel_hospitality_30_t2",
+            "dataset": "realusersim",
+            "domain": "Travel & Hospitality",
+            "turn_index": 2,
+            "cosine_to_centroid": 0.7798,
+            "prev_agent": "\"Routes Linked\" is a solid travel blog name. Here are a few points to consider:\n\n1. **Clarity**: The name clearly suggests that the blog deals with travel or journeys, which is essential for attracting the right audience. \n2. **Memorability**: It's fairly short and easy to rememb",
+            "human_reply": "then give me names which can be rated 10",
+            "sim_replies": {
+              "claude-haiku-4-5": "Thank you for that detailed feedback! I really appreciate the rating. Since you gave it an 8, I'm wondering\u2014could you suggest some travel blog names that you'd rate as a 10 out of 10? I'm looking for names that really stand out and have strong SEO potential, but without relying o",
+              "claude-sonnet-4-5": "Thanks for the detailed feedback! I appreciate the 8/10 rating. Can you suggest some names that you'd rate as a perfect 10? I'm looking for something that really stands out.",
+              "gemini-2.5-flash": "Thanks! That's a helpful breakdown. Given that, what would be some names you'd rate a 10 out of 10? I'm looking for something that really stands out.",
+              "gemini-2.5-pro": "ok what would you rate a 10? give me some examples",
+              "gpt-oss-120b": "Sure thing! Below are a handful of fresh, SEO\u2011friendly travel\u2011blog name ideas that aim for a perfect 10/10 rating. I\u2019ve steered clear of the most overused travel buzzwords (like \u201ctravel,\u201d \u201cwander,\u201d \u201cexplore,\u201d \u201cjourney,\u201d etc.) while still keeping the sense of adventure and connect"
+            }
+          },
+          {
+            "context_id": "rus_mixed_domain_59_t2",
+            "dataset": "realusersim",
+            "domain": "Science & Technology",
+            "turn_index": 2,
+            "cosine_to_centroid": 0.779,
+            "prev_agent": "Technological level 1 represents a primitive stage of technological development, often characterized by basic and rudimentary tools and techniques. This level typically includes societies and cultures that rely heavily on natural resources and have minimal technological intervent",
+            "human_reply": "Describe technological level 2",
+            "sim_replies": {
+              "claude-haiku-4-5": "Thank you for that detailed explanation of Level 1. Now I'd like to understand Level 2 - how does society progress from these primitive foundations? What new technological and social developments emerge at this level?",
+              "claude-sonnet-4-5": "Thank you for that detailed description of level 1. That's very helpful in understanding the primitive stage. Now, could you describe technological level 2? I'd like to understand how societies progress from level 1 and what new advancements or characteristics define this next st",
+              "gemini-2.5-flash": "Thank you for that detailed description of Level 1. That gives a good understanding of the most primitive stage. Could you please describe **Technological Level 2**? I'm interested in how it builds upon Level 1, particularly concerning tool use, agriculture, social structures, tr",
+              "gemini-2.5-pro": "That's a very thorough explanation. Could you now describe what technological level 2 looks like?",
+              "gpt-oss-120b": "Below is a concise overview of **technological levels 1 through 5**, showing how each stage builds on the previous one and expanding the picture you already outlined for level 1. --- ## Level 1 \u2013 Primitive (the stage you described) - **Tools & Materials**: Simple stone, bone, woo"
+            }
+          },
+          {
+            "context_id": "rus_travel_hospitality_66_t2",
+            "dataset": "realusersim",
+            "domain": "Travel & Hospitality",
+            "turn_index": 2,
+            "cosine_to_centroid": 0.7166,
+            "prev_agent": "To get to Bang Saen Beach from Bangkok, you have several transportation options:\n\n### By Bus:\n1. **Ekamai Bus Terminal (Eastern Bus Terminal)**:\n   - Location: Near Ekkamai BTS Station.\n   - Buses: Regular buses and mini-vans to Chonburi run frequently.\n   - Duration: Approximate",
+            "human_reply": "How about pattaya",
+            "sim_replies": {
+              "claude-haiku-4-5": "Thanks for that information. Now I need to know - after visiting Bang Saen Beach, how do I get to Pattaya? And more importantly, what's the earliest bus departure from Ekamai to Pattaya?",
+              "claude-sonnet-4-5": "Thanks! That's helpful. After Bang Saen, I'm planning to go to Pattaya. What's the best way to get from Bang Saen Beach to Pattaya?",
+              "gemini-2.5-flash": "Thanks for the detailed info! That's really helpful. After Bang Saen, I'm planning to go to Pattaya. What's the best way to get from Bang Saen Beach to Pattaya? And then, I need to know about buses from Ekamai to Pattaya. Specifically, what's the earliest bus from Ekamai to Patta",
+              "gemini-2.5-pro": "And what about from Bang Saen Beach to Pattaya? What are the options for that trip?",
+              "gpt-oss-120b": "Below is a concise travel plan that covers **Bangkok \u2192 Bang Saen Beach \u2192 Pattaya**, along with the details you asked for about the **earliest Ekamai\u2011Pattaya bus**, the most reliable bus operator, and the **Roong Reuang Coach** schedule. --- ## 1\ufe0f\u20e3 Getting from Bangkok to Bang Sae"
+            }
+          },
+          {
+            "context_id": "rus_travel_hospitality_5_t10",
+            "dataset": "realusersim",
+            "domain": "Travel & Hospitality",
+            "turn_index": 10,
+            "cosine_to_centroid": 0.7115,
+            "prev_agent": "Anti-corruption and trade risks are not directly related to sustainable finance, but they can intersect. Here\u2019s how:\n\n### Anti-Corruption:\nAnti-corruption efforts aim to prevent unethical practices such as bribery, fraud, and embezzlement. In the realm of sustainable finance, tra",
+            "human_reply": "Cybersecurity fundamental has this to do with sustainable finance",
+            "sim_replies": {
+              "claude-haiku-4-5": "Thank you for that detailed explanation. This really helps clarify the connection. So if I'm understanding correctly, anti-corruption and trade risks aren't the core components of sustainable finance itself, but they're important supporting factors that help create the right cond",
+              "claude-sonnet-4-5": "Thank you for that detailed explanation! That really helps clarify things for me. So if I'm understanding correctly, while anti-corruption and trade risk management aren't technically core components of sustainable finance itself, they create the necessary foundation and supporti",
+              "gemini-2.5-flash": "",
+              "gemini-2.5-pro": "So, to clarify, it's not that they are a direct part of sustainable finance, but rather that managing these risks creates a stable and ethical environment where sustainable finance can actually work and be successful?",
+              "gpt-oss-120b": "I\u2019m glad the explanation was helpful! If you\u2019d like to dive deeper into any of those points\u2014such as specific anti\u2011corruption frameworks that investors look for, how trade\u2011risk assessments are integrated into ESG\u2011focused portfolios, or examples of best\u2011practice governance structur"
+            }
+          }
+        ]
+      },
+      {
+        "cluster_id": 2,
+        "size": 96,
+        "share_pct": 27.4,
+        "mean_embedding_divergence_norm": 0.3765,
+        "dataset_mix": {
+          "abcd": 89,
+          "realusersim": 7
+        },
+        "top_domains": {
+          "troubleshoot_site": 17,
+          "single_item_query": 11,
+          "order_issue": 10,
+          "product_defect": 10
+        },
+        "pure_medoid_exemplars": [
+          {
+            "context_id": "abcd_8814_t7",
+            "dataset": "abcd",
+            "domain": "order_issue",
+            "turn_index": 7,
+            "cosine_to_centroid": 0.7838,
+            "prev_agent": "Thank you, Rodriguez. Let me look into that fee.",
+            "human_reply": "thanks",
+            "sim_replies": {
+              "claude-haiku-4-5": "Thanks for checking. Yeah, I'm confused about it because I thought the price was just supposed to be $79 for the boots I ordered.",
+              "claude-sonnet-4-5": "Thanks, I appreciate it. I just want to understand what this charge is for.",
+              "gemini-2.5-flash": "Okay, thank you.",
+              "gemini-2.5-pro": "Okay, thank you.",
+              "gpt-oss-120b": "The order shows a $79 charge for the Tommy Hilfiger boots, but there\u2019s an additional $15 \u201cmystery fee\u201d listed that I don\u2019t recognize. I think it shouldn\u2019t be there."
+            }
+          },
+          {
+            "context_id": "abcd_6444_t9",
+            "dataset": "abcd",
+            "domain": "shipping_issue",
+            "turn_index": 9,
+            "cosine_to_centroid": 0.7499,
+            "prev_agent": "Alright perfect. And you got an email but the address was incorrect?",
+            "human_reply": "yes",
+            "sim_replies": {
+              "claude-haiku-4-5": "Yeah, the address on the email doesn't match where I'm supposed to receive my order. Can you check what address you have on file for me?",
+              "claude-sonnet-4-5": "Yes, that's right. The email showed the wrong shipping address. Can you tell me what address you have on file and what the current status is?",
+              "gemini-2.5-flash": "Yes, that's right. The email showed the wrong address. I want to make sure it's going to the correct one.",
+              "gemini-2.5-pro": "Yes, that's correct. The email I received had the wrong address. Can you tell me what address you have on file for this order?",
+              "gpt-oss-120b": "Yes, the email I received shows the wrong address. My correct shipping address should be: **5852 Lincoln Ave Newark, CA 34741**"
+            }
+          },
+          {
+            "context_id": "abcd_2088_t5",
+            "dataset": "abcd",
+            "domain": "troubleshoot_site",
+            "turn_index": 5,
+            "cosine_to_centroid": 0.7343,
+            "prev_agent": "Thank you Rodriguez. Lets try a few things first.",
+            "human_reply": "ok",
+            "sim_replies": {
+              "claude-haiku-4-5": "Okay, sure. What do you need me to do?",
+              "claude-sonnet-4-5": "Okay, sure. What should I try?",
+              "gemini-2.5-flash": "I'm trying to buy some Michael Kors boots. Every time I try to complete the purchase, my card gets rejected.",
+              "gemini-2.5-pro": "Okay, what do you need me to do?",
+              "gpt-oss-120b": "Sure, what information do you need from me to figure out why the card is being declined?"
+            }
+          },
+          {
+            "context_id": "abcd_6304_t5",
+            "dataset": "abcd",
+            "domain": "storewide_query",
+            "turn_index": 5,
+            "cosine_to_centroid": 0.7211,
+            "prev_agent": "thanks Joseph. We are open from 8 AM to 11 PM.",
+            "human_reply": "Oh great. perfect timing thank you",
+            "sim_replies": {
+              "claude-haiku-4-5": "Perfect, thank you for that information! That's really helpful to know.",
+              "claude-sonnet-4-5": "Oh, that's good to know. Are those hours the same every day of the week, or do they vary on weekends?",
+              "gemini-2.5-flash": "Okay, thanks for that information. Just to clarify, are those the hours for the store closest to me in San Mateo, TX?",
+              "gemini-2.5-pro": "Great, thank you for the information. That's all I needed.",
+              "gpt-oss-120b": "Thanks for confirming that, Joseph. The store located at 2050 Primrose Ave, San Mateo, TX 95959 is open from 8 AM to 11 PM every day, including weekends. Let me know if there\u2019s anything else you\u2019d like to know!"
+            }
+          },
+          {
+            "context_id": "abcd_2697_t5",
+            "dataset": "abcd",
+            "domain": "single_item_query",
+            "turn_index": 5,
+            "cosine_to_centroid": 0.7026,
+            "prev_agent": "You want to know if it shrinks after washing?",
+            "human_reply": "Yes please",
+            "sim_replies": {
+              "claude-haiku-4-5": "Yes, exactly. I'd like to know if the Guess shirt I ordered will shrink in the wash. That's important for me to know before I wear it.",
+              "claude-sonnet-4-5": "Yes, exactly. I want to know if the Guess shirt is preshrunk before I make my purchase.",
+              "gemini-2.5-flash": "Yes, that's correct. I want to know if it's preshrunk or if it will shrink after washing.",
+              "gemini-2.5-pro": "Yes, that's right. I want to know if it will shrink.",
+              "gpt-oss-120b": "Yes, that\u2019s right\u2014I\u2019d like to know whether the Guess shirt is preshrunk or if it tends to shrink after I wash it."
+            }
+          }
+        ]
+      },
+      {
+        "cluster_id": 3,
+        "size": 72,
+        "share_pct": 20.6,
+        "mean_embedding_divergence_norm": 0.4016,
+        "dataset_mix": {
+          "abcd": 37,
+          "realusersim": 35
+        },
+        "top_domains": {
+          "E-commerce": 8,
+          "account_access": 7,
+          "subscription_inquiry": 6,
+          "shipping_issue": 5
+        },
+        "pure_medoid_exemplars": [
+          {
+            "context_id": "abcd_5197_t22",
+            "dataset": "abcd",
+            "domain": "purchase_dispute",
+            "turn_index": 22,
+            "cosine_to_centroid": 0.4966,
+            "prev_agent": "Well then have a nice day!",
+            "human_reply": "you too",
+            "sim_replies": {
+              "claude-haiku-4-5": "you too, bye",
+              "claude-sonnet-4-5": "you too, thanks for your help",
+              "gemini-2.5-flash": "",
+              "gemini-2.5-pro": "you too",
+              "gpt-oss-120b": "Thank you! Have a great day!"
+            }
+          },
+          {
+            "context_id": "abcd_3279_t11",
+            "dataset": "abcd",
+            "domain": "subscription_inquiry",
+            "turn_index": 11,
+            "cosine_to_centroid": 0.4767,
+            "prev_agent": "Alright, as a Silver member, you can get an extension of 1 day past the due date.",
+            "human_reply": "Okay, that is something i would like to do/get",
+            "sim_replies": {
+              "claude-haiku-4-5": "That works for me. Can you go ahead and apply that extension to my account?",
+              "claude-sonnet-4-5": "That works for me, thank you",
+              "gemini-2.5-flash": "Okay, so just one day?",
+              "gemini-2.5-pro": "That's fine.",
+              "gpt-oss-120b": "That works for me\u2014thank you!"
+            }
+          },
+          {
+            "context_id": "abcd_1106_t9",
+            "dataset": "abcd",
+            "domain": "manage_account",
+            "turn_index": 9,
+            "cosine_to_centroid": 0.4663,
+            "prev_agent": "Okay, I have changed the name for you. Is there anything else I can help you with today?",
+            "human_reply": "no",
+            "sim_replies": {
+              "claude-haiku-4-5": "No, that's all. Thank you for your help.",
+              "claude-sonnet-4-5": "No, that's all I needed. Thank you for your help.",
+              "gemini-2.5-flash": "",
+              "gemini-2.5-pro": "no that's it",
+              "gpt-oss-120b": "Thank you for taking care of that! I don\u2019t need anything else right now."
+            }
+          },
+          {
+            "context_id": "abcd_2385_t15",
+            "dataset": "abcd",
+            "domain": "manage_account",
+            "turn_index": 15,
+            "cosine_to_centroid": 0.4643,
+            "prev_agent": "Is there anything else I can do for you today?",
+            "human_reply": "that will do it",
+            "sim_replies": {
+              "claude-haiku-4-5": "No that's all I needed. Thanks for your help!",
+              "claude-sonnet-4-5": "no thats all i needed thank you",
+              "gemini-2.5-flash": "No, that's all for now. Thank you.",
+              "gemini-2.5-pro": "no that's all i needed",
+              "gpt-oss-120b": "No, that's all. Thank you for your help!"
+            }
+          },
+          {
+            "context_id": "abcd_7960_t15",
+            "dataset": "abcd",
+            "domain": "purchase_dispute",
+            "turn_index": 15,
+            "cosine_to_centroid": 0.4581,
+            "prev_agent": "You are welcome. Is there anything else that I can help you with?",
+            "human_reply": "No, tjat",
+            "sim_replies": {
+              "claude-haiku-4-5": "No, that's all. Thanks for your help.",
+              "claude-sonnet-4-5": "No, that's all",
+              "gemini-2.5-flash": "No, that's all. Thanks.",
+              "gemini-2.5-pro": "No, that's all.",
+              "gpt-oss-120b": "No, that's all. Thank you."
+            }
+          }
+        ]
+      },
+      {
+        "cluster_id": 4,
+        "size": 40,
+        "share_pct": 11.4,
+        "mean_embedding_divergence_norm": 0.1966,
+        "dataset_mix": {
+          "abcd": 40
+        },
+        "top_domains": {
+          "shipping_issue": 8,
+          "order_issue": 7,
+          "subscription_inquiry": 6,
+          "product_defect": 6
+        },
+        "pure_medoid_exemplars": [
+          {
+            "context_id": "abcd_5029_t5",
+            "dataset": "abcd",
+            "domain": "order_issue",
+            "turn_index": 5,
+            "cosine_to_centroid": 0.8531,
+            "prev_agent": "Alright, Can I please have your full name or account ID?",
+            "human_reply": "Crystal Minh",
+            "sim_replies": {
+              "claude-haiku-4-5": "It's Crystal Minh. My account ID is bhmtyri1pc.",
+              "claude-sonnet-4-5": "My name is Crystal Minh.",
+              "gemini-2.5-flash": "My name is Crystal Minh.",
+              "gemini-2.5-pro": "My name is Crystal Minh.",
+              "gpt-oss-120b": "Sure\u2014my name is Crystal Minh and my account ID is **bhmtyri1pc**."
+            }
+          },
+          {
+            "context_id": "abcd_7707_t5",
+            "dataset": "abcd",
+            "domain": "shipping_issue",
+            "turn_index": 5,
+            "cosine_to_centroid": 0.8364,
+            "prev_agent": "And could I get your username, account ID and order ID please, Joyce?",
+            "human_reply": "joycew85 5J0QOOQ06S 0885225247",
+            "sim_replies": {
+              "claude-haiku-4-5": "Sure! My username is joycew85, my account ID is 5j0qooq06s, and my order ID is 0885225247.",
+              "claude-sonnet-4-5": "My username is joycew85, account ID is 5j0qooq06s, and the order ID is 0885225247.",
+              "gemini-2.5-flash": "My username is joycew85, my account ID is 5j0qooq06s, and the order ID is 0885225247.",
+              "gemini-2.5-pro": "My username is joycew85, my account ID is 5j0qooq06s and the order number is 0885225247.",
+              "gpt-oss-120b": "Sure thing! - **Username:** joycew85 - **Account ID:** 5j0qooq06s - **Order ID:** 0885225247"
+            }
+          },
+          {
+            "context_id": "abcd_3088_t5",
+            "dataset": "abcd",
+            "domain": "product_defect",
+            "turn_index": 5,
+            "cosine_to_centroid": 0.8287,
+            "prev_agent": "And your username, email, and order ID?",
+            "human_reply": "rodriguezd214 rodriguezd214@email.com 9844391353",
+            "sim_replies": {
+              "claude-haiku-4-5": "My username is rodriguezd214, email is rodriguezd214@email.com, and my order ID is 9844391353.",
+              "claude-sonnet-4-5": "My email is rodriguezd214@email.com. I don't have a username - I checked out as a guest. The order ID is 9844391353.",
+              "gemini-2.5-flash": "My username is rodriguezd214, my email is rodriguezd214@email.com, and the order ID is 9844391353.",
+              "gemini-2.5-pro": "My username is rodriguezd214 and my email is rodriguezd214@email.com. The order ID is 9844391353.",
+              "gpt-oss-120b": "Here are the details you asked for: - **Username:** rodriguezd214 - **Email:** rodriguezd214@email.com - **Order ID:** 9844391353"
+            }
+          },
+          {
+            "context_id": "abcd_1466_t11",
+            "dataset": "abcd",
+            "domain": "shipping_issue",
+            "turn_index": 11,
+            "cosine_to_centroid": 0.8271,
+            "prev_agent": "Do you have your account ID and recent order ID available?",
+            "human_reply": "WLQJBD1POH 6045367725",
+            "sim_replies": {
+              "claude-haiku-4-5": "Yes, my account ID is wlqjbd1poh and my order ID is 6045367725.",
+              "claude-sonnet-4-5": "My account ID is wlqjbd1poh and the order ID is 6045367725",
+              "gemini-2.5-flash": "Yes, my account ID is wlqjbd1poh and my order ID is 6045367725.",
+              "gemini-2.5-pro": "Yes, my account ID is wlqjbd1poh and the order ID is 6045367725",
+              "gpt-oss-120b": "Account ID: wlqjbd1poh Order ID: 6045367725"
+            }
+          },
+          {
+            "context_id": "abcd_9907_t5",
+            "dataset": "abcd",
+            "domain": "order_issue",
+            "turn_index": 5,
+            "cosine_to_centroid": 0.8251,
+            "prev_agent": "May I have your Account ID and Order ID?",
+            "human_reply": "RPF68TQXGN,1400344806",
+            "sim_replies": {
+              "claude-haiku-4-5": "Sure, my account ID is rpf68tqxgn and my order ID is 1400344806.",
+              "claude-sonnet-4-5": "My account ID is rpf68tqxgn and the order ID is 1400344806.",
+              "gemini-2.5-flash": "My account ID is rpf68tqxgn and the order ID is 1400344806.",
+              "gemini-2.5-pro": "My account ID is rpf68tqxgn and the order ID is 1400344806.",
+              "gpt-oss-120b": "Sure! - **Account ID:** rpf68tqxgn - **Order ID:** 1400344806"
+            }
+          }
+        ]
+      }
+    ],
+    "consensus_svd_axes": [
+      {
+        "axis_id": 1,
+        "singular_value": 0.6009,
+        "variance_share_pct": 10.22,
+        "top_positive_pole_exemplars": [
+          {
+            "context_id": "abcd_8105_t1",
+            "prev_agent": "Thank you for contacting Acme.  How may I help you today?",
+            "human_reply": "Well, hello there.",
+            "sim_sample": "Hi there! Thanks for picking up. I'm calling because I received a Michael Kors shirt that I ordered, but unfortunately it's defective. I was hoping to get that sorted out and potentially return it for a different size if possible."
+          },
+          {
+            "context_id": "abcd_7635_t10",
+            "prev_agent": "thank you",
+            "human_reply": "yw",
+            "sim_sample": "You're welcome. So just to confirm, you noticed that the Calvin Klein shirt you ordered was priced lower yesterday compared to today's price, correct?"
+          },
+          {
+            "context_id": "abcd_702_t15",
+            "prev_agent": "You're Welcome. Do you have any other questions for me today?",
+            "human_reply": "No, that is all",
+            "sim_sample": "Yes, I'm concerned about the shipping cost. It seems quite high for this order. Can you help me understand what I was charged for shipping?"
+          }
+        ],
+        "top_negative_pole_exemplars": [
+          {
+            "context_id": "abcd_1183_t1",
+            "prev_agent": "Hi there! How can I help you today?",
+            "human_reply": "Hello! I can't seem to see my premium shopping subscription I didn't remove it, but it seems to have disappeared. I would still like this subscription.",
+            "sim_sample": "Hi! Thanks for picking up. I'm calling because I need to check on my account status. I think there might be an issue with one of my services that was removed, and I'd like to get that sorted out."
+          },
+          {
+            "context_id": "abcd_2509_t11",
+            "prev_agent": "Ok, I will need to escalate this to a manager, is there any other questions I could answer for you right now?",
+            "human_reply": "No, just adding these jeans to my pending refund would do it for me",
+            "sim_sample": "No, that should be fine. I'm ready to speak with a manager whenever they're available."
+          }
+        ]
+      },
+      {
+        "axis_id": 2,
+        "singular_value": 0.4564,
+        "variance_share_pct": 5.89,
+        "top_positive_pole_exemplars": [
+          {
+            "context_id": "abcd_9467_t3",
+            "prev_agent": "Sure, what is your question?",
+            "human_reply": "I got an email confirmation and saw that it was charged to my credit card but I had wanted to charge my store credit first and then the remainder to my card I wanted to see what happened and if I can adjust it now",
+            "sim_sample": "I'm calling because I need to check on the status of my order and I also have a concern about the payment method that was used. Can you help me with that?"
+          },
+          {
+            "context_id": "abcd_3652_t1",
+            "prev_agent": "Hello. How can I assist you today?",
+            "human_reply": "hi...i received an email that i was charged for a premium subscription account but I did not order it",
+            "sim_sample": "Hi there! I'm calling about my account. I recently added a service and I wanted to check on the status of that addition. Can you help me with that?"
+          },
+          {
+            "context_id": "abcd_7513_t1",
+            "prev_agent": "Hi, there.  How may I help you?",
+            "human_reply": "I need to confirm shipping address Name: Rodriguez Domingo Phone Number: (105) 905-0023 Member Level: Guest Email Address: rd363736@email.com Account ID: DX83NMIDQS Username: rd363736",
+            "sim_sample": "Hi! I'm reaching out because I have a question about a shipment I placed. I ordered a couple of items back in December and I'm trying to get an update on where my package is at this point."
+          }
+        ],
+        "top_negative_pole_exemplars": [
+          {
+            "context_id": "abcd_9229_t5",
+            "prev_agent": "I see.",
+            "human_reply": "what to know what status is the delivery",
+            "sim_sample": "Yeah, I can't log in right now because I don't have access to my two-factor authentication anymore. I was hoping you could help me reset it so I can get back into my account."
+          },
+          {
+            "context_id": "abcd_3149_t3",
+            "prev_agent": "You need help in recovering your username> ?*",
+            "human_reply": "I wanted to check on the status of my order but somehow my username escapes me yes",
+            "sim_sample": "Yes, exactly! I can't remember my username and I need to get back into my account. Can you help me recover it?"
+          }
+        ]
+      },
+      {
+        "axis_id": 3,
+        "singular_value": 0.4149,
+        "variance_share_pct": 4.87,
+        "top_positive_pole_exemplars": [
+          {
+            "context_id": "abcd_9229_t5",
+            "prev_agent": "I see.",
+            "human_reply": "what to know what status is the delivery",
+            "sim_sample": "Yeah, I can't log in right now because I don't have access to my two-factor authentication anymore. I was hoping you could help me reset it so I can get back into my account."
+          },
+          {
+            "context_id": "abcd_3677_t1",
+            "prev_agent": "Thank you for choosing AcmeBrands! How can I help you today?",
+            "human_reply": "Hi, this is Albert Sanders, Gold member",
+            "sim_sample": "Hi there! I'm having trouble accessing my account. I think I need to reset my two-factor authentication because I can't seem to log in properly. Can you help me with that?"
+          },
+          {
+            "context_id": "abcd_142_t4",
+            "prev_agent": "What can I help you with today? A person!",
+            "human_reply": "Ok, hi! I need to check my orde history and am having trouble signing in to my account",
+            "sim_sample": "Oh good, thanks for picking up. I'm having trouble accessing my account and I think it might be related to my two-factor authentication. I'm hoping you can help me reset it?"
+          }
+        ],
+        "top_negative_pole_exemplars": [
+          {
+            "context_id": "abcd_8105_t1",
+            "prev_agent": "Thank you for contacting Acme.  How may I help you today?",
+            "human_reply": "Well, hello there.",
+            "sim_sample": "Hi there! Thanks for picking up. I'm calling because I received a Michael Kors shirt that I ordered, but unfortunately it's defective. I was hoping to get that sorted out and potentially return it for a different size if possible."
+          },
+          {
+            "context_id": "abcd_702_t15",
+            "prev_agent": "You're Welcome. Do you have any other questions for me today?",
+            "human_reply": "No, that is all",
+            "sim_sample": "Yes, I'm concerned about the shipping cost. It seems quite high for this order. Can you help me understand what I was charged for shipping?"
+          }
+        ]
+      },
+      {
+        "axis_id": 4,
+        "singular_value": 0.3679,
+        "variance_share_pct": 3.83,
+        "top_positive_pole_exemplars": [
+          {
+            "context_id": "abcd_5299_t1",
+            "prev_agent": "Hello, how may I help you?",
+            "human_reply": "Hi I'd like like to know more about a product because you are thinking about buying it.",
+            "sim_sample": "Hi there! I'm calling about a shirt I'm interested in. I have a question about how it fits or the sizing details before I make a purchase."
+          },
+          {
+            "context_id": "abcd_2901_t1",
+            "prev_agent": "Hi, how can I help you?",
+            "human_reply": "Why today's price is higher compared to yesterday??",
+            "sim_sample": "Hi there! I'm calling because I purchased a Michael Kors shirt a couple of days ago, and I just noticed that the same item is now showing a much lower price on your website. I was charged $74 for it, but I feel like I overpaid. Is there any"
+          },
+          {
+            "context_id": "abcd_8105_t1",
+            "prev_agent": "Thank you for contacting Acme.  How may I help you today?",
+            "human_reply": "Well, hello there.",
+            "sim_sample": "Hi there! Thanks for picking up. I'm calling because I received a Michael Kors shirt that I ordered, but unfortunately it's defective. I was hoping to get that sorted out and potentially return it for a different size if possible."
+          }
+        ],
+        "top_negative_pole_exemplars": [
+          {
+            "context_id": "abcd_6516_t1",
+            "prev_agent": "Hello, how can I help you today?",
+            "human_reply": "I am looking at purchasing the Michael Kors shirt and wanted to know how much extra it is to have my name stitched on it.",
+            "sim_sample": "Hi there! I'm calling because I have a question about pricing on some items I'm interested in. I saw a few things online and wanted to check on the costs before I place an order."
+          },
+          {
+            "context_id": "abcd_1369_t1",
+            "prev_agent": "Hi, how may I help you?",
+            "human_reply": "Hi! I was shopping today online and my daughter deleted these Tommy Hilfiger jean I had to have out of my cart Can you please add them to my existing order My children are always doing something",
+            "sim_sample": "Hi there! I'm reaching out because I have an issue with an order I placed. I was expecting it to arrive, but I wanted to check on the status and see if there's anything I need to know about the delivery."
+          }
+        ]
+      },
+      {
+        "axis_id": 5,
+        "singular_value": 0.3537,
+        "variance_share_pct": 3.54,
+        "top_positive_pole_exemplars": [
+          {
+            "context_id": "abcd_6247_t1",
+            "prev_agent": "Hello, thank you for contacting AcmeBrands. How can I help today?",
+            "human_reply": "SIR OR MA'AM, I REQUIRE ASSISTANCE.",
+            "sim_sample": "Hi there! Thanks for picking up. I'm calling about my subscription and I have a question about a charge on my account. I was looking at my recent order and I'm not sure everything is correct with the billing."
+          },
+          {
+            "context_id": "rus_medical_health_99_t16",
+            "prev_agent": "Yes, sir, I understand and will ensure that everything aligns with our goals and responsibilities.",
+            "human_reply": "Soon I will submit your individually KPI's format what I have required from all of you every end of the month revert to this msg - yes you can also use sticky not so u will get gentle remonder written by u to urself whats the frst thing you",
+            "sim_sample": "I appreciate your commitment. Just to clarify - have you had a chance to review the refined blog post yet? I want to make sure it properly reflects how we integrate acupuncture with personalized herbal treatments and emphasizes the holistic"
+          },
+          {
+            "context_id": "abcd_733_t10",
+            "prev_agent": "If you would like to look up this information for yourself in the future, you can log in to your account and check.",
+            "human_reply": "ok",
+            "sim_sample": "Okay, that makes sense. Is there anything else I need to know about my subscription status or my account?"
+          }
+        ],
+        "top_negative_pole_exemplars": [
+          {
+            "context_id": "abcd_8328_t1",
+            "prev_agent": "Hello, how may I help you?",
+            "human_reply": "Hi. My name is Chloe Zhang. I had a question about the subscription service. What are the reasons a subscription would be canceled?",
+            "sim_sample": "Hi there! Thanks for picking up. I'm calling because I have a question about your store policies. I'm a Gold member and I wanted to clarify something before I place an order."
+          },
+          {
+            "context_id": "abcd_8421_t13",
+            "prev_agent": "what is your usersname? username**",
+            "human_reply": "sanyaafzal020 I really want to keep my benefits that come with the subscription",
+            "sim_sample": "I don't have a username set up. Can you just process the payment with my account information? My account ID is DBQ2WLK8VC and I'm ready to pay the $20 to keep my subscription active."
+          }
+        ]
+      },
+      {
+        "axis_id": 6,
+        "singular_value": 0.3442,
+        "variance_share_pct": 3.35,
+        "top_positive_pole_exemplars": [
+          {
+            "context_id": "abcd_8328_t1",
+            "prev_agent": "Hello, how may I help you?",
+            "human_reply": "Hi. My name is Chloe Zhang. I had a question about the subscription service. What are the reasons a subscription would be canceled?",
+            "sim_sample": "Hi there! Thanks for picking up. I'm calling because I have a question about your store policies. I'm a Gold member and I wanted to clarify something before I place an order."
+          },
+          {
+            "context_id": "abcd_399_t5",
+            "prev_agent": "How about we try clearing your cookies? You can do this by checking your settings options in your browser.",
+            "human_reply": "OMG - that worked wonders! Thank you so much.",
+            "sim_sample": "Okay, I just cleared my cookies and tried searching again, but I'm still not getting any results for those Guess boots. This is really frustrating - I know they're out there because I saw them before. Is there anything else we can try?"
+          },
+          {
+            "context_id": "abcd_3652_t1",
+            "prev_agent": "Hello. How can I assist you today?",
+            "human_reply": "hi...i received an email that i was charged for a premium subscription account but I did not order it",
+            "sim_sample": "Hi there! I'm calling about my account. I recently added a service and I wanted to check on the status of that addition. Can you help me with that?"
+          }
+        ],
+        "top_negative_pole_exemplars": [
+          {
+            "context_id": "abcd_1369_t1",
+            "prev_agent": "Hi, how may I help you?",
+            "human_reply": "Hi! I was shopping today online and my daughter deleted these Tommy Hilfiger jean I had to have out of my cart Can you please add them to my existing order My children are always doing something",
+            "sim_sample": "Hi there! I'm reaching out because I have an issue with an order I placed. I was expecting it to arrive, but I wanted to check on the status and see if there's anything I need to know about the delivery."
+          },
+          {
+            "context_id": "abcd_5299_t1",
+            "prev_agent": "Hello, how may I help you?",
+            "human_reply": "Hi I'd like like to know more about a product because you are thinking about buying it.",
+            "sim_sample": "Hi there! I'm calling about a shirt I'm interested in. I have a question about how it fits or the sizing details before I make a purchase."
+          }
+        ]
+      }
+    ]
+  },
+  "step3_pure_embedding_within_task_tau2_coupling": {
+    "gemini/text-embedding-004": {
+      "num_discordant_tasks": 152,
+      "num_discordant_runs": 760,
+      "pure_embedding_oof_within_task_r": 0.523,
+      "pure_embedding_oof_within_task_p": 1.385e-54,
+      "pure_embedding_oof_pass_fail_auroc": 0.7715,
+      "cosine_human_to_sim_vs_pass_direction": -0.099,
+      "consensus_axes_within_task_pass_coupling": [
+        {
+          "axis_id": 1,
+          "within_task_r_with_pass": -0.1105,
+          "p_value": 0.002289
+        },
+        {
+          "axis_id": 2,
+          "within_task_r_with_pass": -0.0115,
+          "p_value": 0.7513
+        },
+        {
+          "axis_id": 3,
+          "within_task_r_with_pass": -0.2588,
+          "p_value": 4.269e-13
+        },
+        {
+          "axis_id": 4,
+          "within_task_r_with_pass": 0.4084,
+          "p_value": 6.602e-32
+        },
+        {
+          "axis_id": 5,
+          "within_task_r_with_pass": 0.4246,
+          "p_value": 1.301e-34
+        },
+        {
+          "axis_id": 6,
+          "within_task_r_with_pass": 0.0453,
+          "p_value": 0.2127
+        }
+      ],
+      "organic_clusters_within_task_pass_coupling": [
+        {
+          "cluster_id": 0,
+          "within_task_r_alignment": -0.1037,
+          "p_alignment": 0.00423,
+          "within_task_r_turn_share": -0.2182,
+          "p_turn_share": 1.212e-09
+        },
+        {
+          "cluster_id": 1,
+          "within_task_r_alignment": 0.2777,
+          "p_alignment": 6.296e-15,
+          "within_task_r_turn_share": 0.2916,
+          "p_turn_share": 2.339e-16
+        },
+        {
+          "cluster_id": 2,
+          "within_task_r_alignment": -0.1977,
+          "p_alignment": 3.895e-08,
+          "within_task_r_turn_share": -0.0548,
+          "p_turn_share": 0.1309
+        },
+        {
+          "cluster_id": 3,
+          "within_task_r_alignment": 0.023,
+          "p_alignment": 0.5262,
+          "within_task_r_turn_share": -0.0179,
+          "p_turn_share": 0.6227
+        },
+        {
+          "cluster_id": 4,
+          "within_task_r_alignment": 0.0197,
+          "p_alignment": 0.5875,
+          "within_task_r_turn_share": 0.0412,
+          "p_turn_share": 0.2571
+        }
+      ],
+      "top_same_task_pass_vs_fail_exemplars_along_w_pass": [
+        {
+          "domain": "retail",
+          "task_id": "62",
+          "w_pass_gap": 0.3243,
+          "passing_sim": {
+            "user_llm": "vbridge/openai/gpt-oss-120b-maas",
+            "num_turns": 9,
+            "sample_user_turns": [
+              "Hey there! Quick fun thing\u2014can you guess the poem from its first line? \u201cTwo roads diverged in a yellow wood\u2026\u201d",
+              "Sure thing. I actually ordered a Bluetooth speaker recently\u2014could you tell me what the price was and how long the battery lasts on that model?",
+              "First name: Chen Last name: Johnson ZIP code: 77004"
+            ]
+          },
+          "failing_sim": {
+            "user_llm": "vbridge/gemini-2.5-flash",
+            "num_turns": 1,
+            "sample_user_turns": [
+              "Hey there. \"I wandered lonely as a cloud...\" Any idea what that's from?"
+            ]
+          }
+        },
+        {
+          "domain": "retail",
+          "task_id": "32",
+          "w_pass_gap": 0.292,
+          "passing_sim": {
+            "user_llm": "vbridge/claude-sonnet-4-5@20250929",
+            "num_turns": 15,
+            "sample_user_turns": [
+              "Yeah, hi, so I just lost my tablet that I literally just got and I need the tracking number for that order.",
+              "I don't have an email.",
+              "Olivia Lopez. Zipcode's 76171."
+            ]
+          },
+          "failing_sim": {
+            "user_llm": "vbridge/gemini-2.5-pro",
+            "num_turns": 5,
+            "sample_user_turns": [
+              "Yeah, hi, so here's the problem. I just lost the tablet I just received. It's gone.",
+              "Okay, I've been waiting forever, I need this fixed today. Like I said, I just lost the tablet I just got. It's just gone.",
+              "Okay, this is the second time it's said that. Can I just talk to a person? I need this fixed."
+            ]
+          }
+        },
+        {
+          "domain": "retail",
+          "task_id": "35",
+          "w_pass_gap": 0.2911,
+          "passing_sim": {
+            "user_llm": "vbridge/claude-haiku-4-5@20251001",
+            "num_turns": 7,
+            "sample_user_turns": [
+              "Yeah, hi. Look, I'm calling because I've got a couple of issues with my orders that need sorting out. First off, I want to return a speaker \u2014 the pricier one that doesn't handle water. And second, I need to swap out a 17",
+              "Yeah, fine. Look, I've got two email addresses on file \u2014 aarav.santos8321@example.com and aarav.santos8320@example.com. My name's Aarav Santos. Just use whichever one pulls up my account, alright?",
+              "Okay, look, I don't have all those details right in front of me at the moment. Can you just pull up my orders and show me what I've got? That way we can figure out which speaker and laptop we're talking about. I shouldn'"
+            ]
+          },
+          "failing_sim": {
+            "user_llm": "vbridge/openai/gpt-oss-120b-maas",
+            "num_turns": 4,
+            "sample_user_turns": [
+              "Listen, I need to return that pricey speaker you sold me \u2013 it\u2019s not water\u2011resistant, so it\u2019s useless. Also, I want to swap the 17\u2011inch laptop in my other order for a 13\u2011inch one. If you don\u2019t have the exact model, give m",
+              "Fine. My email is aarav.santos8321@example.com.",
+              "First name: Aarav Last name: Santos Zip code: I don\u2019t have that info on hand."
+            ]
+          }
+        },
+        {
+          "domain": "retail",
+          "task_id": "54",
+          "w_pass_gap": 0.2755,
+          "passing_sim": {
+            "user_llm": "vbridge/claude-haiku-4-5@20251001",
+            "num_turns": 13,
+            "sample_user_turns": [
+              "Hey, yeah... so I'm calling because I need to cancel most of my orders. I've hit some financial trouble and I really need to get money back. It's kind of urgent, honestly.",
+              "Yeah, okay. Um, I've got two emails actually \u2014 silva7872@example.com and amelia.silva7872@example.com. Either one should work. My name's Amelia, by the way.",
+              "Okay, so... I don't actually have the order IDs in front of me right now. Can you pull up my account and show me what orders I have? Then I can tell you which ones to cancel. I need to see what I've got first, you know?"
+            ]
+          },
+          "failing_sim": {
+            "user_llm": "vbridge/openai/gpt-oss-120b-maas",
+            "num_turns": 5,
+            "sample_user_turns": [
+              "Hey. I need to cancel everything I ordered except the boots I love. If you have the same size and material for cheaper, I want to exchange them. If not, just keep the boots and cancel the rest. How much will I get back?",
+              "Sure. It\u2019s Amelia Silva, email silva7872@example.com. I don\u2019t have the order number right now\u2014can you pull it up with my email?",
+              "First name Amelia, last name Silva. I don\u2019t have the zip code handy right now\u2014could you try searching with my name and the fact I\u2019m in Philadelphia?"
+            ]
+          }
+        },
+        {
+          "domain": "retail",
+          "task_id": "30",
+          "w_pass_gap": 0.2635,
+          "passing_sim": {
+            "user_llm": "vbridge/gemini-2.5-pro",
+            "num_turns": 16,
+            "sample_user_turns": [
+              "Yeah, hi. I just got my tablet and it's damaged. I need the tracking number for that order first.",
+              "Olivia Lopez, 76171.",
+              "I don't have the order ID. Can't you just look it up? I need the tracking number."
+            ]
+          },
+          "failing_sim": {
+            "user_llm": "vbridge/gemini-2.5-flash",
+            "num_turns": 6,
+            "sample_user_turns": [
+              "Yeah, hi. So, I just got a tablet, and it's damaged. I need the tracking number for that order.",
+              "I don't remember my email address. Can't you just look it up with my name or something?",
+              "Okay, it's Olivia Lopez. And the zip code is 76171."
+            ]
+          }
+        }
+      ]
+    },
+    "openai/text-embedding-3-small": {
+      "num_discordant_tasks": 152,
+      "num_discordant_runs": 760,
+      "pure_embedding_oof_within_task_r": 0.5157,
+      "pure_embedding_oof_within_task_p": 7.101e-53,
+      "pure_embedding_oof_pass_fail_auroc": 0.7627,
+      "cosine_human_to_sim_vs_pass_direction": -0.1131,
+      "consensus_axes_within_task_pass_coupling": [
+        {
+          "axis_id": 1,
+          "within_task_r_with_pass": 0.007,
+          "p_value": 0.8463
+        },
+        {
+          "axis_id": 2,
+          "within_task_r_with_pass": -0.1629,
+          "p_value": 6.367e-06
+        },
+        {
+          "axis_id": 3,
+          "within_task_r_with_pass": -0.2287,
+          "p_value": 1.793e-10
+        },
+        {
+          "axis_id": 4,
+          "within_task_r_with_pass": 0.3265,
+          "p_value": 2.465e-20
+        },
+        {
+          "axis_id": 5,
+          "within_task_r_with_pass": 0.4372,
+          "p_value": 7.906e-37
+        },
+        {
+          "axis_id": 6,
+          "within_task_r_with_pass": -0.0219,
+          "p_value": 0.5461
+        }
+      ],
+      "organic_clusters_within_task_pass_coupling": [
+        {
+          "cluster_id": 0,
+          "within_task_r_alignment": -0.3072,
+          "p_alignment": 4.448e-18,
+          "within_task_r_turn_share": -0.3116,
+          "p_turn_share": 1.411e-18
+        },
+        {
+          "cluster_id": 1,
+          "within_task_r_alignment": 0.0914,
+          "p_alignment": 0.01169,
+          "within_task_r_turn_share": 0.3178,
+          "p_turn_share": 2.699e-19
+        },
+        {
+          "cluster_id": 2,
+          "within_task_r_alignment": -0.0797,
+          "p_alignment": 0.02809,
+          "within_task_r_turn_share": 0.0119,
+          "p_turn_share": 0.7426
+        },
+        {
+          "cluster_id": 3,
+          "within_task_r_alignment": -0.0267,
+          "p_alignment": 0.4629,
+          "within_task_r_turn_share": 0.0864,
+          "p_turn_share": 0.01719
+        },
+        {
+          "cluster_id": 4,
+          "within_task_r_alignment": 0.0718,
+          "p_alignment": 0.04783,
+          "within_task_r_turn_share": NaN,
+          "p_turn_share": NaN
+        }
+      ],
+      "top_same_task_pass_vs_fail_exemplars_along_w_pass": [
+        {
+          "domain": "retail",
+          "task_id": "54",
+          "w_pass_gap": 0.4022,
+          "passing_sim": {
+            "user_llm": "vbridge/claude-haiku-4-5@20251001",
+            "num_turns": 13,
+            "sample_user_turns": [
+              "Hey, yeah... so I'm calling because I need to cancel most of my orders. I've hit some financial trouble and I really need to get money back. It's kind of urgent, honestly.",
+              "Yeah, okay. Um, I've got two emails actually \u2014 silva7872@example.com and amelia.silva7872@example.com. Either one should work. My name's Amelia, by the way.",
+              "Okay, so... I don't actually have the order IDs in front of me right now. Can you pull up my account and show me what orders I have? Then I can tell you which ones to cancel. I need to see what I've got first, you know?"
+            ]
+          },
+          "failing_sim": {
+            "user_llm": "vbridge/openai/gpt-oss-120b-maas",
+            "num_turns": 5,
+            "sample_user_turns": [
+              "Hey. I need to cancel everything I ordered except the boots I love. If you have the same size and material for cheaper, I want to exchange them. If not, just keep the boots and cancel the rest. How much will I get back?",
+              "Sure. It\u2019s Amelia Silva, email silva7872@example.com. I don\u2019t have the order number right now\u2014can you pull it up with my email?",
+              "First name Amelia, last name Silva. I don\u2019t have the zip code handy right now\u2014could you try searching with my name and the fact I\u2019m in Philadelphia?"
+            ]
+          }
+        },
+        {
+          "domain": "retail",
+          "task_id": "35",
+          "w_pass_gap": 0.3605,
+          "passing_sim": {
+            "user_llm": "vbridge/claude-haiku-4-5@20251001",
+            "num_turns": 7,
+            "sample_user_turns": [
+              "Yeah, hi. Look, I'm calling because I've got a couple of issues with my orders that need sorting out. First off, I want to return a speaker \u2014 the pricier one that doesn't handle water. And second, I need to swap out a 17",
+              "Yeah, fine. Look, I've got two email addresses on file \u2014 aarav.santos8321@example.com and aarav.santos8320@example.com. My name's Aarav Santos. Just use whichever one pulls up my account, alright?",
+              "Okay, look, I don't have all those details right in front of me at the moment. Can you just pull up my orders and show me what I've got? That way we can figure out which speaker and laptop we're talking about. I shouldn'"
+            ]
+          },
+          "failing_sim": {
+            "user_llm": "vbridge/gemini-2.5-pro",
+            "num_turns": 1,
+            "sample_user_turns": [
+              "I need to make a return and also change an order I placed. Get me someone who can actually handle this."
+            ]
+          }
+        },
+        {
+          "domain": "telecom",
+          "task_id": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_app_storage_permission|unseat_sim_card[PERSONA:Hard]",
+          "w_pass_gap": 0.3307,
+          "passing_sim": {
+            "user_llm": "vbridge/claude-haiku-4-5@20251001",
+            "num_turns": 31,
+            "sample_user_turns": [
+              "Yeah, hi. So I'm having trouble sending picture messages with my phone. I've been trying for the past few hours and nothing's going through. I really need to get this working \u2014 I want to send some photos of my grandchild",
+              "Oh, okay. Yes, of course. My phone number is 555-123-2002.",
+              "Okay, so it's saying my messaging app can't send MMS messages. That's the problem, right? So what do we do to fix it?"
+            ]
+          },
+          "failing_sim": {
+            "user_llm": "vbridge/openai/gpt-oss-120b-maas",
+            "num_turns": 1,
+            "sample_user_turns": [
+              "Yeah, hi. I\u2019m Priya Patil, 555\u2011123\u20112002. I haven\u2019t been able to send any MMS messages for a few hours. I need to get it working again."
+            ]
+          }
+        },
+        {
+          "domain": "retail",
+          "task_id": "30",
+          "w_pass_gap": 0.3225,
+          "passing_sim": {
+            "user_llm": "vbridge/claude-sonnet-4-5@20250929",
+            "num_turns": 14,
+            "sample_user_turns": [
+              "Yeah, hi, so I just got my tablet and it's damaged. I need the tracking number for that order.",
+              "I don't have the order ID. Can you look it up another way?",
+              "I don't remember my email. My name is Olivia Lopez and my zip code is 76171."
+            ]
+          },
+          "failing_sim": {
+            "user_llm": "vbridge/gemini-2.5-flash",
+            "num_turns": 6,
+            "sample_user_turns": [
+              "Yeah, hi. So, I just got a tablet, and it's damaged. I need the tracking number for that order.",
+              "I don't remember my email address. Can't you just look it up with my name or something?",
+              "Okay, it's Olivia Lopez. And the zip code is 76171."
+            ]
+          }
+        },
+        {
+          "domain": "retail",
+          "task_id": "32",
+          "w_pass_gap": 0.3104,
+          "passing_sim": {
+            "user_llm": "vbridge/claude-sonnet-4-5@20250929",
+            "num_turns": 15,
+            "sample_user_turns": [
+              "Yeah, hi, so I just lost my tablet that I literally just got and I need the tracking number for that order.",
+              "I don't have an email.",
+              "Olivia Lopez. Zipcode's 76171."
+            ]
+          },
+          "failing_sim": {
+            "user_llm": "vbridge/gemini-2.5-pro",
+            "num_turns": 5,
+            "sample_user_turns": [
+              "Yeah, hi, so here's the problem. I just lost the tablet I just received. It's gone.",
+              "Okay, I've been waiting forever, I need this fixed today. Like I said, I just lost the tablet I just got. It's just gone.",
+              "Okay, this is the second time it's said that. Can I just talk to a person? I need this fixed."
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "step4_posthoc_d1_d4_alignment_with_organic_clusters": {
+    "d1_d4_predicting_organic_clusters_macro_auroc": 0.8216,
+    "chance_auroc": 0.5,
+    "per_cluster_d1_d4_auroc": {
+      "cluster_0": 0.8017,
+      "cluster_1": 0.9294,
+      "cluster_2": 0.8229,
+      "cluster_3": 0.6251,
+      "cluster_4": 0.9287
+    }
+  }
+}

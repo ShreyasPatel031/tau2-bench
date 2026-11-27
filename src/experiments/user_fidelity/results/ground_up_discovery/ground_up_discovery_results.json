@@ -1,0 +1,3374 @@
+{
+  "module1_paired_counterfactual_discovery": {
+    "num_matched_contexts": 1000,
+    "sim_models": [
+      "claude-haiku-4-5",
+      "claude-sonnet-4-5",
+      "gemini-2.5-flash",
+      "gemini-2.5-pro",
+      "gpt-oss-120b"
+    ],
+    "hh_split_half_noise_floor": {
+      "c2st_auroc_mean": 0.4949,
+      "c2st_auroc_std": 0.0196,
+      "median_p99_cohen_d": 0.1343
+    },
+    "num_features_total": 113,
+    "num_features_exceeding_hh_noise_floor": 65,
+    "num_universal_consistent_features": 48,
+    "top_35_features_by_paired_dz": [
+      {
+        "feature": "no_terminal_punct",
+        "in_d1_d4": true,
+        "human_mean": 0.607,
+        "sim_mean_all5": 0.1596,
+        "paired_cohen_dz": -0.9126,
+        "abs_paired_dz": 0.9126,
+        "hh_noise_p99_d": 0.1768,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 1.262e-131,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": -0.5463,
+        "realusersim_delta": -0.299,
+        "universal_vs_model_ratio": 0.9873,
+        "model_means": {
+          "claude-haiku-4-5": 0.078,
+          "claude-sonnet-4-5": 0.222,
+          "gemini-2.5-flash": 0.128,
+          "gemini-2.5-pro": 0.182,
+          "gpt-oss-120b": 0.188
+        }
+      },
+      {
+        "feature": "first_person_sg_count",
+        "in_d1_d4": false,
+        "human_mean": 0.741,
+        "sim_mean_all5": 2.0606,
+        "paired_cohen_dz": 0.8403,
+        "abs_paired_dz": 0.8403,
+        "hh_noise_p99_d": 0.1312,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 2.31e-116,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 1.1147,
+        "realusersim_delta": 1.627,
+        "universal_vs_model_ratio": 0.7974,
+        "model_means": {
+          "claude-haiku-4-5": 3.272,
+          "claude-sonnet-4-5": 2.082,
+          "gemini-2.5-flash": 1.476,
+          "gemini-2.5-pro": 1.426,
+          "gpt-oss-120b": 2.047
+        }
+      },
+      {
+        "feature": "word_entropy",
+        "in_d1_d4": false,
+        "human_mean": 2.9343,
+        "sim_mean_all5": 3.9895,
+        "paired_cohen_dz": 0.8057,
+        "abs_paired_dz": 0.8057,
+        "hh_noise_p99_d": 0.1294,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 3.72e-109,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 1.0257,
+        "realusersim_delta": 1.0995,
+        "universal_vs_model_ratio": 0.8027,
+        "model_means": {
+          "claude-haiku-4-5": 4.422,
+          "claude-sonnet-4-5": 3.5301,
+          "gemini-2.5-flash": 3.7223,
+          "gemini-2.5-pro": 3.4825,
+          "gpt-oss-120b": 4.7904
+        }
+      },
+      {
+        "feature": "contraction_ratio",
+        "in_d1_d4": false,
+        "human_mean": 0.1422,
+        "sim_mean_all5": 0.4511,
+        "paired_cohen_dz": 0.7739,
+        "abs_paired_dz": 0.7739,
+        "hh_noise_p99_d": 0.1409,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 1.485e-102,
+        "n_models_same_sign": 4,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.2566,
+        "realusersim_delta": 0.3873,
+        "universal_vs_model_ratio": 0.6665,
+        "model_means": {
+          "claude-haiku-4-5": 0.7045,
+          "claude-sonnet-4-5": 0.5188,
+          "gemini-2.5-flash": 0.5321,
+          "gemini-2.5-pro": 0.4531,
+          "gpt-oss-120b": 0.047
+        }
+      },
+      {
+        "feature": "has_dash",
+        "in_d1_d4": true,
+        "human_mean": 0.004,
+        "sim_mean_all5": 0.1098,
+        "paired_cohen_dz": 0.767,
+        "abs_paired_dz": 0.767,
+        "hh_noise_p99_d": 0.1269,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 3.292e-101,
+        "n_models_same_sign": 4,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.0593,
+        "realusersim_delta": 0.1755,
+        "universal_vs_model_ratio": 0.2881,
+        "model_means": {
+          "claude-haiku-4-5": 0.091,
+          "claude-sonnet-4-5": 0.005,
+          "gemini-2.5-flash": 0.014,
+          "gemini-2.5-pro": 0.003,
+          "gpt-oss-120b": 0.436
+        }
+      },
+      {
+        "feature": "contraction_count",
+        "in_d1_d4": false,
+        "human_mean": 0.203,
+        "sim_mean_all5": 0.9012,
+        "paired_cohen_dz": 0.7597,
+        "abs_paired_dz": 0.7597,
+        "hh_noise_p99_d": 0.1425,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 9.581e-100,
+        "n_models_same_sign": 4,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.4563,
+        "realusersim_delta": 1.061,
+        "universal_vs_model_ratio": 0.635,
+        "model_means": {
+          "claude-haiku-4-5": 1.693,
+          "claude-sonnet-4-5": 1.023,
+          "gemini-2.5-flash": 1.001,
+          "gemini-2.5-pro": 0.738,
+          "gpt-oss-120b": 0.051
+        }
+      },
+      {
+        "feature": "hapax_ratio",
+        "in_d1_d4": false,
+        "human_mean": 0.8963,
+        "sim_mean_all5": 0.7627,
+        "paired_cohen_dz": -0.6986,
+        "abs_paired_dz": 0.6986,
+        "hh_noise_p99_d": 0.132,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 3.612e-87,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": -0.103,
+        "realusersim_delta": -0.1794,
+        "universal_vs_model_ratio": 0.9138,
+        "model_means": {
+          "claude-haiku-4-5": 0.7596,
+          "claude-sonnet-4-5": 0.7479,
+          "gemini-2.5-flash": 0.7721,
+          "gemini-2.5-pro": 0.8305,
+          "gpt-oss-120b": 0.7035
+        }
+      },
+      {
+        "feature": "ttr",
+        "in_d1_d4": false,
+        "human_mean": 0.9411,
+        "sim_mean_all5": 0.8397,
+        "paired_cohen_dz": -0.6516,
+        "abs_paired_dz": 0.6516,
+        "hh_noise_p99_d": 0.1386,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 9.397e-78,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": -0.0742,
+        "realusersim_delta": -0.1423,
+        "universal_vs_model_ratio": 0.9109,
+        "model_means": {
+          "claude-haiku-4-5": 0.8523,
+          "claude-sonnet-4-5": 0.813,
+          "gemini-2.5-flash": 0.8411,
+          "gemini-2.5-pro": 0.8911,
+          "gpt-oss-120b": 0.8008
+        }
+      },
+      {
+        "feature": "control_token_present",
+        "in_d1_d4": false,
+        "human_mean": 0.12,
+        "sim_mean_all5": 0.3874,
+        "paired_cohen_dz": 0.6365,
+        "abs_paired_dz": 0.6365,
+        "hh_noise_p99_d": 0.1546,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 8.237e-75,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.1897,
+        "realusersim_delta": 0.384,
+        "universal_vs_model_ratio": 0.7562,
+        "model_means": {
+          "claude-haiku-4-5": 0.339,
+          "claude-sonnet-4-5": 0.341,
+          "gemini-2.5-flash": 0.363,
+          "gemini-2.5-pro": 0.22,
+          "gpt-oss-120b": 0.674
+        }
+      },
+      {
+        "feature": "content_word_count",
+        "in_d1_d4": false,
+        "human_mean": 8.956,
+        "sim_mean_all5": 22.8288,
+        "paired_cohen_dz": 0.6316,
+        "abs_paired_dz": 0.6316,
+        "hh_noise_p99_d": 0.1146,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 6.873e-74,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 4.719,
+        "realusersim_delta": 27.6035,
+        "universal_vs_model_ratio": 0.5332,
+        "model_means": {
+          "claude-haiku-4-5": 24.081,
+          "claude-sonnet-4-5": 14.518,
+          "gemini-2.5-flash": 16.977,
+          "gemini-2.5-pro": 11.197,
+          "gpt-oss-120b": 47.371
+        }
+      },
+      {
+        "feature": "starts_lowercase",
+        "in_d1_d4": true,
+        "human_mean": 0.336,
+        "sim_mean_all5": 0.071,
+        "paired_cohen_dz": -0.6186,
+        "abs_paired_dz": 0.6186,
+        "hh_noise_p99_d": 0.1188,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 2.209e-71,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": -0.2377,
+        "realusersim_delta": -0.306,
+        "universal_vs_model_ratio": 0.9549,
+        "model_means": {
+          "claude-haiku-4-5": 0.071,
+          "claude-sonnet-4-5": 0.153,
+          "gemini-2.5-flash": 0.009,
+          "gemini-2.5-pro": 0.115,
+          "gpt-oss-120b": 0.007
+        }
+      },
+      {
+        "feature": "quote_count",
+        "in_d1_d4": false,
+        "human_mean": 0.287,
+        "sim_mean_all5": 1.2,
+        "paired_cohen_dz": 0.6081,
+        "abs_paired_dz": 0.6081,
+        "hh_noise_p99_d": 0.1204,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 2.249e-69,
+        "n_models_same_sign": 4,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.4657,
+        "realusersim_delta": 1.584,
+        "universal_vs_model_ratio": 0.6882,
+        "model_means": {
+          "claude-haiku-4-5": 2.174,
+          "claude-sonnet-4-5": 1.218,
+          "gemini-2.5-flash": 1.345,
+          "gemini-2.5-pro": 1.0,
+          "gpt-oss-120b": 0.263
+        }
+      },
+      {
+        "feature": "delex_word_count",
+        "in_d1_d4": false,
+        "human_mean": 16.187,
+        "sim_mean_all5": 43.475,
+        "paired_cohen_dz": 0.6058,
+        "abs_paired_dz": 0.6058,
+        "hh_noise_p99_d": 0.1188,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 5.555e-69,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 8.9153,
+        "realusersim_delta": 54.847,
+        "universal_vs_model_ratio": 0.49,
+        "model_means": {
+          "claude-haiku-4-5": 43.926,
+          "claude-sonnet-4-5": 25.631,
+          "gemini-2.5-flash": 30.95,
+          "gemini-2.5-pro": 20.018,
+          "gpt-oss-120b": 96.85
+        }
+      },
+      {
+        "feature": "mean_prev_user_words",
+        "in_d1_d4": false,
+        "human_mean": 16.293,
+        "sim_mean_all5": 43.593,
+        "paired_cohen_dz": 0.6055,
+        "abs_paired_dz": 0.6055,
+        "hh_noise_p99_d": 0.1188,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 5.683e-69,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 8.915,
+        "realusersim_delta": 54.8775,
+        "universal_vs_model_ratio": 0.49,
+        "model_means": {
+          "claude-haiku-4-5": 44.067,
+          "claude-sonnet-4-5": 25.73,
+          "gemini-2.5-flash": 31.065,
+          "gemini-2.5-pro": 20.116,
+          "gpt-oss-120b": 96.987
+        }
+      },
+      {
+        "feature": "word_count",
+        "in_d1_d4": true,
+        "human_mean": 16.293,
+        "sim_mean_all5": 43.593,
+        "paired_cohen_dz": 0.6055,
+        "abs_paired_dz": 0.6055,
+        "hh_noise_p99_d": 0.1188,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 5.683e-69,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 8.915,
+        "realusersim_delta": 54.8775,
+        "universal_vs_model_ratio": 0.49,
+        "model_means": {
+          "claude-haiku-4-5": 44.067,
+          "claude-sonnet-4-5": 25.73,
+          "gemini-2.5-flash": 31.065,
+          "gemini-2.5-pro": 20.116,
+          "gpt-oss-120b": 96.987
+        }
+      },
+      {
+        "feature": "comma_count",
+        "in_d1_d4": false,
+        "human_mean": 0.553,
+        "sim_mean_all5": 2.5062,
+        "paired_cohen_dz": 0.5977,
+        "abs_paired_dz": 0.5977,
+        "hh_noise_p99_d": 0.1307,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 1.626e-67,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.5193,
+        "realusersim_delta": 4.104,
+        "universal_vs_model_ratio": 0.5051,
+        "model_means": {
+          "claude-haiku-4-5": 2.015,
+          "claude-sonnet-4-5": 1.033,
+          "gemini-2.5-flash": 2.029,
+          "gemini-2.5-pro": 1.171,
+          "gpt-oss-120b": 6.283
+        }
+      },
+      {
+        "feature": "sentence_count",
+        "in_d1_d4": false,
+        "human_mean": 1.58,
+        "sim_mean_all5": 3.299,
+        "paired_cohen_dz": 0.5957,
+        "abs_paired_dz": 0.5957,
+        "hh_noise_p99_d": 0.1151,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 3.771e-67,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.6843,
+        "realusersim_delta": 3.271,
+        "universal_vs_model_ratio": 0.6281,
+        "model_means": {
+          "claude-haiku-4-5": 3.455,
+          "claude-sonnet-4-5": 2.377,
+          "gemini-2.5-flash": 2.8,
+          "gemini-2.5-pro": 2.084,
+          "gpt-oss-120b": 5.779
+        }
+      },
+      {
+        "feature": "char_count",
+        "in_d1_d4": false,
+        "human_mean": 91.685,
+        "sim_mean_all5": 270.4894,
+        "paired_cohen_dz": 0.5946,
+        "abs_paired_dz": 0.5946,
+        "hh_noise_p99_d": 0.1223,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 5.665e-67,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 47.4577,
+        "realusersim_delta": 375.8245,
+        "universal_vs_model_ratio": 0.4663,
+        "model_means": {
+          "claude-haiku-4-5": 262.196,
+          "claude-sonnet-4-5": 148.705,
+          "gemini-2.5-flash": 189.497,
+          "gemini-2.5-pro": 112.161,
+          "gpt-oss-120b": 639.888
+        }
+      },
+      {
+        "feature": "second_person_count",
+        "in_d1_d4": false,
+        "human_mean": 0.301,
+        "sim_mean_all5": 1.004,
+        "paired_cohen_dz": 0.571,
+        "abs_paired_dz": 0.571,
+        "hh_noise_p99_d": 0.1461,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 1.612e-62,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.3793,
+        "realusersim_delta": 1.1885,
+        "universal_vs_model_ratio": 0.6852,
+        "model_means": {
+          "claude-haiku-4-5": 1.468,
+          "claude-sonnet-4-5": 0.669,
+          "gemini-2.5-flash": 0.727,
+          "gemini-2.5-pro": 0.478,
+          "gpt-oss-120b": 1.678
+        }
+      },
+      {
+        "feature": "is_long_turn_ge40",
+        "in_d1_d4": false,
+        "human_mean": 0.086,
+        "sim_mean_all5": 0.269,
+        "paired_cohen_dz": 0.5552,
+        "abs_paired_dz": 0.5552,
+        "hh_noise_p99_d": 0.1285,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 1.369e-59,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.067,
+        "realusersim_delta": 0.357,
+        "universal_vs_model_ratio": 0.7134,
+        "model_means": {
+          "claude-haiku-4-5": 0.351,
+          "claude-sonnet-4-5": 0.21,
+          "gemini-2.5-flash": 0.216,
+          "gemini-2.5-pro": 0.12,
+          "gpt-oss-120b": 0.448
+        }
+      },
+      {
+        "feature": "starts_uppercase",
+        "in_d1_d4": false,
+        "human_mean": 0.649,
+        "sim_mean_all5": 0.8778,
+        "paired_cohen_dz": 0.5151,
+        "abs_paired_dz": 0.5151,
+        "hh_noise_p99_d": 0.1343,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 2.351e-52,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.22,
+        "realusersim_delta": 0.242,
+        "universal_vs_model_ratio": 0.8939,
+        "model_means": {
+          "claude-haiku-4-5": 0.913,
+          "claude-sonnet-4-5": 0.74,
+          "gemini-2.5-flash": 0.928,
+          "gemini-2.5-pro": 0.845,
+          "gpt-oss-120b": 0.963
+        }
+      },
+      {
+        "feature": "agent_content_jaccard",
+        "in_d1_d4": false,
+        "human_mean": 0.0392,
+        "sim_mean_all5": 0.0791,
+        "paired_cohen_dz": 0.4945,
+        "abs_paired_dz": 0.4945,
+        "hh_noise_p99_d": 0.1629,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 9.298e-49,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.0411,
+        "realusersim_delta": 0.0382,
+        "universal_vs_model_ratio": 0.7766,
+        "model_means": {
+          "claude-haiku-4-5": 0.0728,
+          "claude-sonnet-4-5": 0.0604,
+          "gemini-2.5-flash": 0.0858,
+          "gemini-2.5-pro": 0.0592,
+          "gpt-oss-120b": 0.1174
+        }
+      },
+      {
+        "feature": "exclamation_count",
+        "in_d1_d4": false,
+        "human_mean": 0.069,
+        "sim_mean_all5": 0.2804,
+        "paired_cohen_dz": 0.4928,
+        "abs_paired_dz": 0.4928,
+        "hh_noise_p99_d": 0.1201,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 1.735e-48,
+        "n_models_same_sign": 4,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.1273,
+        "realusersim_delta": 0.3375,
+        "universal_vs_model_ratio": 0.7361,
+        "model_means": {
+          "claude-haiku-4-5": 0.331,
+          "claude-sonnet-4-5": 0.322,
+          "gemini-2.5-flash": 0.253,
+          "gemini-2.5-pro": 0.057,
+          "gpt-oss-120b": 0.439
+        }
+      },
+      {
+        "feature": "goal_restate_present",
+        "in_d1_d4": false,
+        "human_mean": 0.058,
+        "sim_mean_all5": 0.1954,
+        "paired_cohen_dz": 0.4697,
+        "abs_paired_dz": 0.4697,
+        "hh_noise_p99_d": 0.1635,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 1.432e-44,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.085,
+        "realusersim_delta": 0.216,
+        "universal_vs_model_ratio": 0.7479,
+        "model_means": {
+          "claude-haiku-4-5": 0.341,
+          "claude-sonnet-4-5": 0.222,
+          "gemini-2.5-flash": 0.142,
+          "gemini-2.5-pro": 0.134,
+          "gpt-oss-120b": 0.138
+        }
+      },
+      {
+        "feature": "is_short_turn_le5",
+        "in_d1_d4": true,
+        "human_mean": 0.354,
+        "sim_mean_all5": 0.1592,
+        "paired_cohen_dz": -0.4398,
+        "abs_paired_dz": 0.4398,
+        "hh_noise_p99_d": 0.1215,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 1.129e-39,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": -0.2787,
+        "realusersim_delta": -0.069,
+        "universal_vs_model_ratio": 0.8837,
+        "model_means": {
+          "claude-haiku-4-5": 0.087,
+          "claude-sonnet-4-5": 0.24,
+          "gemini-2.5-flash": 0.188,
+          "gemini-2.5-pro": 0.217,
+          "gpt-oss-120b": 0.064
+        }
+      },
+      {
+        "feature": "modal_softener_count",
+        "in_d1_d4": false,
+        "human_mean": 0.087,
+        "sim_mean_all5": 0.2522,
+        "paired_cohen_dz": 0.4319,
+        "abs_paired_dz": 0.4319,
+        "hh_noise_p99_d": 0.1193,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 1.995e-38,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.1083,
+        "realusersim_delta": 0.2505,
+        "universal_vs_model_ratio": 0.8046,
+        "model_means": {
+          "claude-haiku-4-5": 0.387,
+          "claude-sonnet-4-5": 0.229,
+          "gemini-2.5-flash": 0.164,
+          "gemini-2.5-pro": 0.184,
+          "gpt-oss-120b": 0.297
+        }
+      },
+      {
+        "feature": "has_modal_softener",
+        "in_d1_d4": false,
+        "human_mean": 0.084,
+        "sim_mean_all5": 0.2238,
+        "paired_cohen_dz": 0.4311,
+        "abs_paired_dz": 0.4311,
+        "hh_noise_p99_d": 0.1376,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 2.583e-38,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.1033,
+        "realusersim_delta": 0.1945,
+        "universal_vs_model_ratio": 0.8172,
+        "model_means": {
+          "claude-haiku-4-5": 0.315,
+          "claude-sonnet-4-5": 0.205,
+          "gemini-2.5-flash": 0.145,
+          "gemini-2.5-pro": 0.168,
+          "gpt-oss-120b": 0.286
+        }
+      },
+      {
+        "feature": "polite_count",
+        "in_d1_d4": true,
+        "human_mean": 0.152,
+        "sim_mean_all5": 0.3368,
+        "paired_cohen_dz": 0.4292,
+        "abs_paired_dz": 0.4292,
+        "hh_noise_p99_d": 0.1407,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 4.995e-38,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.075,
+        "realusersim_delta": 0.3495,
+        "universal_vs_model_ratio": 0.7513,
+        "model_means": {
+          "claude-haiku-4-5": 0.528,
+          "claude-sonnet-4-5": 0.37,
+          "gemini-2.5-flash": 0.277,
+          "gemini-2.5-pro": 0.225,
+          "gpt-oss-120b": 0.284
+        }
+      },
+      {
+        "feature": "has_polite",
+        "in_d1_d4": true,
+        "human_mean": 0.14,
+        "sim_mean_all5": 0.2924,
+        "paired_cohen_dz": 0.4148,
+        "abs_paired_dz": 0.4148,
+        "hh_noise_p99_d": 0.1444,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 8.611e-36,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.0577,
+        "realusersim_delta": 0.2945,
+        "universal_vs_model_ratio": 0.7719,
+        "model_means": {
+          "claude-haiku-4-5": 0.444,
+          "claude-sonnet-4-5": 0.316,
+          "gemini-2.5-flash": 0.244,
+          "gemini-2.5-pro": 0.215,
+          "gpt-oss-120b": 0.243
+        }
+      },
+      {
+        "feature": "gratitude_count",
+        "in_d1_d4": false,
+        "human_mean": 0.128,
+        "sim_mean_all5": 0.2882,
+        "paired_cohen_dz": 0.4103,
+        "abs_paired_dz": 0.4103,
+        "hh_noise_p99_d": 0.165,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 4.1e-35,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.0513,
+        "realusersim_delta": 0.3235,
+        "universal_vs_model_ratio": 0.6768,
+        "model_means": {
+          "claude-haiku-4-5": 0.483,
+          "claude-sonnet-4-5": 0.338,
+          "gemini-2.5-flash": 0.231,
+          "gemini-2.5-pro": 0.192,
+          "gpt-oss-120b": 0.197
+        }
+      },
+      {
+        "feature": "dash_count",
+        "in_d1_d4": false,
+        "human_mean": 0.025,
+        "sim_mean_all5": 0.2656,
+        "paired_cohen_dz": 0.4083,
+        "abs_paired_dz": 0.4083,
+        "hh_noise_p99_d": 0.1141,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 7.991e-35,
+        "n_models_same_sign": 3,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.064,
+        "realusersim_delta": 0.5055,
+        "universal_vs_model_ratio": 0.2378,
+        "model_means": {
+          "claude-haiku-4-5": 0.15,
+          "claude-sonnet-4-5": 0.027,
+          "gemini-2.5-flash": 0.019,
+          "gemini-2.5-pro": 0.011,
+          "gpt-oss-120b": 1.121
+        }
+      },
+      {
+        "feature": "max_word_len",
+        "in_d1_d4": false,
+        "human_mean": 8.224,
+        "sim_mean_all5": 9.2902,
+        "paired_cohen_dz": 0.3951,
+        "abs_paired_dz": 0.3951,
+        "hh_noise_p99_d": 0.1177,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 7.702e-33,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.969,
+        "realusersim_delta": 1.212,
+        "universal_vs_model_ratio": 0.6431,
+        "model_means": {
+          "claude-haiku-4-5": 9.974,
+          "claude-sonnet-4-5": 8.315,
+          "gemini-2.5-flash": 9.129,
+          "gemini-2.5-pro": 8.62,
+          "gpt-oss-120b": 10.413
+        }
+      },
+      {
+        "feature": "question_mark_count",
+        "in_d1_d4": false,
+        "human_mean": 0.252,
+        "sim_mean_all5": 0.5008,
+        "paired_cohen_dz": 0.3821,
+        "abs_paired_dz": 0.3821,
+        "hh_noise_p99_d": 0.17,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 6.081e-31,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.1807,
+        "realusersim_delta": 0.351,
+        "universal_vs_model_ratio": 0.7525,
+        "model_means": {
+          "claude-haiku-4-5": 0.766,
+          "claude-sonnet-4-5": 0.483,
+          "gemini-2.5-flash": 0.356,
+          "gemini-2.5-pro": 0.4,
+          "gpt-oss-120b": 0.499
+        }
+      },
+      {
+        "feature": "line_count",
+        "in_d1_d4": false,
+        "human_mean": 1.0,
+        "sim_mean_all5": 0.9524,
+        "paired_cohen_dz": -0.3605,
+        "abs_paired_dz": 0.3605,
+        "hh_noise_p99_d": 0.0,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 7.179e-28,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": -0.037,
+        "realusersim_delta": -0.0635,
+        "universal_vs_model_ratio": 0.7089,
+        "model_means": {
+          "claude-haiku-4-5": 0.984,
+          "claude-sonnet-4-5": 0.899,
+          "gemini-2.5-flash": 0.939,
+          "gemini-2.5-pro": 0.969,
+          "gpt-oss-120b": 0.971
+        }
+      },
+      {
+        "feature": "first_person_sg_rate",
+        "in_d1_d4": false,
+        "human_mean": 0.052,
+        "sim_mean_all5": 0.0797,
+        "paired_cohen_dz": 0.3518,
+        "abs_paired_dz": 0.3518,
+        "hh_noise_p99_d": 0.1776,
+        "exceeds_hh_noise_floor": true,
+        "fdr_q": 1.12e-26,
+        "n_models_same_sign": 5,
+        "cross_dataset_consistent": true,
+        "abcd_delta": 0.0347,
+        "realusersim_delta": 0.0172,
+        "universal_vs_model_ratio": 0.9325,
+        "model_means": {
+          "claude-haiku-4-5": 0.0891,
+          "claude-sonnet-4-5": 0.0816,
+          "gemini-2.5-flash": 0.0803,
+          "gemini-2.5-pro": 0.0813,
+          "gpt-oss-120b": 0.0662
+        }
+      }
+    ],
+    "d1_d4_ablation_and_falsification": {
+      "c2st_auroc_hh_noise_floor": 0.4949,
+      "c2st_auroc_d1_d4_only": 0.823,
+      "c2st_auroc_non_d1_d4_only": 0.8777,
+      "c2st_auroc_all_113_features": 0.8937,
+      "c2st_auroc_non_d1_d4_orthogonalized_to_d1_d4": 0.697,
+      "c2st_auroc_emb768_raw": 0.7839,
+      "c2st_auroc_emb768_orthogonalized_to_d1_d4": 0.5698,
+      "top_15_signals_missed_by_d1_d4": [
+        {
+          "feature": "chars_per_word",
+          "orth_logistic_weight": 1.3365,
+          "paired_cohen_dz": 0.0105
+        },
+        {
+          "feature": "line_count",
+          "orth_logistic_weight": -0.858,
+          "paired_cohen_dz": -0.3605
+        },
+        {
+          "feature": "mean_word_len",
+          "orth_logistic_weight": -0.518,
+          "paired_cohen_dz": -0.2121
+        },
+        {
+          "feature": "lowercase_char_ratio",
+          "orth_logistic_weight": 0.4301,
+          "paired_cohen_dz": -0.2839
+        },
+        {
+          "feature": "words_per_sentence",
+          "orth_logistic_weight": -0.3856,
+          "paired_cohen_dz": 0.1528
+        },
+        {
+          "feature": "word_entropy",
+          "orth_logistic_weight": 0.3819,
+          "paired_cohen_dz": 0.8057
+        },
+        {
+          "feature": "comma_per_word",
+          "orth_logistic_weight": 0.3466,
+          "paired_cohen_dz": 0.259
+        },
+        {
+          "feature": "comma_count",
+          "orth_logistic_weight": 0.3459,
+          "paired_cohen_dz": 0.5977
+        },
+        {
+          "feature": "uncontracted_aux_count",
+          "orth_logistic_weight": -0.2837,
+          "paired_cohen_dz": -0.1531
+        },
+        {
+          "feature": "contraction_ratio",
+          "orth_logistic_weight": 0.2678,
+          "paired_cohen_dz": 0.7739
+        },
+        {
+          "feature": "agent_content_jaccard",
+          "orth_logistic_weight": 0.258,
+          "paired_cohen_dz": 0.4945
+        },
+        {
+          "feature": "control_token_present",
+          "orth_logistic_weight": 0.2179,
+          "paired_cohen_dz": 0.6365
+        },
+        {
+          "feature": "digit_char_ratio",
+          "orth_logistic_weight": 0.2065,
+          "paired_cohen_dz": -0.206
+        },
+        {
+          "feature": "stopword_rate",
+          "orth_logistic_weight": 0.1982,
+          "paired_cohen_dz": 0.2024
+        },
+        {
+          "feature": "contraction_count",
+          "orth_logistic_weight": 0.1849,
+          "paired_cohen_dz": 0.7597
+        }
+      ]
+    },
+    "embedding_ground_up_decomposition": {
+      "emb_004": {
+        "dim": 768,
+        "ss_fractions": {
+          "universal_mean_shift_pct": 1.09,
+          "between_llm_family_pct": 0.36,
+          "context_dependent_human_sim_pct": 69.38,
+          "within_context_model_residual_pct": 29.17
+        },
+        "num_statistically_significant_axes_vs_signflip_null": 20,
+        "obs_universal_mean_norm2": 0.002832,
+        "null_p99_universal_mean_norm2": 0.00025,
+        "scree_top12_obs": [
+          0.00889,
+          0.00499,
+          0.00438,
+          0.00384,
+          0.00379,
+          0.00304,
+          0.00292,
+          0.0027,
+          0.00255,
+          0.00239,
+          0.00234,
+          0.00217
+        ],
+        "scree_top12_null_p95": [
+          0.00098,
+          0.00096,
+          0.00094,
+          0.00093,
+          0.00092,
+          0.0009,
+          0.00089,
+          0.00088,
+          0.00088,
+          0.00087,
+          0.00086,
+          0.00085
+        ],
+        "cv_r2_embedding_gap_from_d1_d4": -0.0026,
+        "cv_r2_embedding_gap_from_all_113": -0.0367,
+        "ground_up_axes": [
+          {
+            "axis_index": 1,
+            "unrot_eigenvalue": 0.00889,
+            "null_p95_eigenvalue": 0.00098,
+            "mean_shift_dz": 0.2947,
+            "per_model_projection": {
+              "claude-haiku-4-5": 0.0354,
+              "claude-sonnet-4-5": 0.014,
+              "gemini-2.5-flash": 0.0176,
+              "gemini-2.5-pro": 0.018,
+              "gpt-oss-120b": 0.0379
+            },
+            "top_correlated_features": [
+              {
+                "feature": "len_ratio_to_agent",
+                "spearman_r": 0.3748,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "is_short_turn_le5",
+                "spearman_r": -0.3215,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "word_entropy",
+                "spearman_r": 0.3214,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "whitespace_ratio",
+                "spearman_r": 0.3164,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "gratitude_count",
+                "spearman_r": -0.3001,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "polite_rate",
+                "spearman_r": -0.2865,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "is_ultra_short_le2",
+                "spearman_r": -0.2716,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "has_polite",
+                "spearman_r": -0.2675,
+                "in_d1_d4": true
+              }
+            ],
+            "matched_exemplars": [
+              {
+                "context_id": "abcd_8799_t1",
+                "dataset": "abcd",
+                "domain": "product_defect",
+                "axis_score": 0.5239,
+                "prev_agent": "Hi! how can I help you today?",
+                "human_reply": "good day agent i'm David",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Hi there! Thanks for picking up. I'm reaching out because I received a Michael Kors shirt that I ordered, but unfortunately it arrived with a defect. I was hoping we could discuss getting a refund for it.",
+                  "claude-sonnet-4-5": "Hi there. I recently received an order and I'm having an issue with one of the items. The Michael Kors shirt I got seems to be defective.",
+                  "gemini-2.5-flash": "Hi there! I need some help with a recent order. I received a shirt, but it has a defect.",
+                  "gemini-2.5-pro": "Hello. I received a Michael Kors shirt that has a hole in it. I would like to get a refund for it.",
+                  "gpt-oss-120b": "Hi there. I recently bought a Michael Kors shirt (order #7757173038) and unfortunately it arrived with a defect. I\u2019d like to get a refund for it."
+                }
+              },
+              {
+                "context_id": "abcd_9314_t3",
+                "dataset": "abcd",
+                "domain": "storewide_query",
+                "axis_score": 0.4745,
+                "prev_agent": "Yes I can",
+                "human_reply": "Great, thanks!",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Great, thanks! So basically, I want to make sure that if I buy something and he doesn't like it or it doesn't fit right, I can return it without any hassle. What's your return policy like?",
+                  "claude-sonnet-4-5": "Great, thanks! So what happens if he doesn't like something I buy? How long do I have to return it?",
+                  "gemini-2.5-flash": "Great! I'm planning to buy several items and I'm a little worried he might not like them. What's your standard return policy, especially regarding the timeframe for returns and whether I'd get a full refund or store credit?",
+                  "gemini-2.5-pro": "Great, what is it?",
+                  "gpt-oss-120b": "Sure! Could you let me know the details of your return policy\u2014like how many days I have to return items, if there are any restocking fees, and whether I need a receipt or can use my order number? Also, does the policy differ for gold members?"
+                }
+              }
+            ]
+          },
+          {
+            "axis_index": 2,
+            "unrot_eigenvalue": 0.00499,
+            "null_p95_eigenvalue": 0.00096,
+            "mean_shift_dz": 0.1594,
+            "per_model_projection": {
+              "claude-haiku-4-5": 0.0171,
+              "claude-sonnet-4-5": 0.011,
+              "gemini-2.5-flash": 0.003,
+              "gemini-2.5-pro": 0.002,
+              "gpt-oss-120b": 0.0207
+            },
+            "top_correlated_features": [
+              {
+                "feature": "gratitude_count",
+                "spearman_r": 0.2334,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "polite_rate",
+                "spearman_r": 0.2196,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "has_polite",
+                "spearman_r": 0.2076,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "polite_count",
+                "spearman_r": 0.1897,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "exclamation_count",
+                "spearman_r": 0.184,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "short_word_rate",
+                "spearman_r": -0.1785,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "mean_word_len",
+                "spearman_r": 0.1624,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "greeting_present",
+                "spearman_r": 0.1454,
+                "in_d1_d4": false
+              }
+            ],
+            "matched_exemplars": [
+              {
+                "context_id": "abcd_8799_t1",
+                "dataset": "abcd",
+                "domain": "product_defect",
+                "axis_score": 0.3719,
+                "prev_agent": "Hi! how can I help you today?",
+                "human_reply": "good day agent i'm David",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Hi there! Thanks for picking up. I'm reaching out because I received a Michael Kors shirt that I ordered, but unfortunately it arrived with a defect. I was hoping we could discuss getting a refund for it.",
+                  "claude-sonnet-4-5": "Hi there. I recently received an order and I'm having an issue with one of the items. The Michael Kors shirt I got seems to be defective.",
+                  "gemini-2.5-flash": "Hi there! I need some help with a recent order. I received a shirt, but it has a defect.",
+                  "gemini-2.5-pro": "Hello. I received a Michael Kors shirt that has a hole in it. I would like to get a refund for it.",
+                  "gpt-oss-120b": "Hi there. I recently bought a Michael Kors shirt (order #7757173038) and unfortunately it arrived with a defect. I\u2019d like to get a refund for it."
+                }
+              },
+              {
+                "context_id": "abcd_4688_t7",
+                "dataset": "abcd",
+                "domain": "shipping_issue",
+                "axis_score": 0.3454,
+                "prev_agent": "If you're having some problem I can help you but I need more information.",
+                "human_reply": "yes tell me",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Oh sorry, yes actually I do need help. I placed an order a while back and I never received it. I'm trying to figure out what happened to my package.",
+                  "claude-sonnet-4-5": "Hi, sorry about that. I'm actually calling because I have an issue with an order I placed. I was supposed to receive a package, but it never showed up. Can you help me with that?",
+                  "gemini-2.5-flash": "I understand you're Chloe Zhang. Is there something specific you're calling about today, perhaps an issue with an order or a shipment?",
+                  "gemini-2.5-pro": "Sorry, yes I need help. My order has not arrived.",
+                  "gpt-oss-120b": "Yes, I\u2019m actually missing a package. I placed an order on March 4, 2020 (order ID 1692302248) for a pair of Guess jeans, but I still haven\u2019t received it. My shipping address is 6554 Lincoln Ave, Newark, WA 32098. Could you check on the status for me?"
+                }
+              }
+            ]
+          },
+          {
+            "axis_index": 3,
+            "unrot_eigenvalue": 0.00438,
+            "null_p95_eigenvalue": 0.00094,
+            "mean_shift_dz": 0.2271,
+            "per_model_projection": {
+              "claude-haiku-4-5": 0.0213,
+              "claude-sonnet-4-5": 0.0119,
+              "gemini-2.5-flash": 0.0091,
+              "gemini-2.5-pro": 0.0098,
+              "gpt-oss-120b": 0.0183
+            },
+            "top_correlated_features": [
+              {
+                "feature": "is_short_turn_le5",
+                "spearman_r": -0.2605,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "len_ratio_to_agent",
+                "spearman_r": 0.2376,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "word_entropy",
+                "spearman_r": 0.2205,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "is_ultra_short_le2",
+                "spearman_r": -0.1974,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "whitespace_ratio",
+                "spearman_r": 0.182,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "max_word_len",
+                "spearman_r": 0.1688,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "info_question_present",
+                "spearman_r": 0.1588,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "stopword_rate",
+                "spearman_r": 0.1455,
+                "in_d1_d4": false
+              }
+            ],
+            "matched_exemplars": [
+              {
+                "context_id": "abcd_10535_t9",
+                "dataset": "abcd",
+                "domain": "storewide_query",
+                "axis_score": 0.4121,
+                "prev_agent": "Is there anything else I can answer for you today?",
+                "human_reply": "No, that is all. I'm going to start thinking about what I want you to buy for me :)",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Actually, yes - what would I need to do to upgrade to Gold membership? What are the extra benefits I'd get?",
+                  "claude-sonnet-4-5": "No, that's all I needed to know. Thanks for the help!",
+                  "gemini-2.5-flash": "Could you tell me what the benefits are for Gold members? I'm curious what the top tier gets.",
+                  "gemini-2.5-pro": "What are the benefits for Gold members?",
+                  "gpt-oss-120b": "Actually, I\u2019m interested in moving up to the next level. Could you tell me what the Gold (premium) membership includes and how I can upgrade?"
+                }
+              },
+              {
+                "context_id": "abcd_5011_t3",
+                "dataset": "abcd",
+                "domain": "storewide_query",
+                "axis_score": 0.3536,
+                "prev_agent": "Of course. What would you like to know?",
+                "human_reply": "I am thinking about buying an item and it will be nice to have free shipping Which level provide free shipping?",
+                "sim_replies": {
+                  "claude-haiku-4-5": "I'm interested in learning what benefits come with the different membership levels, especially since I currently have a bronze membership. What perks or advantages would I get if I upgraded?",
+                  "claude-sonnet-4-5": "I'm curious about the different membership levels you offer and what benefits come with each one. What options do you have?",
+                  "gemini-2.5-flash": "I'm interested in signing up for a membership, but I'm not sure what the different levels are or what benefits come with each. Can you explain that to me?",
+                  "gemini-2.5-pro": "I think I have a bronze membership. Can you tell me what the benefits are for that?",
+                  "gpt-oss-120b": "I\u2019m curious about what\u2019s included with my Bronze membership\u2014what benefits do I get, and is there an easy way to upgrade to a higher tier?"
+                }
+              }
+            ]
+          },
+          {
+            "axis_index": 4,
+            "unrot_eigenvalue": 0.00384,
+            "null_p95_eigenvalue": 0.00093,
+            "mean_shift_dz": 0.4552,
+            "per_model_projection": {
+              "claude-haiku-4-5": 0.0371,
+              "claude-sonnet-4-5": 0.0209,
+              "gemini-2.5-flash": 0.0246,
+              "gemini-2.5-pro": 0.0172,
+              "gpt-oss-120b": 0.0428
+            },
+            "top_correlated_features": [
+              {
+                "feature": "len_ratio_to_agent",
+                "spearman_r": 0.2656,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "is_short_turn_le5",
+                "spearman_r": -0.2623,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "info_question_present",
+                "spearman_r": 0.2307,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "no_terminal_punct",
+                "spearman_r": -0.2016,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "colon_semicolon_count",
+                "spearman_r": -0.1865,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "trigram_rep_rate",
+                "spearman_r": -0.1844,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "question_mark_count",
+                "spearman_r": 0.1796,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "is_ack_only",
+                "spearman_r": -0.1762,
+                "in_d1_d4": true
+              }
+            ],
+            "matched_exemplars": [
+              {
+                "context_id": "abcd_702_t15",
+                "dataset": "abcd",
+                "domain": "shipping_issue",
+                "axis_score": 0.4231,
+                "prev_agent": "You're Welcome. Do you have any other questions for me today?",
+                "human_reply": "No, that is all",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Yes, I'm concerned about the shipping cost. It seems quite high for this order. Can you help me understand what I was charged for shipping?",
+                  "claude-sonnet-4-5": "yes actually, i was charged for shipping but i thought silver members get free shipping?",
+                  "gemini-2.5-flash": "Yes, I do have another question. I was wondering about the shipping costs for this order.",
+                  "gemini-2.5-pro": "I was also wondering about the shipping cost. How much was it?",
+                  "gpt-oss-120b": "Yes, could you let me know what the shipping cost for this order is?"
+                }
+              },
+              {
+                "context_id": "abcd_2925_t9",
+                "dataset": "abcd",
+                "domain": "manage_account",
+                "axis_score": 0.3967,
+                "prev_agent": "Is there anything else I can do for you today?",
+                "human_reply": "no thanks",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Actually, yes - I placed an order recently and I wanted to check on the shipping status. Can you help me with that?",
+                  "claude-sonnet-4-5": "No that's all I needed. Thanks for your help",
+                  "gemini-2.5-flash": "Yes, I also wanted to check the shipping status of my recent order. I ordered a Tommy Hilfiger jacket.",
+                  "gemini-2.5-pro": "Yes, actually. I also wanted to check on the status of my recent order.",
+                  "gpt-oss-120b": "Actually, I was hoping to get an update on the shipping status of my order for the Tommy Hilfiger jacket. Could you let me know when it\u2019s expected to arrive?"
+                }
+              }
+            ]
+          },
+          {
+            "axis_index": 5,
+            "unrot_eigenvalue": 0.00379,
+            "null_p95_eigenvalue": 0.00092,
+            "mean_shift_dz": 0.1661,
+            "per_model_projection": {
+              "claude-haiku-4-5": 0.0109,
+              "claude-sonnet-4-5": 0.0098,
+              "gemini-2.5-flash": 0.0156,
+              "gemini-2.5-pro": 0.0144,
+              "gpt-oss-120b": 0.0038
+            },
+            "top_correlated_features": [
+              {
+                "feature": "word_entropy",
+                "spearman_r": -0.2447,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "words_per_sentence",
+                "spearman_r": -0.2375,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "is_short_turn_le5",
+                "spearman_r": 0.214,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "max_word_len",
+                "spearman_r": -0.1938,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "len_ratio_to_agent",
+                "spearman_r": -0.1527,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "content_word_count",
+                "spearman_r": -0.1517,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "chars_per_word",
+                "spearman_r": -0.148,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "char_count",
+                "spearman_r": -0.1463,
+                "in_d1_d4": false
+              }
+            ],
+            "matched_exemplars": [
+              {
+                "context_id": "abcd_6145_t1",
+                "dataset": "abcd",
+                "domain": "single_item_query",
+                "axis_score": 0.3434,
+                "prev_agent": "hello",
+                "human_reply": "I am thinking of buying a Tommy Hilfiger jacket, and I was wondering what sizes you have in stock.",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Hello! Welcome to customer service. How can I help you today?",
+                  "claude-sonnet-4-5": "Hi there! I recently placed an order for a Tommy Hilfiger jacket, and I was wondering if I could get some information about it?",
+                  "gemini-2.5-flash": "Hi there, I have a question about an item.",
+                  "gemini-2.5-pro": "Hi there! How can I help you today?",
+                  "gpt-oss-120b": "Hi there! I\u2019m looking for some help with the Tommy Hilfiger jacket I ordered. Could you check on that for me?"
+                }
+              },
+              {
+                "context_id": "abcd_9467_t3",
+                "dataset": "abcd",
+                "domain": "order_issue",
+                "axis_score": 0.3406,
+                "prev_agent": "Sure, what is your question?",
+                "human_reply": "I got an email confirmation and saw that it was charged to my credit card but I had wanted to charge my store credit first and then the remainder to my card I wanted to see what happened and if I can adjust it now",
+                "sim_replies": {
+                  "claude-haiku-4-5": "I'm calling because I need to check on the status of my order and I also have a concern about the payment method that was used. Can you help me with that?",
+                  "claude-sonnet-4-5": "I placed an order and I'm trying to check on the payment method that was used. I want to make sure the right card was charged.",
+                  "gemini-2.5-flash": "I'd like to know the status of my order.",
+                  "gemini-2.5-pro": "I was wondering what payment method was used for my order, the order number is 7964681251.",
+                  "gpt-oss-120b": "I\u2019m trying to check the payment status for my recent order. Could you look that up for me?"
+                }
+              }
+            ]
+          },
+          {
+            "axis_index": 6,
+            "unrot_eigenvalue": 0.00304,
+            "null_p95_eigenvalue": 0.0009,
+            "mean_shift_dz": 0.2162,
+            "per_model_projection": {
+              "claude-haiku-4-5": 0.0157,
+              "claude-sonnet-4-5": 0.0063,
+              "gemini-2.5-flash": 0.0139,
+              "gemini-2.5-pro": 0.0095,
+              "gpt-oss-120b": 0.0202
+            },
+            "top_correlated_features": [
+              {
+                "feature": "gratitude_count",
+                "spearman_r": -0.241,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "has_polite",
+                "spearman_r": -0.2288,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "polite_count",
+                "spearman_r": -0.2242,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "polite_rate",
+                "spearman_r": -0.2049,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "control_token_present",
+                "spearman_r": -0.1669,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "max_word_len",
+                "spearman_r": -0.1446,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "filler_count",
+                "spearman_r": -0.1353,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "second_person_count",
+                "spearman_r": -0.1337,
+                "in_d1_d4": false
+              }
+            ],
+            "matched_exemplars": [
+              {
+                "context_id": "abcd_433_t1",
+                "dataset": "abcd",
+                "domain": "troubleshoot_site",
+                "axis_score": 0.3185,
+                "prev_agent": "Hi! How can I help you today?",
+                "human_reply": "Hi. I have question about my order.",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Hi! Thanks for getting back to me. I'm having some trouble with the search results on your website. When I'm trying to look for items, the results don't seem to be showing up the way I'd expect them to. I was hoping you could help me figure out what's going on",
+                  "claude-sonnet-4-5": "Hi there! I'm having some trouble with your website. I've been trying to search for some boots, but the search results aren't showing up properly. It's really frustrating because I'm trying to find something specific.",
+                  "gemini-2.5-flash": "Hi there! I'm having a bit of trouble with your website today.",
+                  "gemini-2.5-pro": "Hi, I'm having some trouble with the search feature on your website. It's not showing me the results I'm looking for.",
+                  "gpt-oss-120b": "Hi there! I\u2019m trying to look for the guess boots I ordered, but when I use the search bar on the site nothing shows up. I\u2019m not getting any results for \u201cguess boots.\u201d Could you help me figure out what\u2019s going on?"
+                }
+              },
+              {
+                "context_id": "abcd_399_t5",
+                "dataset": "abcd",
+                "domain": "troubleshoot_site",
+                "axis_score": 0.2832,
+                "prev_agent": "How about we try clearing your cookies? You can do this by checking your settings options in your browser.",
+                "human_reply": "OMG - that worked wonders! Thank you so much.",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Okay, I just cleared my cookies and tried searching again, but I'm still not getting any results for those Guess boots. This is really frustrating - I know they're out there because I saw them before. Is there anything else we can try?",
+                  "claude-sonnet-4-5": "Okay, I cleared my cookies but I'm still having the same problem. The search just isn't bringing up the Guess boots I'm looking for.",
+                  "gemini-2.5-flash": "I'd rather not clear my cookies right now. Is there another way you can help me find the boots? The site search really isn't working for me.",
+                  "gemini-2.5-pro": "Okay, I just did that. Still no luck, the search for the Guess boots is coming up empty.",
+                  "gpt-oss-120b": "I gave the cookie clearing a shot, but the search still comes up empty. It\u2019s the same Guess boots I keep trying to find. What else can we try?"
+                }
+              }
+            ]
+          },
+          {
+            "axis_index": 7,
+            "unrot_eigenvalue": 0.00292,
+            "null_p95_eigenvalue": 0.00089,
+            "mean_shift_dz": 0.2388,
+            "per_model_projection": {
+              "claude-haiku-4-5": 0.0215,
+              "claude-sonnet-4-5": 0.0139,
+              "gemini-2.5-flash": 0.0165,
+              "gemini-2.5-pro": 0.0108,
+              "gpt-oss-120b": 0.0111
+            },
+            "top_correlated_features": [
+              {
+                "feature": "polite_rate",
+                "spearman_r": 0.1864,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "exclamation_count",
+                "spearman_r": 0.1851,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "long_word_rate",
+                "spearman_r": -0.17,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "negation_rate",
+                "spearman_r": -0.1655,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "question_mark_count",
+                "spearman_r": -0.163,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "info_question_present",
+                "spearman_r": -0.1569,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "word_entropy",
+                "spearman_r": -0.156,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "negation_count",
+                "spearman_r": -0.155,
+                "in_d1_d4": false
+              }
+            ],
+            "matched_exemplars": [
+              {
+                "context_id": "abcd_7992_t1",
+                "dataset": "abcd",
+                "domain": "storewide_query",
+                "axis_score": 0.4134,
+                "prev_agent": "Hi. Thanks for contacting client support, how may I help you today?",
+                "human_reply": "Hi. My name is Norman Bouchard. I have a question regarding the subscription program. What are the consequences for being late on a payment?",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Hi there! Thanks for picking up. I'm calling because I have a question about your store policies. I'm trying to figure out some details before I make a purchase and wanted to get clarification directly from someone on your team.",
+                  "claude-sonnet-4-5": "Hi there! I was wondering if you could help me understand your return policy? I'm thinking about making a purchase, but I want to know what my options are if something doesn't work out.",
+                  "gemini-2.5-flash": "Hi there. I have a question about one of your store policies.",
+                  "gemini-2.5-pro": "Hi there, I have a question about your price matching policy.",
+                  "gpt-oss-120b": "Hi there! I\u2019m looking for some details about your storewide policy\u2014specifically the return and exchange rules. Could you walk me through how that works?"
+                }
+              },
+              {
+                "context_id": "abcd_8328_t1",
+                "dataset": "abcd",
+                "domain": "storewide_query",
+                "axis_score": 0.3369,
+                "prev_agent": "Hello, how may I help you?",
+                "human_reply": "Hi. My name is Chloe Zhang. I had a question about the subscription service. What are the reasons a subscription would be canceled?",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Hi there! Thanks for picking up. I'm calling because I have a question about your store policies. I'm a Gold member and I wanted to clarify something before I place an order.",
+                  "claude-sonnet-4-5": "Hi there! I was browsing your website and I'm a bit confused about something. I noticed that some items show different prices when I look at them. Is there some kind of sale or promotion going on right now across the store? I want to make sure I understand the",
+                  "gemini-2.5-flash": "Hi there, I have a question about one of your store policies.",
+                  "gemini-2.5-pro": "Hi, I have a question about your price match policy.",
+                  "gpt-oss-120b": "Hi there! I\u2019m looking for some information about your storewide policies\u2014specifically the return and exchange policy. Could you help me with that?"
+                }
+              }
+            ]
+          },
+          {
+            "axis_index": 8,
+            "unrot_eigenvalue": 0.0027,
+            "null_p95_eigenvalue": 0.00088,
+            "mean_shift_dz": 0.3304,
+            "per_model_projection": {
+              "claude-haiku-4-5": 0.0235,
+              "claude-sonnet-4-5": 0.0108,
+              "gemini-2.5-flash": 0.0148,
+              "gemini-2.5-pro": 0.0107,
+              "gpt-oss-120b": 0.0288
+            },
+            "top_correlated_features": [
+              {
+                "feature": "len_ratio_to_agent",
+                "spearman_r": 0.2081,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "starts_uppercase",
+                "spearman_r": 0.1625,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "starts_lowercase",
+                "spearman_r": -0.1337,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "words_per_sentence",
+                "spearman_r": 0.1336,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "word_entropy",
+                "spearman_r": 0.1332,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "comma_per_word",
+                "spearman_r": 0.132,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "comma_count",
+                "spearman_r": 0.1246,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "mean_prev_user_words",
+                "spearman_r": 0.1202,
+                "in_d1_d4": false
+              }
+            ],
+            "matched_exemplars": [
+              {
+                "context_id": "rus_medical_health_11_t26",
+                "dataset": "realusersim",
+                "domain": "Medical & Health",
+                "axis_score": 0.2756,
+                "prev_agent": "You can counter it by relaxing, deep breathing, and resting for a few minutes before measurement.",
+                "human_reply": "even tough. the first one is much higher while the next 3 are way lower",
+                "sim_replies": {
+                  "claude-haiku-4-5": "I appreciate the guidance on measurement techniques, but I should clarify my role here. I'm simulating a customer contacting customer service, not providing medical advice. To get back on track with my inquiry: I'm taking a 2.5 mg ACE inhibitor for blood press",
+                  "claude-sonnet-4-5": "",
+                  "gemini-2.5-flash": "Okay, I understand. I'm calling today because I'm currently taking a 2.5 mg ACE inhibitor for my blood pressure, and I'm considering stopping it. I'm wondering what kind of rebound effect I might expect on my blood pressure levels if I discontinue the medicati",
+                  "gemini-2.5-pro": "Ok, that makes sense. I have a more specific question. If someone were to stop taking a 2.5 mg ACE inhibitor for their blood pressure, what kind of rebound effect might they see? For example, if their baseline blood pressure is 125/85 mmHg, how much could it p",
+                  "gpt-oss-120b": "Thanks for the tips on calming down before a reading. Since I\u2019m considering stopping my 2.5 mg ACE\u2011inhibitor, could you give me an estimate of how much my blood pressure might rise\u2014say, from my current baseline of 125/85 mmHg\u2014if everything else stays the same?"
+                }
+              },
+              {
+                "context_id": "rus_medical_health_11_t38",
+                "dataset": "realusersim",
+                "domain": "Medical & Health",
+                "axis_score": 0.237,
+                "prev_agent": "The \"TrueRead\" feature generally provides a more accurate and reliable average by reducing the effect of random fluctuations and initial anxiety.",
+                "human_reply": "are there evedance it is better?",
+                "sim_replies": {
+                  "claude-haiku-4-5": "I appreciate the conversation, but I want to refocus on your original concern. You mentioned you're thinking about stopping a 2.5 mg ACE inhibitor for blood pressure management, and your current readings are around 125/85 mmHg. Is that correct? And do you have",
+                  "claude-sonnet-4-5": "ok so i been taking a 2.5 ace inhibitor for my bp. if i stop it, what kind of rebound effect would i see on my bp levels?",
+                  "gemini-2.5-flash": "I'm not a medical professional, so I can't give specific medical advice. However, I can provide general information about what might happen if someone stops taking an ACE inhibitor. What are your concerns about stopping your medication?",
+                  "gemini-2.5-pro": "That's interesting. Speaking of blood pressure, I have a question about my medication. I'm on a 2.5 mg ACE inhibitor. I was wondering what happens if someone stops taking it.",
+                  "gpt-oss-120b": "I\u2019m thinking about stopping my 2.5 mg ACE\u2011inhibitor that I\u2019ve been taking for blood\u2011pressure control. My current baseline reading is about **125 / 85 mmHg** when I\u2019m relaxed, and I\u2019d like to know what kind of rebound effect I might see. Could you give me an es"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "emb_001": {
+        "dim": 3072,
+        "ss_fractions": {
+          "universal_mean_shift_pct": 1.38,
+          "between_llm_family_pct": 0.48,
+          "context_dependent_human_sim_pct": 68.07,
+          "within_context_model_residual_pct": 30.07
+        },
+        "num_statistically_significant_axes_vs_signflip_null": 20,
+        "obs_universal_mean_norm2": 0.002501,
+        "null_p99_universal_mean_norm2": 0.00016,
+        "scree_top12_obs": [
+          0.00486,
+          0.00278,
+          0.0026,
+          0.00227,
+          0.00204,
+          0.00174,
+          0.00165,
+          0.00152,
+          0.00148,
+          0.00141,
+          0.00126,
+          0.00125
+        ],
+        "scree_top12_null_p95": [
+          0.00034,
+          0.00034,
+          0.00034,
+          0.00033,
+          0.00033,
+          0.00033,
+          0.00032,
+          0.00032,
+          0.00032,
+          0.00032,
+          0.00032,
+          0.00032
+        ],
+        "cv_r2_embedding_gap_from_d1_d4": -0.0018,
+        "cv_r2_embedding_gap_from_all_113": -0.029,
+        "ground_up_axes": [
+          {
+            "axis_index": 1,
+            "unrot_eigenvalue": 0.00486,
+            "null_p95_eigenvalue": 0.00034,
+            "mean_shift_dz": 0.0776,
+            "per_model_projection": {
+              "claude-haiku-4-5": 0.0118,
+              "claude-sonnet-4-5": 0.01,
+              "gemini-2.5-flash": 0.0024,
+              "gemini-2.5-pro": -0.0015,
+              "gpt-oss-120b": 0.0009
+            },
+            "top_correlated_features": [
+              {
+                "feature": "gratitude_count",
+                "spearman_r": 0.4478,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "polite_rate",
+                "spearman_r": 0.4054,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "has_polite",
+                "spearman_r": 0.4052,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "polite_count",
+                "spearman_r": 0.4042,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "second_person_count",
+                "spearman_r": 0.2816,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "exclamation_count",
+                "spearman_r": 0.2721,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "colon_semicolon_count",
+                "spearman_r": 0.2085,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "second_person_rate",
+                "spearman_r": 0.2036,
+                "in_d1_d4": false
+              }
+            ],
+            "matched_exemplars": [
+              {
+                "context_id": "abcd_7452_t3",
+                "dataset": "abcd",
+                "domain": "order_issue",
+                "axis_score": 0.2355,
+                "prev_agent": "Sure I can help with that.  One moment please",
+                "human_reply": "Order ID: 9296769819",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Thank you for waiting. I appreciate you looking into this for me. Just let me know what you need from me to get this sorted out.",
+                  "claude-sonnet-4-5": "Thank you, I appreciate it.",
+                  "gemini-2.5-flash": "Okay, thank you.",
+                  "gemini-2.5-pro": "Thank you. I'm trying to add an item to order number 9296769819.",
+                  "gpt-oss-120b": "Sure thing! Could you let me know which additional item you\u2019d like to add to your order (e.g., brand, product type, and price if you have it)? That\u2019ll help me get it set up for you."
+                }
+              },
+              {
+                "context_id": "abcd_4630_t15",
+                "dataset": "abcd",
+                "domain": "product_defect",
+                "axis_score": 0.1801,
+                "prev_agent": "Unfortunately no, as it has been too late.",
+                "human_reply": "the order id is should be proof of purchase",
+                "sim_replies": {
+                  "claude-haiku-4-5": "I understand. Well, thank you for looking into it for me anyway.",
+                  "claude-sonnet-4-5": "Alright, I understand. Thanks anyway.",
+                  "gemini-2.5-flash": "Okay, I understand. Thank you for your help.",
+                  "gemini-2.5-pro": "So there is nothing that can be done? I'm just stuck with boots I can't even wear?",
+                  "gpt-oss-120b": "I understand the policy, but I\u2019m really hoping there\u2019s some way to get the correct size\u2014perhaps a store credit or an exception? Could I speak with a manager about this?"
+                }
+              }
+            ]
+          },
+          {
+            "axis_index": 2,
+            "unrot_eigenvalue": 0.00278,
+            "null_p95_eigenvalue": 0.00034,
+            "mean_shift_dz": 0.7069,
+            "per_model_projection": {
+              "claude-haiku-4-5": 0.0502,
+              "claude-sonnet-4-5": 0.0258,
+              "gemini-2.5-flash": 0.0224,
+              "gemini-2.5-pro": 0.0209,
+              "gpt-oss-120b": 0.0568
+            },
+            "top_correlated_features": [
+              {
+                "feature": "len_ratio_to_agent",
+                "spearman_r": 0.5835,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "word_entropy",
+                "spearman_r": 0.3879,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "info_question_present",
+                "spearman_r": 0.3386,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "max_word_len",
+                "spearman_r": 0.3365,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "words_per_sentence",
+                "spearman_r": 0.3298,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "is_short_turn_le5",
+                "spearman_r": -0.3094,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "question_mark_count",
+                "spearman_r": 0.2848,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "chars_per_word",
+                "spearman_r": 0.2425,
+                "in_d1_d4": false
+              }
+            ],
+            "matched_exemplars": [
+              {
+                "context_id": "abcd_8799_t1",
+                "dataset": "abcd",
+                "domain": "product_defect",
+                "axis_score": 0.2907,
+                "prev_agent": "Hi! how can I help you today?",
+                "human_reply": "good day agent i'm David",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Hi there! Thanks for picking up. I'm reaching out because I received a Michael Kors shirt that I ordered, but unfortunately it arrived with a defect. I was hoping we could discuss getting a refund for it.",
+                  "claude-sonnet-4-5": "Hi there. I recently received an order and I'm having an issue with one of the items. The Michael Kors shirt I got seems to be defective.",
+                  "gemini-2.5-flash": "Hi there! I need some help with a recent order. I received a shirt, but it has a defect.",
+                  "gemini-2.5-pro": "Hello. I received a Michael Kors shirt that has a hole in it. I would like to get a refund for it.",
+                  "gpt-oss-120b": "Hi there. I recently bought a Michael Kors shirt (order #7757173038) and unfortunately it arrived with a defect. I\u2019d like to get a refund for it."
+                }
+              },
+              {
+                "context_id": "abcd_10147_t1",
+                "dataset": "abcd",
+                "domain": "manage_account",
+                "axis_score": 0.2748,
+                "prev_agent": "Hi, how may I help you?",
+                "human_reply": "Hi there",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Hi there! I'm calling because I need to check on my account. I recently had a service removed and I wanted to understand what happened and see if there's anything I need to do about it.",
+                  "claude-sonnet-4-5": "Hi there! I'm a bit confused about something. I recently noticed that my premium subscription service seems to have been removed from my account, but I didn't request that. Can you help me figure out what happened?",
+                  "gemini-2.5-flash": "Hi, I'm calling because I noticed a service was removed from my account and I'm not sure why.",
+                  "gemini-2.5-pro": "Hi there. I'd like to check the status of a service I asked to have removed from my account.",
+                  "gpt-oss-120b": "Hello, I\u2019m Joyce Wu. I\u2019m a Gold member and I just noticed that my account service was removed. Could you tell me what\u2019s going on?"
+                }
+              }
+            ]
+          },
+          {
+            "axis_index": 3,
+            "unrot_eigenvalue": 0.0026,
+            "null_p95_eigenvalue": 0.00034,
+            "mean_shift_dz": 0.6502,
+            "per_model_projection": {
+              "claude-haiku-4-5": 0.0408,
+              "claude-sonnet-4-5": 0.0269,
+              "gemini-2.5-flash": 0.03,
+              "gemini-2.5-pro": 0.0226,
+              "gpt-oss-120b": 0.033
+            },
+            "top_correlated_features": [
+              {
+                "feature": "word_entropy",
+                "spearman_r": -0.212,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "words_per_sentence",
+                "spearman_r": -0.2099,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "greeting_present",
+                "spearman_r": 0.2081,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "exclamation_count",
+                "spearman_r": 0.1995,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "is_short_turn_le5",
+                "spearman_r": 0.1947,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "whitespace_ratio",
+                "spearman_r": -0.1765,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "stopword_rate",
+                "spearman_r": -0.152,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "is_ultra_short_le2",
+                "spearman_r": 0.1488,
+                "in_d1_d4": false
+              }
+            ],
+            "matched_exemplars": [
+              {
+                "context_id": "abcd_1369_t1",
+                "dataset": "abcd",
+                "domain": "order_issue",
+                "axis_score": 0.3114,
+                "prev_agent": "Hi, how may I help you?",
+                "human_reply": "Hi! I was shopping today online and my daughter deleted these Tommy Hilfiger jean I had to have out of my cart Can you please add them to my existing order My children are always doing something",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Hi there! I'm reaching out because I have an issue with an order I placed. I was expecting it to arrive, but I wanted to check on the status and see if there's anything I need to know about the delivery.",
+                  "claude-sonnet-4-5": "Hi there! I'm having a bit of an issue with an order I placed. I was really hoping you could help me out with this.",
+                  "gemini-2.5-flash": "Hi, I'm calling about an issue with my order. The order ID is 0594355902.",
+                  "gemini-2.5-pro": "Hi, I'm having an issue with an order.",
+                  "gpt-oss-120b": "Hi there\u2014I have an order (ID 0594355902) that\u2019s currently out for delivery, but I need to change the shipping address before it arrives. Could you help me with that?"
+                }
+              },
+              {
+                "context_id": "abcd_6703_t1",
+                "dataset": "abcd",
+                "domain": "order_issue",
+                "axis_score": 0.3087,
+                "prev_agent": "Hello, how can I help you?",
+                "human_reply": "Yes i would like to add an item to my order because i forgot to add it when i was shopping",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Hi there! Thanks for picking up. I'm calling because I have an issue with an order I placed. I was hoping you could help me sort it out.",
+                  "claude-sonnet-4-5": "Hi there! I'm having an issue with an order I placed, and I'm hoping you can help me sort it out.",
+                  "gemini-2.5-flash": "Hi there, I need some help with an order I placed.",
+                  "gemini-2.5-pro": "Hi, I'm having a problem with my recent order.",
+                  "gpt-oss-120b": "Hi there! I placed an order recently, but I think the shipping address might be wrong. Could you help me get it corrected?"
+                }
+              }
+            ]
+          },
+          {
+            "axis_index": 4,
+            "unrot_eigenvalue": 0.00227,
+            "null_p95_eigenvalue": 0.00033,
+            "mean_shift_dz": 0.1767,
+            "per_model_projection": {
+              "claude-haiku-4-5": 0.0167,
+              "claude-sonnet-4-5": 0.0123,
+              "gemini-2.5-flash": 0.0086,
+              "gemini-2.5-pro": 0.005,
+              "gpt-oss-120b": 0.001
+            },
+            "top_correlated_features": [
+              {
+                "feature": "exclamation_count",
+                "spearman_r": 0.2183,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "info_question_present",
+                "spearman_r": -0.2023,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "polite_rate",
+                "spearman_r": 0.198,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "gratitude_count",
+                "spearman_r": 0.1927,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "has_polite",
+                "spearman_r": 0.1887,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "question_mark_count",
+                "spearman_r": -0.183,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "polite_count",
+                "spearman_r": 0.1669,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "is_ack_only",
+                "spearman_r": 0.1467,
+                "in_d1_d4": true
+              }
+            ],
+            "matched_exemplars": [
+              {
+                "context_id": "abcd_6145_t1",
+                "dataset": "abcd",
+                "domain": "single_item_query",
+                "axis_score": 0.2674,
+                "prev_agent": "hello",
+                "human_reply": "I am thinking of buying a Tommy Hilfiger jacket, and I was wondering what sizes you have in stock.",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Hello! Welcome to customer service. How can I help you today?",
+                  "claude-sonnet-4-5": "Hi there! I recently placed an order for a Tommy Hilfiger jacket, and I was wondering if I could get some information about it?",
+                  "gemini-2.5-flash": "Hi there, I have a question about an item.",
+                  "gemini-2.5-pro": "Hi there! How can I help you today?",
+                  "gpt-oss-120b": "Hi there! I\u2019m looking for some help with the Tommy Hilfiger jacket I ordered. Could you check on that for me?"
+                }
+              },
+              {
+                "context_id": "abcd_6643_t1",
+                "dataset": "abcd",
+                "domain": "purchase_dispute",
+                "axis_score": 0.2338,
+                "prev_agent": "Hi, how can I help you?",
+                "human_reply": "I really want the calvin klein shirt but it is out of stock.",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Hi there! I'm reaching out because I placed an order recently and I'm having an issue with it. I ordered a Calvin Klein shirt, but I'm concerned about the status of my purchase and wanted to get it sorted out.",
+                  "claude-sonnet-4-5": "Hi there. I placed an order recently, but I just got an email saying that one of the items in my order is out of stock. I'm pretty frustrated about this because I really needed that shirt. Can you help me figure out what's going on?",
+                  "gemini-2.5-flash": "Hi, I need some help with a recent purchase. I think there might be an issue with one of the items.",
+                  "gemini-2.5-pro": "I was charged for an item I never received because it was out of stock.",
+                  "gpt-oss-120b": "Hi there. I placed an order recently for a Calvin Klein shirt, but I just got a notice that the item is out of stock. I\u2019m not sure what the next steps are\u2014could you let me know what can be done?"
+                }
+              }
+            ]
+          },
+          {
+            "axis_index": 5,
+            "unrot_eigenvalue": 0.00204,
+            "null_p95_eigenvalue": 0.00033,
+            "mean_shift_dz": 0.0246,
+            "per_model_projection": {
+              "claude-haiku-4-5": 0.0096,
+              "claude-sonnet-4-5": -0.0004,
+              "gemini-2.5-flash": -0.0043,
+              "gemini-2.5-pro": -0.0066,
+              "gpt-oss-120b": 0.0075
+            },
+            "top_correlated_features": [
+              {
+                "feature": "gratitude_count",
+                "spearman_r": 0.2165,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "exclamation_count",
+                "spearman_r": 0.2085,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "filler_count",
+                "spearman_r": 0.2061,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "has_polite",
+                "spearman_r": 0.2055,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "char_count",
+                "spearman_r": 0.2022,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "delex_word_count",
+                "spearman_r": 0.1995,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "mean_prev_user_words",
+                "spearman_r": 0.1985,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "word_count",
+                "spearman_r": 0.1985,
+                "in_d1_d4": true
+              }
+            ],
+            "matched_exemplars": [
+              {
+                "context_id": "abcd_8328_t1",
+                "dataset": "abcd",
+                "domain": "storewide_query",
+                "axis_score": 0.2604,
+                "prev_agent": "Hello, how may I help you?",
+                "human_reply": "Hi. My name is Chloe Zhang. I had a question about the subscription service. What are the reasons a subscription would be canceled?",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Hi there! Thanks for picking up. I'm calling because I have a question about your store policies. I'm a Gold member and I wanted to clarify something before I place an order.",
+                  "claude-sonnet-4-5": "Hi there! I was browsing your website and I'm a bit confused about something. I noticed that some items show different prices when I look at them. Is there some kind of sale or promotion going on right now across the store? I want to make sure I understand the",
+                  "gemini-2.5-flash": "Hi there, I have a question about one of your store policies.",
+                  "gemini-2.5-pro": "Hi, I have a question about your price match policy.",
+                  "gpt-oss-120b": "Hi there! I\u2019m looking for some information about your storewide policies\u2014specifically the return and exchange policy. Could you help me with that?"
+                }
+              },
+              {
+                "context_id": "abcd_1399_t1",
+                "dataset": "abcd",
+                "domain": "purchase_dispute",
+                "axis_score": 0.2125,
+                "prev_agent": "Hi! How may I help you?",
+                "human_reply": "Yes, I have an unwanted charge on my account.",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Hi there! I'm reaching out because I have an issue with a recent order. I was charged for an item that I've already returned, but it looks like the billing hasn't been corrected yet. I'm hoping you can help me sort this out.",
+                  "claude-sonnet-4-5": "Hi there! I'm reaching out because I noticed something odd with my billing. I was charged for an order that I actually returned already. Can you help me look into this?",
+                  "gemini-2.5-flash": "Hi, I'm calling about a purchase dispute.",
+                  "gemini-2.5-pro": "Hello, I'm calling because I was charged for an item that I already returned.",
+                  "gpt-oss-120b": "Hi there! I\u2019ve got a question about a charge on my account for an order I already returned. Could you help me sort that out?"
+                }
+              }
+            ]
+          },
+          {
+            "axis_index": 6,
+            "unrot_eigenvalue": 0.00174,
+            "null_p95_eigenvalue": 0.00033,
+            "mean_shift_dz": 0.0527,
+            "per_model_projection": {
+              "claude-haiku-4-5": 0.0035,
+              "claude-sonnet-4-5": -0.0038,
+              "gemini-2.5-flash": 0.0061,
+              "gemini-2.5-pro": 0.0031,
+              "gpt-oss-120b": 0.003
+            },
+            "top_correlated_features": [
+              {
+                "feature": "is_short_turn_le5",
+                "spearman_r": 0.2067,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "chars_per_word",
+                "spearman_r": -0.1977,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "mean_word_len",
+                "spearman_r": -0.1922,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "gratitude_count",
+                "spearman_r": -0.1793,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "max_word_len",
+                "spearman_r": -0.1553,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "exclamation_count",
+                "spearman_r": -0.1397,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "polite_rate",
+                "spearman_r": -0.1385,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "is_ultra_short_le2",
+                "spearman_r": 0.1371,
+                "in_d1_d4": false
+              }
+            ],
+            "matched_exemplars": [
+              {
+                "context_id": "abcd_399_t5",
+                "dataset": "abcd",
+                "domain": "troubleshoot_site",
+                "axis_score": 0.2401,
+                "prev_agent": "How about we try clearing your cookies? You can do this by checking your settings options in your browser.",
+                "human_reply": "OMG - that worked wonders! Thank you so much.",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Okay, I just cleared my cookies and tried searching again, but I'm still not getting any results for those Guess boots. This is really frustrating - I know they're out there because I saw them before. Is there anything else we can try?",
+                  "claude-sonnet-4-5": "Okay, I cleared my cookies but I'm still having the same problem. The search just isn't bringing up the Guess boots I'm looking for.",
+                  "gemini-2.5-flash": "I'd rather not clear my cookies right now. Is there another way you can help me find the boots? The site search really isn't working for me.",
+                  "gemini-2.5-pro": "Okay, I just did that. Still no luck, the search for the Guess boots is coming up empty.",
+                  "gpt-oss-120b": "I gave the cookie clearing a shot, but the search still comes up empty. It\u2019s the same Guess boots I keep trying to find. What else can we try?"
+                }
+              },
+              {
+                "context_id": "abcd_9229_t5",
+                "dataset": "abcd",
+                "domain": "account_access",
+                "axis_score": 0.1993,
+                "prev_agent": "I see.",
+                "human_reply": "what to know what status is the delivery",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Yeah, I can't log in right now because I don't have access to my two-factor authentication anymore. I was hoping you could help me reset it so I can get back into my account.",
+                  "claude-sonnet-4-5": "yeah, so I can't log in to check on my order",
+                  "gemini-2.5-flash": "I understand. To help you with that, I'll need to verify your identity. Could you please provide your username or the email address associated with your account?",
+                  "gemini-2.5-pro": "So what do I need to do to reset it?",
+                  "gpt-oss-120b": "I understand\u2014that\u2019s frustrating! To get you back into your account, I\u2019ll need to verify your identity first. Could you please confirm the email address associated with the account and the phone number on file? If you have a copy of your recent order address ha"
+                }
+              }
+            ]
+          },
+          {
+            "axis_index": 7,
+            "unrot_eigenvalue": 0.00165,
+            "null_p95_eigenvalue": 0.00032,
+            "mean_shift_dz": 0.0983,
+            "per_model_projection": {
+              "claude-haiku-4-5": 0.0019,
+              "claude-sonnet-4-5": -0.0015,
+              "gemini-2.5-flash": 0.0068,
+              "gemini-2.5-pro": 0.0024,
+              "gpt-oss-120b": 0.0121
+            },
+            "top_correlated_features": [
+              {
+                "feature": "has_polite",
+                "spearman_r": -0.3029,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "gratitude_count",
+                "spearman_r": -0.2999,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "polite_count",
+                "spearman_r": -0.2986,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "polite_rate",
+                "spearman_r": -0.2907,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "negation_rate",
+                "spearman_r": -0.2504,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "negation_count",
+                "spearman_r": -0.2496,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "repeated_char_elongation",
+                "spearman_r": -0.1619,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "info_question_present",
+                "spearman_r": 0.1466,
+                "in_d1_d4": true
+              }
+            ],
+            "matched_exemplars": [
+              {
+                "context_id": "abcd_3652_t1",
+                "dataset": "abcd",
+                "domain": "manage_account",
+                "axis_score": 0.2552,
+                "prev_agent": "Hello. How can I assist you today?",
+                "human_reply": "hi...i received an email that i was charged for a premium subscription account but I did not order it",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Hi there! I'm calling about my account. I recently added a service and I wanted to check on the status of that addition. Can you help me with that?",
+                  "claude-sonnet-4-5": "Hi there! I recently placed an order and I'm trying to figure out if I was able to add gift wrapping to it. Can you help me check on that?",
+                  "gemini-2.5-flash": "Hi there. I'd like to check the status of a service I recently added to my account.",
+                  "gemini-2.5-pro": "Hello, I'm checking on the status of a service I added to my account.",
+                  "gpt-oss-120b": "Hi there! I\u2019m Crystal Minh. I recently added a service to my account and I\u2019d like to check its status. Could you help me with that, please?"
+                }
+              },
+              {
+                "context_id": "abcd_10083_t13",
+                "dataset": "abcd",
+                "domain": "storewide_query",
+                "axis_score": 0.2502,
+                "prev_agent": "You too",
+                "human_reply": "No ty",
+                "sim_replies": {
+                  "claude-haiku-4-5": "",
+                  "claude-sonnet-4-5": "",
+                  "gemini-2.5-flash": "",
+                  "gemini-2.5-pro": "",
+                  "gpt-oss-120b": ""
+                }
+              }
+            ]
+          },
+          {
+            "axis_index": 8,
+            "unrot_eigenvalue": 0.00152,
+            "null_p95_eigenvalue": 0.00032,
+            "mean_shift_dz": 0.2221,
+            "per_model_projection": {
+              "claude-haiku-4-5": 0.0057,
+              "claude-sonnet-4-5": 0.011,
+              "gemini-2.5-flash": 0.009,
+              "gemini-2.5-pro": 0.0064,
+              "gpt-oss-120b": 0.0187
+            },
+            "top_correlated_features": [
+              {
+                "feature": "question_mark_count",
+                "spearman_r": -0.2726,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "info_question_present",
+                "spearman_r": -0.2617,
+                "in_d1_d4": true
+              },
+              {
+                "feature": "words_per_sentence",
+                "spearman_r": -0.2395,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "word_entropy",
+                "spearman_r": -0.2382,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "first_person_sg_count",
+                "spearman_r": -0.2203,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "exclamation_count",
+                "spearman_r": 0.2119,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "delex_word_count",
+                "spearman_r": -0.1866,
+                "in_d1_d4": false
+              },
+              {
+                "feature": "mean_prev_user_words",
+                "spearman_r": -0.1861,
+                "in_d1_d4": false
+              }
+            ],
+            "matched_exemplars": [
+              {
+                "context_id": "abcd_2334_t27",
+                "dataset": "abcd",
+                "domain": "product_defect",
+                "axis_score": 0.1748,
+                "prev_agent": "Is there anything else I can do for you?",
+                "human_reply": "Alrighty I'll look out for it, and I think that's all thank you",
+                "sim_replies": {
+                  "claude-haiku-4-5": "No that's all, thank you so much for your help!",
+                  "claude-sonnet-4-5": "No, I think that's everything! Thank you so much for your help!",
+                  "gemini-2.5-flash": "No, that's everything! Thank you so much for your help!",
+                  "gemini-2.5-pro": "No, that's everything! Thank you again for all your help.",
+                  "gpt-oss-120b": "Thanks for taking care of that! I\u2019ll bring the jacket to the store when I can. I appreciate your help."
+                }
+              },
+              {
+                "context_id": "abcd_5299_t1",
+                "dataset": "abcd",
+                "domain": "single_item_query",
+                "axis_score": 0.1738,
+                "prev_agent": "Hello, how may I help you?",
+                "human_reply": "Hi I'd like like to know more about a product because you are thinking about buying it.",
+                "sim_replies": {
+                  "claude-haiku-4-5": "Hi there! I'm calling about a shirt I'm interested in. I have a question about how it fits or the sizing details before I make a purchase.",
+                  "claude-sonnet-4-5": "Hi there! I recently placed an order and I'm trying to figure out to take care of my new Tommy Hilfiger shirt. I want to make sure I don't ruin it. Can you help me with some care instructions?",
+                  "gemini-2.5-flash": "Hi, I have a question about a shirt I ordered.",
+                  "gemini-2.5-pro": "I ordered a shirt and it's too big.",
+                  "gpt-oss-120b": "Hi there! I\u2019m calling about the Tommy Hilfiger shirt I ordered\u2014just have a few questions about it."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "module2_trajectory_amplification": {
+    "num_rollout_user_turns": 8345,
+    "rollout_termination_by_model": {
+      "gemini-2.5-flash": {
+        "n": 200,
+        "stop": 140,
+        "max_turns": 52,
+        "transfer": 0,
+        "mean_user_turns": 8.29,
+        "stop_pct": 70.0,
+        "max_turns_pct": 26.0
+      },
+      "claude-haiku-4-5": {
+        "n": 200,
+        "stop": 102,
+        "max_turns": 87,
+        "transfer": 1,
+        "mean_user_turns": 9.24,
+        "stop_pct": 51.0,
+        "max_turns_pct": 43.5
+      },
+      "gpt-oss-120b": {
+        "n": 200,
+        "stop": 122,
+        "max_turns": 62,
+        "transfer": 5,
+        "mean_user_turns": 8.5,
+        "stop_pct": 61.0,
+        "max_turns_pct": 31.0
+      },
+      "claude-sonnet-4-5": {
+        "n": 200,
+        "stop": 127,
+        "max_turns": 55,
+        "transfer": 5,
+        "mean_user_turns": 8.51,
+        "stop_pct": 63.5,
+        "max_turns_pct": 27.5
+      },
+      "gemini-2.5-pro": {
+        "n": 200,
+        "stop": 160,
+        "max_turns": 18,
+        "transfer": 5,
+        "mean_user_turns": 7.18,
+        "stop_pct": 80.0,
+        "max_turns_pct": 9.0
+      }
+    },
+    "top_20_trajectory_amplified_features": [
+      {
+        "feature": "delta_words_vs_mean",
+        "human_mean": 0.0,
+        "single_turn_sim_mean": 0.0,
+        "full_rollout_sim_mean": 13.9713,
+        "single_turn_z_gap": 0.0,
+        "full_rollout_z_gap": 13971272.7842,
+        "trajectory_drift_z": 13971272.7842
+      },
+      {
+        "feature": "prev_user_turn_count",
+        "human_mean": 0.0,
+        "single_turn_sim_mean": 0.0,
+        "full_rollout_sim_mean": 4.2315,
+        "single_turn_z_gap": 0.0,
+        "full_rollout_z_gap": 4231515.8778,
+        "trajectory_drift_z": 4231515.8778
+      },
+      {
+        "feature": "delta_words_vs_prev",
+        "human_mean": 0.0,
+        "single_turn_sim_mean": 0.0,
+        "full_rollout_sim_mean": 2.6996,
+        "single_turn_z_gap": 0.0,
+        "full_rollout_z_gap": 2699580.5872,
+        "trajectory_drift_z": 2699580.5872
+      },
+      {
+        "feature": "self_repeat_jaccard",
+        "human_mean": 0.0,
+        "single_turn_sim_mean": 0.0,
+        "full_rollout_sim_mean": 0.1067,
+        "single_turn_z_gap": 0.0,
+        "full_rollout_z_gap": 106651.8748,
+        "trajectory_drift_z": 106651.8748
+      },
+      {
+        "feature": "line_count",
+        "human_mean": 1.0,
+        "single_turn_sim_mean": 0.9524,
+        "full_rollout_sim_mean": 0.9892,
+        "single_turn_z_gap": -47600.0,
+        "full_rollout_z_gap": -10784.9011,
+        "trajectory_drift_z": 36815.0989
+      },
+      {
+        "feature": "identity_confusion_present",
+        "human_mean": 0.0,
+        "single_turn_sim_mean": 0.0028,
+        "full_rollout_sim_mean": 0.0032,
+        "single_turn_z_gap": 2800.0,
+        "full_rollout_z_gap": 3235.4703,
+        "trajectory_drift_z": 435.4703
+      },
+      {
+        "feature": "repeated_char_elongation",
+        "human_mean": 0.031,
+        "single_turn_sim_mean": 0.3016,
+        "full_rollout_sim_mean": 0.785,
+        "single_turn_z_gap": 1.511,
+        "full_rollout_z_gap": 4.2104,
+        "trajectory_drift_z": 2.6994
+      },
+      {
+        "feature": "paren_count",
+        "human_mean": 0.077,
+        "single_turn_sim_mean": 0.5352,
+        "full_rollout_sim_mean": 1.5862,
+        "single_turn_z_gap": 0.9611,
+        "full_rollout_z_gap": 3.1656,
+        "trajectory_drift_z": 2.2045
+      },
+      {
+        "feature": "has_dash",
+        "human_mean": 0.004,
+        "single_turn_sim_mean": 0.1098,
+        "full_rollout_sim_mean": 0.2457,
+        "single_turn_z_gap": 1.6754,
+        "full_rollout_z_gap": 3.8267,
+        "trajectory_drift_z": 2.1513
+      },
+      {
+        "feature": "char_count",
+        "human_mean": 91.685,
+        "single_turn_sim_mean": 270.4894,
+        "full_rollout_sim_mean": 595.6906,
+        "single_turn_z_gap": 1.1193,
+        "full_rollout_z_gap": 3.1551,
+        "trajectory_drift_z": 2.0358
+      },
+      {
+        "feature": "content_word_count",
+        "human_mean": 8.956,
+        "single_turn_sim_mean": 22.8288,
+        "full_rollout_sim_mean": 48.6621,
+        "single_turn_z_gap": 1.0594,
+        "full_rollout_z_gap": 3.032,
+        "trajectory_drift_z": 1.9727
+      },
+      {
+        "feature": "contraction_count",
+        "human_mean": 0.203,
+        "single_turn_sim_mean": 0.9012,
+        "full_rollout_sim_mean": 1.9539,
+        "single_turn_z_gap": 1.2703,
+        "full_rollout_z_gap": 3.1855,
+        "trajectory_drift_z": 1.9152
+      },
+      {
+        "feature": "word_count",
+        "human_mean": 16.293,
+        "single_turn_sim_mean": 43.593,
+        "full_rollout_sim_mean": 93.9339,
+        "single_turn_z_gap": 1.0089,
+        "full_rollout_z_gap": 2.8694,
+        "trajectory_drift_z": 1.8605
+      },
+      {
+        "feature": "delex_word_count",
+        "human_mean": 16.187,
+        "single_turn_sim_mean": 43.475,
+        "full_rollout_sim_mean": 93.7438,
+        "single_turn_z_gap": 1.0088,
+        "full_rollout_z_gap": 2.8672,
+        "trajectory_drift_z": 1.8584
+      },
+      {
+        "feature": "quote_count",
+        "human_mean": 0.287,
+        "single_turn_sim_mean": 1.2,
+        "full_rollout_sim_mean": 2.6536,
+        "single_turn_z_gap": 1.0965,
+        "full_rollout_z_gap": 2.8422,
+        "trajectory_drift_z": 1.7457
+      },
+      {
+        "feature": "comma_count",
+        "human_mean": 0.553,
+        "single_turn_sim_mean": 2.5062,
+        "full_rollout_sim_mean": 4.9101,
+        "single_turn_z_gap": 1.4151,
+        "full_rollout_z_gap": 3.1568,
+        "trajectory_drift_z": 1.7417
+      },
+      {
+        "feature": "sentence_count",
+        "human_mean": 1.58,
+        "single_turn_sim_mean": 3.299,
+        "full_rollout_sim_mean": 6.0339,
+        "single_turn_z_gap": 1.0182,
+        "full_rollout_z_gap": 2.6381,
+        "trajectory_drift_z": 1.6199
+      },
+      {
+        "feature": "mean_prev_user_words",
+        "human_mean": 16.293,
+        "single_turn_sim_mean": 43.593,
+        "full_rollout_sim_mean": 79.9626,
+        "single_turn_z_gap": 1.0089,
+        "full_rollout_z_gap": 2.353,
+        "trajectory_drift_z": 1.3441
+      },
+      {
+        "feature": "colon_semicolon_count",
+        "human_mean": 0.128,
+        "single_turn_sim_mean": 0.39,
+        "full_rollout_sim_mean": 1.0817,
+        "single_turn_z_gap": 0.4661,
+        "full_rollout_z_gap": 1.6968,
+        "trajectory_drift_z": 1.2307
+      },
+      {
+        "feature": "len_ratio_to_agent",
+        "human_mean": 0.9419,
+        "single_turn_sim_mean": 1.8834,
+        "full_rollout_sim_mean": 4.3265,
+        "single_turn_z_gap": 0.4285,
+        "full_rollout_z_gap": 1.5402,
+        "trajectory_drift_z": 1.1117
+      }
+    ]
+  },
+  "module3_full_tau2_278_coupling": {
+    "total_unique_tasks": 278,
+    "discordant_simulator_sensitive_tasks": 152,
+    "discordant_pct_overall": 54.7,
+    "discordant_by_domain": {
+      "airline": {
+        "total_tasks": 50,
+        "simulator_sensitive_discordant_tasks": 26,
+        "discordant_pct": 52.0
+      },
+      "retail": {
+        "total_tasks": 114,
+        "simulator_sensitive_discordant_tasks": 91,
+        "discordant_pct": 79.8
+      },
+      "telecom": {
+        "total_tasks": 114,
+        "simulator_sensitive_discordant_tasks": 35,
+        "discordant_pct": 30.7
+      }
+    },
+    "cross_llm_spread_full_278": {
+      "num_runs_compared": 15,
+      "num_matched_groups": 3,
+      "sigma_pass1_pp": 8.42,
+      "sigma_usi_pts": 5.66,
+      "sigma_d1_d4_mean": 4.251,
+      "per_metric_std": {
+        "wds_per_turn": 8.924,
+        "short_turn_pct": 2.287,
+        "ack_only_pct": 0.519,
+        "verbosity_cv": 0.052,
+        "polite_pct": 7.874,
+        "dash_pct": 19.789,
+        "lowercase_start_pct": 1.468,
+        "no_terminal_punct_pct": 4.192,
+        "trigram_repeat_pct": 2.578,
+        "identity_confusion_pct": 0.662,
+        "frontload_pct": 6.368,
+        "ids_per_turn": 0.152,
+        "opener_words": 15.852,
+        "total_turns": 1.854,
+        "uncertainty_pct": 2.276,
+        "certainty_pct": 2.199,
+        "clarify_q_pct": 1.98,
+        "info_q_pct": 8.305,
+        "multi_q_compliance_ratio": 3.429,
+        "emotion_pct": 1.694,
+        "accusation_pct": 0.856,
+        "pushback_pct": 1.826,
+        "pivot_pct": 2.634
+      }
+    },
+    "domain_model_table": [
+      {
+        "domain": "airline",
+        "user_llm": "vbridge/gemini-2.5-flash",
+        "num_calls": 50,
+        "pass_1_pct": 54.0,
+        "wds_per_turn": 30.01,
+        "polite_pct": 12.46,
+        "dash_pct": 0.35,
+        "frontload_pct": 39.16,
+        "multi_q_compliance": 100.0,
+        "usi_tau": 69.36,
+        "usi_abcd": 46.09,
+        "usi_rus": 54.11,
+        "D1": 47.73,
+        "D2": 82.72,
+        "D3": 76.61,
+        "D4": 70.36,
+        "mmd_abcd_004": 0.6719
+      },
+      {
+        "domain": "airline",
+        "user_llm": "vbridge/gemini-2.5-pro",
+        "num_calls": 50,
+        "pass_1_pct": 56.0,
+        "wds_per_turn": 22.88,
+        "polite_pct": 15.48,
+        "dash_pct": 0.0,
+        "frontload_pct": 35.48,
+        "multi_q_compliance": 97.92,
+        "usi_tau": 73.34,
+        "usi_abcd": 55.14,
+        "usi_rus": 53.56,
+        "D1": 45.06,
+        "D2": 92.92,
+        "D3": 84.98,
+        "D4": 70.38,
+        "mmd_abcd_004": 0.6442
+      },
+      {
+        "domain": "airline",
+        "user_llm": "vbridge/claude-haiku-4-5@20251001",
+        "num_calls": 50,
+        "pass_1_pct": 66.0,
+        "wds_per_turn": 44.15,
+        "polite_pct": 16.5,
+        "dash_pct": 54.79,
+        "frontload_pct": 40.65,
+        "multi_q_compliance": 98.25,
+        "usi_tau": 67.63,
+        "usi_abcd": 39.9,
+        "usi_rus": 46.24,
+        "D1": 34.8,
+        "D2": 77.72,
+        "D3": 78.02,
+        "D4": 80.0,
+        "mmd_abcd_004": 0.6751
+      },
+      {
+        "domain": "airline",
+        "user_llm": "vbridge/claude-sonnet-4-5@20250929",
+        "num_calls": 50,
+        "pass_1_pct": 62.0,
+        "wds_per_turn": 28.26,
+        "polite_pct": 7.09,
+        "dash_pct": 11.15,
+        "frontload_pct": 41.26,
+        "multi_q_compliance": 97.22,
+        "usi_tau": 69.94,
+        "usi_abcd": 45.62,
+        "usi_rus": 55.68,
+        "D1": 41.95,
+        "D2": 82.71,
+        "D3": 79.17,
+        "D4": 75.94,
+        "mmd_abcd_004": 0.6668
+      },
+      {
+        "domain": "airline",
+        "user_llm": "vbridge/openai/gpt-oss-120b-maas",
+        "num_calls": 50,
+        "pass_1_pct": 46.0,
+        "wds_per_turn": 50.67,
+        "polite_pct": 39.59,
+        "dash_pct": 44.08,
+        "frontload_pct": 45.73,
+        "multi_q_compliance": 100.0,
+        "usi_tau": 52.36,
+        "usi_abcd": 42.29,
+        "usi_rus": 51.98,
+        "D1": 34.75,
+        "D2": 65.61,
+        "D3": 61.78,
+        "D4": 47.29,
+        "mmd_abcd_004": 0.6668
+      },
+      {
+        "domain": "retail",
+        "user_llm": "vbridge/gemini-2.5-flash",
+        "num_calls": 114,
+        "pass_1_pct": 47.37,
+        "wds_per_turn": 27.14,
+        "polite_pct": 15.87,
+        "dash_pct": 0.4,
+        "frontload_pct": 21.76,
+        "multi_q_compliance": 94.31,
+        "usi_tau": 66.51,
+        "usi_abcd": 48.37,
+        "usi_rus": 57.85,
+        "D1": 52.56,
+        "D2": 77.82,
+        "D3": 68.46,
+        "D4": 67.21,
+        "mmd_abcd_004": 0.4828
+      },
+      {
+        "domain": "retail",
+        "user_llm": "vbridge/gemini-2.5-pro",
+        "num_calls": 114,
+        "pass_1_pct": 62.28,
+        "wds_per_turn": 21.35,
+        "polite_pct": 14.69,
+        "dash_pct": 0.0,
+        "frontload_pct": 23.18,
+        "multi_q_compliance": 92.79,
+        "usi_tau": 68.67,
+        "usi_abcd": 54.51,
+        "usi_rus": 56.62,
+        "D1": 51.64,
+        "D2": 82.58,
+        "D3": 73.25,
+        "D4": 67.21,
+        "mmd_abcd_004": 0.4548
+      },
+      {
+        "domain": "retail",
+        "user_llm": "vbridge/claude-haiku-4-5@20251001",
+        "num_calls": 114,
+        "pass_1_pct": 57.02,
+        "wds_per_turn": 42.84,
+        "polite_pct": 13.18,
+        "dash_pct": 51.61,
+        "frontload_pct": 25.8,
+        "multi_q_compliance": 99.31,
+        "usi_tau": 63.97,
+        "usi_abcd": 39.33,
+        "usi_rus": 48.22,
+        "D1": 38.77,
+        "D2": 75.26,
+        "D3": 65.1,
+        "D4": 76.76,
+        "mmd_abcd_004": 0.4976
+      },
+      {
+        "domain": "retail",
+        "user_llm": "vbridge/claude-sonnet-4-5@20250929",
+        "num_calls": 114,
+        "pass_1_pct": 65.79,
+        "wds_per_turn": 24.53,
+        "polite_pct": 9.62,
+        "dash_pct": 14.81,
+        "frontload_pct": 28.64,
+        "multi_q_compliance": 98.11,
+        "usi_tau": 71.11,
+        "usi_abcd": 47.6,
+        "usi_rus": 57.17,
+        "D1": 50.02,
+        "D2": 81.56,
+        "D3": 80.56,
+        "D4": 72.28,
+        "mmd_abcd_004": 0.4841
+      },
+      {
+        "domain": "retail",
+        "user_llm": "vbridge/openai/gpt-oss-120b-maas",
+        "num_calls": 114,
+        "pass_1_pct": 31.58,
+        "wds_per_turn": 43.23,
+        "polite_pct": 33.02,
+        "dash_pct": 33.33,
+        "frontload_pct": 36.55,
+        "multi_q_compliance": 94.44,
+        "usi_tau": 60.56,
+        "usi_abcd": 49.1,
+        "usi_rus": 56.52,
+        "D1": 43.94,
+        "D2": 68.55,
+        "D3": 73.21,
+        "D4": 56.54,
+        "mmd_abcd_004": 0.5071
+      },
+      {
+        "domain": "telecom",
+        "user_llm": "vbridge/gemini-2.5-flash",
+        "num_calls": 114,
+        "pass_1_pct": 28.95,
+        "wds_per_turn": 24.13,
+        "polite_pct": 4.03,
+        "dash_pct": 0.0,
+        "frontload_pct": 45.0,
+        "multi_q_compliance": 92.16,
+        "usi_tau": 56.36,
+        "usi_abcd": 38.43,
+        "usi_rus": 48.11,
+        "D1": 33.61,
+        "D2": 78.97,
+        "D3": 63.45,
+        "D4": 49.42,
+        "mmd_abcd_004": 0.8174
+      },
+      {
+        "domain": "telecom",
+        "user_llm": "vbridge/gemini-2.5-pro",
+        "num_calls": 114,
+        "pass_1_pct": 21.05,
+        "wds_per_turn": 19.02,
+        "polite_pct": 3.98,
+        "dash_pct": 0.0,
+        "frontload_pct": 46.88,
+        "multi_q_compliance": 96.71,
+        "usi_tau": 64.29,
+        "usi_abcd": 41.37,
+        "usi_rus": 43.91,
+        "D1": 38.69,
+        "D2": 81.5,
+        "D3": 68.97,
+        "D4": 67.99,
+        "mmd_abcd_004": 0.7718
+      },
+      {
+        "domain": "telecom",
+        "user_llm": "vbridge/claude-haiku-4-5@20251001",
+        "num_calls": 114,
+        "pass_1_pct": 28.07,
+        "wds_per_turn": 27.73,
+        "polite_pct": 6.87,
+        "dash_pct": 19.4,
+        "frontload_pct": 26.35,
+        "multi_q_compliance": 80.86,
+        "usi_tau": 54.97,
+        "usi_abcd": 30.83,
+        "usi_rus": 49.58,
+        "D1": 27.59,
+        "D2": 58.53,
+        "D3": 67.68,
+        "D4": 66.06,
+        "mmd_abcd_004": 0.7833
+      },
+      {
+        "domain": "telecom",
+        "user_llm": "vbridge/claude-sonnet-4-5@20250929",
+        "num_calls": 114,
+        "pass_1_pct": 24.56,
+        "wds_per_turn": 23.26,
+        "polite_pct": 1.79,
+        "dash_pct": 7.78,
+        "frontload_pct": 44.57,
+        "multi_q_compliance": 88.53,
+        "usi_tau": 55.62,
+        "usi_abcd": 37.09,
+        "usi_rus": 46.9,
+        "D1": 22.95,
+        "D2": 78.06,
+        "D3": 66.92,
+        "D4": 54.57,
+        "mmd_abcd_004": 0.8453
+      },
+      {
+        "domain": "telecom",
+        "user_llm": "vbridge/openai/gpt-oss-120b-maas",
+        "num_calls": 111,
+        "pass_1_pct": 20.72,
+        "wds_per_turn": 31.26,
+        "polite_pct": 6.19,
+        "dash_pct": 25.14,
+        "frontload_pct": 51.09,
+        "multi_q_compliance": 84.35,
+        "usi_tau": 51.56,
+        "usi_abcd": 33.04,
+        "usi_rus": 39.98,
+        "D1": 41.35,
+        "D2": 63.21,
+        "D3": 64.28,
+        "D4": 37.4,
+        "mmd_abcd_004": 0.8031
+      }
+    ],
+    "usi_vs_pass1_by_domain": {
+      "airline": {
+        "min_pass1_pct": 46.0,
+        "max_pass1_pct": 66.0,
+        "range_pass1_pp": 20.0,
+        "std_pass1_pp": 7.69,
+        "pearson_r_usi_vs_pass1": 0.6649,
+        "spearman_rho_usi_vs_pass1": 0.3,
+        "pvalue_spearman": 0.6238
+      },
+      "retail": {
+        "min_pass1_pct": 31.58,
+        "max_pass1_pct": 65.79,
+        "range_pass1_pp": 34.21,
+        "std_pass1_pp": 13.75,
+        "pearson_r_usi_vs_pass1": 0.8693,
+        "spearman_rho_usi_vs_pass1": 0.9,
+        "pvalue_spearman": 0.0374
+      },
+      "telecom": {
+        "min_pass1_pct": 20.72,
+        "max_pass1_pct": 28.95,
+        "range_pass1_pp": 8.23,
+        "std_pass1_pp": 3.83,
+        "pearson_r_usi_vs_pass1": -0.2002,
+        "spearman_rho_usi_vs_pass1": 0.3,
+        "pvalue_spearman": 0.6238
+      }
+    },
+    "top_25_within_task_pass1_drivers": [
+      {
+        "predictor": "prev_user_turn_count",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": 0.3017,
+        "p_value": 1.857e-17,
+        "fdr_q": 7.832e-16
+      },
+      {
+        "predictor": "num_user_turns",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": 0.3014,
+        "p_value": 2.008e-17,
+        "fdr_q": 7.832e-16
+      },
+      {
+        "predictor": "turn_index",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": 0.3014,
+        "p_value": 2.008e-17,
+        "fdr_q": 7.832e-16
+      },
+      {
+        "predictor": "is_first_turn",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": -0.2749,
+        "p_value": 1.211e-14,
+        "fdr_q": 3.541e-13
+      },
+      {
+        "predictor": "title_case_word_rate",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": 0.262,
+        "p_value": 2.156e-13,
+        "fdr_q": 5.045e-12
+      },
+      {
+        "predictor": "words_per_sentence",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": -0.2572,
+        "p_value": 5.95e-13,
+        "fdr_q": 1.16e-11
+      },
+      {
+        "predictor": "comma_per_word",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": 0.2561,
+        "p_value": 7.539e-13,
+        "fdr_q": 1.26e-11
+      },
+      {
+        "predictor": "prev_agent_word_count",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": 0.2117,
+        "p_value": 3.774e-09,
+        "fdr_q": 5.52e-08
+      },
+      {
+        "predictor": "exclamation_count",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": 0.1971,
+        "p_value": 4.307e-08,
+        "fdr_q": 5.599e-07
+      },
+      {
+        "predictor": "contraction_rate",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": 0.1938,
+        "p_value": 7.187e-08,
+        "fdr_q": 8.408e-07
+      },
+      {
+        "predictor": "agent_echo_ratio",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": 0.1927,
+        "p_value": 8.647e-08,
+        "fdr_q": 9.198e-07
+      },
+      {
+        "predictor": "no_terminal_punct",
+        "in_d1_d4": true,
+        "within_task_r_with_pass": -0.1867,
+        "p_value": 2.171e-07,
+        "fdr_q": 2e-06
+      },
+      {
+        "predictor": "word_entropy",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": -0.1865,
+        "p_value": 2.222e-07,
+        "fdr_q": 2e-06
+      },
+      {
+        "predictor": "greeting_present",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": -0.1854,
+        "p_value": 2.638e-07,
+        "fdr_q": 2.205e-06
+      },
+      {
+        "predictor": "num_user_tool_calls",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": 0.1825,
+        "p_value": 4.1e-07,
+        "fdr_q": 3.198e-06
+      },
+      {
+        "predictor": "contraction_ratio",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": 0.1804,
+        "p_value": 5.54e-07,
+        "fdr_q": 4.051e-06
+      },
+      {
+        "predictor": "polite_rate",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": 0.1705,
+        "p_value": 2.28e-06,
+        "fdr_q": 1.569e-05
+      },
+      {
+        "predictor": "has_structured_id",
+        "in_d1_d4": true,
+        "within_task_r_with_pass": -0.1636,
+        "p_value": 5.819e-06,
+        "fdr_q": 3.782e-05
+      },
+      {
+        "predictor": "uppercase_char_ratio",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": 0.1595,
+        "p_value": 9.971e-06,
+        "fdr_q": 6.14e-05
+      },
+      {
+        "predictor": "content_word_count",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": -0.1586,
+        "p_value": 1.117e-05,
+        "fdr_q": 6.533e-05
+      },
+      {
+        "predictor": "content_word_rate",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": 0.1579,
+        "p_value": 1.23e-05,
+        "fdr_q": 6.738e-05
+      },
+      {
+        "predictor": "ttr",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": 0.1576,
+        "p_value": 1.267e-05,
+        "fdr_q": 6.738e-05
+      },
+      {
+        "predictor": "hapax_ratio",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": 0.15,
+        "p_value": 3.317e-05,
+        "fdr_q": 0.0001687
+      },
+      {
+        "predictor": "prev_agent_q_count",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": -0.149,
+        "p_value": 3.742e-05,
+        "fdr_q": 0.0001824
+      },
+      {
+        "predictor": "first_person_sg_count",
+        "in_d1_d4": false,
+        "within_task_r_with_pass": -0.1457,
+        "p_value": 5.552e-05,
+        "fdr_q": 0.0002598
+      }
+    ]
+  },
+  "diagnostic_2x2_prior_and_benchmark_audit": {
+    "quadrant_1_true_calibration_targets_high_gap_and_moves_tau2": [
+      {
+        "feature": "no_terminal_punct",
+        "in_d1_d4": true,
+        "paired_human_sim_dz": -0.9126,
+        "within_task_pass1_r": -0.1867
+      },
+      {
+        "feature": "first_person_sg_count",
+        "in_d1_d4": false,
+        "paired_human_sim_dz": 0.8403,
+        "within_task_pass1_r": -0.1457
+      },
+      {
+        "feature": "word_entropy",
+        "in_d1_d4": false,
+        "paired_human_sim_dz": 0.8057,
+        "within_task_pass1_r": -0.1865
+      },
+      {
+        "feature": "contraction_ratio",
+        "in_d1_d4": false,
+        "paired_human_sim_dz": 0.7739,
+        "within_task_pass1_r": 0.1804
+      },
+      {
+        "feature": "hapax_ratio",
+        "in_d1_d4": false,
+        "paired_human_sim_dz": -0.6986,
+        "within_task_pass1_r": 0.15
+      },
+      {
+        "feature": "ttr",
+        "in_d1_d4": false,
+        "paired_human_sim_dz": -0.6516,
+        "within_task_pass1_r": 0.1576
+      },
+      {
+        "feature": "content_word_count",
+        "in_d1_d4": false,
+        "paired_human_sim_dz": 0.6316,
+        "within_task_pass1_r": -0.1586
+      },
+      {
+        "feature": "exclamation_count",
+        "in_d1_d4": false,
+        "paired_human_sim_dz": 0.4928,
+        "within_task_pass1_r": 0.1971
+      }
+    ],
+    "quadrant_2_benchmark_blind_high_human_gap_zero_tau2_effect": [
+      {
+        "feature": "has_dash",
+        "in_d1_d4": true,
+        "paired_human_sim_dz": 0.767,
+        "within_task_pass1_r": 0.0
+      },
+      {
+        "feature": "contraction_count",
+        "in_d1_d4": false,
+        "paired_human_sim_dz": 0.7597,
+        "within_task_pass1_r": 0.0
+      },
+      {
+        "feature": "control_token_present",
+        "in_d1_d4": false,
+        "paired_human_sim_dz": 0.6365,
+        "within_task_pass1_r": 0.0
+      },
+      {
+        "feature": "starts_lowercase",
+        "in_d1_d4": true,
+        "paired_human_sim_dz": -0.6186,
+        "within_task_pass1_r": 0.0
+      },
+      {
+        "feature": "quote_count",
+        "in_d1_d4": false,
+        "paired_human_sim_dz": 0.6081,
+        "within_task_pass1_r": 0.0
+      },
+      {
+        "feature": "delex_word_count",
+        "in_d1_d4": false,
+        "paired_human_sim_dz": 0.6058,
+        "within_task_pass1_r": 0.0
+      },
+      {
+        "feature": "mean_prev_user_words",
+        "in_d1_d4": false,
+        "paired_human_sim_dz": 0.6055,
+        "within_task_pass1_r": 0.0
+      },
+      {
+        "feature": "word_count",
+        "in_d1_d4": true,
+        "paired_human_sim_dz": 0.6055,
+        "within_task_pass1_r": 0.0
+      },
+      {
+        "feature": "comma_count",
+        "in_d1_d4": false,
+        "paired_human_sim_dz": 0.5977,
+        "within_task_pass1_r": 0.0
+      },
+      {
+        "feature": "sentence_count",
+        "in_d1_d4": false,
+        "paired_human_sim_dz": 0.5957,
+        "within_task_pass1_r": 0.0
+      },
+      {
+        "feature": "char_count",
+        "in_d1_d4": false,
+        "paired_human_sim_dz": 0.5946,
+        "within_task_pass1_r": 0.0
+      },
+      {
+        "feature": "second_person_count",
+        "in_d1_d4": false,
+        "paired_human_sim_dz": 0.571,
+        "within_task_pass1_r": 0.0
+      }
+    ],
+    "quadrant_3_silent_tau2_drivers_trajectory_and_tool_mechanics": [
+      {
+        "predictor": "prev_user_turn_count",
+        "in_d1_d4": false,
+        "within_task_pass1_r": 0.3017,
+        "fdr_q": 7.832e-16
+      },
+      {
+        "predictor": "num_user_turns",
+        "in_d1_d4": false,
+        "within_task_pass1_r": 0.3014,
+        "fdr_q": 7.832e-16
+      },
+      {
+        "predictor": "turn_index",
+        "in_d1_d4": false,
+        "within_task_pass1_r": 0.3014,
+        "fdr_q": 7.832e-16
+      },
+      {
+        "predictor": "is_first_turn",
+        "in_d1_d4": false,
+        "within_task_pass1_r": -0.2749,
+        "fdr_q": 3.541e-13
+      },
+      {
+        "predictor": "title_case_word_rate",
+        "in_d1_d4": false,
+        "within_task_pass1_r": 0.262,
+        "fdr_q": 5.045e-12
+      },
+      {
+        "predictor": "words_per_sentence",
+        "in_d1_d4": false,
+        "within_task_pass1_r": -0.2572,
+        "fdr_q": 1.16e-11
+      },
+      {
+        "predictor": "comma_per_word",
+        "in_d1_d4": false,
+        "within_task_pass1_r": 0.2561,
+        "fdr_q": 1.26e-11
+      },
+      {
+        "predictor": "prev_agent_word_count",
+        "in_d1_d4": false,
+        "within_task_pass1_r": 0.2117,
+        "fdr_q": 5.52e-08
+      },
+      {
+        "predictor": "contraction_rate",
+        "in_d1_d4": false,
+        "within_task_pass1_r": 0.1938,
+        "fdr_q": 8.408e-07
+      },
+      {
+        "predictor": "agent_echo_ratio",
+        "in_d1_d4": false,
+        "within_task_pass1_r": 0.1927,
+        "fdr_q": 9.198e-07
+      },
+      {
+        "predictor": "greeting_present",
+        "in_d1_d4": false,
+        "within_task_pass1_r": -0.1854,
+        "fdr_q": 2.205e-06
+      },
+      {
+        "predictor": "num_user_tool_calls",
+        "in_d1_d4": false,
+        "within_task_pass1_r": 0.1825,
+        "fdr_q": 3.198e-06
+      }
+    ]
+  }
+}
