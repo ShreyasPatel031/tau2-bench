@@ -34,6 +34,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 from typing import Any, Literal, Optional, Sequence
@@ -272,6 +273,8 @@ Rules:
   greetings and sign-offs, rarely say "thank you" on every turn, rarely use em
   dashes, sometimes start in lowercase or skip final punctuation.
 - Never sound like a support agent and never offer help.
+- Write the way people chat, in casual sentences, not as notes, labels
+  ("user ID: ...") or bullet points.
 - Vary the wording between versions.
 
 Return only JSON: {{"variants": ["...", "..."]}} with exactly {k} variant(s).
@@ -384,6 +387,7 @@ class AnchorReranker:
 
         self.provider = EmbeddingProvider(embedding_model)
         self.top_n = top_n
+        self._lock = threading.Lock()
         human, sim = _load_anchor_texts()
         self._human = self.provider.embed(list(human))
         self._sim = self.provider.embed(list(sim))
@@ -404,10 +408,24 @@ class AnchorReranker:
 
     def score(self, agent_text: str, candidates: Sequence[str]) -> list[float]:
         pairs = [self.format_pair(agent_text, c) for c in candidates]
-        vecs = self.provider.embed(pairs)
+        with self._lock:
+            vecs = self.provider.embed(pairs)
         human = self._density(vecs, self._human)
         sim = self._density(vecs, self._sim)
         return [h - s for h, s in zip(human, sim)]
+
+
+_RERANKERS: dict[tuple[str, int], AnchorReranker] = {}
+_RERANKERS_LOCK = threading.Lock()
+
+
+def get_reranker(embedding_model: str, top_n: int) -> AnchorReranker:
+    """One shared reranker per embedding model (anchors are embedded once)."""
+    key = (embedding_model, top_n)
+    with _RERANKERS_LOCK:
+        if key not in _RERANKERS:
+            _RERANKERS[key] = AnchorReranker(embedding_model, top_n=top_n)
+        return _RERANKERS[key]
 
 
 # ---------------------------------------------------------------------------
@@ -468,8 +486,8 @@ class CalibratedUserSimulator(UserSimulator[UserState]):
     @property
     def reranker(self) -> AnchorReranker:
         if self._reranker is None:
-            self._reranker = AnchorReranker(
-                self.calibration.embedding_model, top_n=self.calibration.anchor_top_n
+            self._reranker = get_reranker(
+                self.calibration.embedding_model, self.calibration.anchor_top_n
             )
         return self._reranker
 

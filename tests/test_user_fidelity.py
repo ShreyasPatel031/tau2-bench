@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from tau2.data_model.message import (
     AssistantMessage,
@@ -225,6 +226,8 @@ def test_dice_ece_and_cross_model_spread():
 
 
 def test_relative_anchor_projection_and_geometry(tmp_path: Path):
+    pytest.importorskip("scipy")
+    pytest.importorskip("sklearn")
     rng = np.random.default_rng(7)
     provider = EmbeddingProvider("local/char-ngram-256", cache_dir=tmp_path)
 
@@ -261,6 +264,8 @@ def test_relative_anchor_projection_and_geometry(tmp_path: Path):
 
 
 def test_user_fidelity_cli_end_to_end(tmp_path: Path):
+    pytest.importorskip("scipy")
+    pytest.importorskip("sklearn")
     sim = _make_sample_sim()
     task = Task(
         id="0",
