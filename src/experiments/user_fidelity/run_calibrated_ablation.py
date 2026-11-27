@@ -180,8 +180,12 @@ def fidelity(run_meta: list[dict], label: str) -> dict[str, Any]:
         rep = evaluate_simulation_fidelity(calls, run_name=f"{label}:{model}")
         panel = aggregate_behavioral_panel(calls)["metrics"]
         out[model] = {
-            "usi": {
-                k: round(v.get("usi", float("nan")), 1)
+            "usi_d1_d4": {
+                k: round(v.get("USI_d1_d4", float("nan")), 1)
+                for k, v in rep["alignment"].items()
+            },
+            "d1_style": {
+                k: round(v.get("D1_style", float("nan")), 1)
                 for k, v in rep["alignment"].items()
             },
             "wds_per_turn": round(panel.get("wds_per_turn", float("nan")), 1),
@@ -204,6 +208,7 @@ def main() -> None:
     ap.add_argument("--budget-cap-usd", type=float, default=20.0)
     ap.add_argument("--work-dir", type=Path, default=OUT_DIR / "runs")
     ap.add_argument("--summarize-only", action="store_true")
+    ap.add_argument("--summary-name", default="ablation_summary.json")
     args = ap.parse_args()
 
     os.environ["TAU2_VBRIDGE_MAX_USD"] = str(args.budget_cap_usd)
@@ -254,7 +259,7 @@ def main() -> None:
         }
         report["spend"] = get_vbridge_spend_summary()
         OUT_DIR.mkdir(parents=True, exist_ok=True)
-        out = OUT_DIR / "ablation_summary.json"
+        out = OUT_DIR / args.summary_name
         out.write_text(json.dumps(report, indent=2, default=str))
         print(f"[saved] {out} spend=${report['spend']['total_usd']:.2f}", flush=True)
 
