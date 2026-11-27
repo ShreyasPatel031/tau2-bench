@@ -62,6 +62,7 @@ from tau2.domains.telecom.environment import (
 from tau2.environment.environment import Environment
 from tau2.user.user_simulator import DummyUser, UserSimulator
 from tau2.user.user_simulator_base import FullDuplexUser, HalfDuplexUser
+from tau2.user.user_simulator_calibrated import CalibratedUserSimulator
 
 
 class RegistryInfo(BaseModel):
@@ -287,6 +288,7 @@ try:
     # User implementations
     registry.register_user(UserSimulator, "user_simulator")
     registry.register_user(DummyUser, "dummy_user")
+    registry.register_user(CalibratedUserSimulator, "calibrated_user_simulator")
     try:
         from tau2.user.user_simulator_streaming import VoiceStreamingUserSimulator
 
