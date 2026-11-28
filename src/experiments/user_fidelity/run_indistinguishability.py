@@ -282,6 +282,15 @@ If the donor already says the same thing as the draft, return the donor
 unchanged. Output only the final message."""
 
 
+REWRITE_V6 = REWRITE_V2.replace(
+    "Write the reply in the donor's style",
+    "Match the donor's length: do not compress the draft into a shorter message "
+    "than the donor. Start the message the way the donor starts (only open with "
+    "yes / no / ok if the donor does). If the draft asks something, keep it as a "
+    "question.\n\nWrite the reply in the donor's style",
+)
+
+
 def gen_donor(
     model: str, drafts: dict[str, dict], retr: Retriever, seed: int, prompt: str
 ):
@@ -360,6 +369,7 @@ def gen_guarded(
     prompt: str,
     safe: dict[str, dict],
     tries: int = 3,
+    length_gate: bool = False,
 ):
     """Donor-style rewrite + surface match, kept only if it passes the meaning
     check; otherwise try another donor, then fall back to the safe rewrite."""
@@ -371,6 +381,9 @@ def gen_guarded(
             if r["fallback"]:
                 continue
             text = match_surface(r["text"], r["donor"]) or r["text"]
+            n_d, n_t = len(r["donor"].split()), len(text.split())
+            if length_gate and not (0.6 * n_d - 1 <= n_t <= 1.6 * n_d + 2):
+                continue
             if is_faithful(model, c["prev_agent_text"], draft, text):
                 return {
                     "text": text,
@@ -582,6 +595,16 @@ def main() -> None:
             args.seed,
             REWRITE_V2,
             cached_jsonl(args.work_dir / f"{m}__v1.jsonl"),
+        )
+        builders["v6"] = lambda m: gen_guarded(
+            m,
+            gens[(m, "v0")],
+            retr,
+            args.seed,
+            REWRITE_V6,
+            cached_jsonl(args.work_dir / f"{m}__v1.jsonl"),
+            tries=4,
+            length_gate=True,
         )
         builders["v3"] = lambda m: gen_surface(
             cached_jsonl(args.work_dir / f"{m}__v2.jsonl")
