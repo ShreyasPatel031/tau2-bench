@@ -207,7 +207,7 @@ def propose(contexts, families, n_batches, batch_size, rng) -> list[dict]:
 
 def merge(cands: list[dict], k: int) -> list[dict]:
     text = "\n".join(f"- [{c.get('type', '?')}] {c['text']}" for c in cands)
-    out = call(MERGE_PROMPT.format(k=k, cands=text), think=True, max_out=8192)
+    out = call(MERGE_PROMPT.format(k=k, cands=text), think=True, max_out=32768)
     hyps = out.get("hypotheses", [])
     seen, uniq = set(), []
     for h in hyps:
@@ -360,6 +360,7 @@ def main() -> None:
     ap.add_argument("--n-control", type=int, default=150)
     ap.add_argument("--seed", type=int, default=11)
     ap.add_argument("--concurrency", type=int, default=48)
+    ap.add_argument("--merge-only", action="store_true")
     args = ap.parse_args()
     rng = random.Random(args.seed)
     global CONCURRENCY
@@ -374,10 +375,17 @@ def main() -> None:
     prop_ids, held_ids = ids[:half], ids[half:]
     print(f"[data] {len(contexts)} contexts, families={families}", flush=True)
 
-    if cache.exists():
-        saved = json.loads(cache.read_text())
+    saved = json.loads(cache.read_text()) if cache.exists() else {}
+    if saved.get("hypotheses"):
         cands, hyps = saved["candidates"], saved["hypotheses"]
         print(f"[cache] {len(cands)} candidates, {len(hyps)} hypotheses", flush=True)
+    elif saved.get("candidates"):
+        cands = saved["candidates"]
+        hyps = merge(cands, args.max_hypotheses)
+        print(f"[merge] {len(hyps)} hypotheses  spend=${spend_usd():.2f}", flush=True)
+        cache.write_text(
+            json.dumps({"candidates": cands, "hypotheses": hyps}, indent=2)
+        )
     else:
         cands = propose(
             {k: contexts[k] for k in prop_ids},
@@ -394,6 +402,12 @@ def main() -> None:
         cache.write_text(
             json.dumps({"candidates": cands, "hypotheses": hyps}, indent=2)
         )
+
+    if not hyps:
+        raise SystemExit("No hypotheses to verify; stopping before any judge calls.")
+    if args.merge_only:
+        print(json.dumps(hyps, indent=2))
+        return
 
     judgments = verify(
         contexts, families, hyps, held_ids, args.n_verify_contexts, args.n_control, rng
