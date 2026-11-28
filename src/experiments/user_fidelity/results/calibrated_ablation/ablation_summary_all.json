@@ -1,0 +1,541 @@
+{
+  "agent_llm": "vbridge/gemini-2.5-flash",
+  "user_models": [
+    "vbridge/gemini-2.5-flash",
+    "vbridge/claude-haiku-4-5@20251001",
+    "vbridge/openai/gpt-oss-120b-maas"
+  ],
+  "slice": {
+    "airline": [
+      "17",
+      "18",
+      "19",
+      "2",
+      "3",
+      "31",
+      "38",
+      "41",
+      "6",
+      "8"
+    ],
+    "retail": [
+      "10",
+      "15",
+      "34",
+      "37",
+      "6",
+      "68",
+      "69",
+      "70",
+      "82",
+      "89"
+    ],
+    "telecom": [
+      "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_app_storage_permission|unseat_sim_card[PERSONA:Hard]",
+      "[mms_issue]break_app_sms_permission|data_mode_off[PERSONA:None]",
+      "[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard]",
+      "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+      "[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+      "[mobile_data_issue]bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on[PERSONA:None]",
+      "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]",
+      "[mobile_data_issue]data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+      "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]",
+      "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension[PERSONA:None]"
+    ]
+  },
+  "baseline_user_simulator": {
+    "num_tasks": 30,
+    "pass1_by_model": {
+      "vbridge/gemini-2.5-flash": 56.7,
+      "vbridge/claude-haiku-4-5@20251001": 63.3,
+      "vbridge/openai/gpt-oss-120b-maas": 20.0
+    },
+    "mean_pass1": 46.7,
+    "sigma_llm_pass1_pp": 19.05,
+    "mean_domain_sigma_pp": 19.67,
+    "task_disagreement_pct": 83.3,
+    "per_domain": {
+      "airline": {
+        "pass1": {
+          "vbridge/gemini-2.5-flash": 70.0,
+          "vbridge/claude-haiku-4-5@20251001": 90.0,
+          "vbridge/openai/gpt-oss-120b-maas": 30.0
+        },
+        "sigma_pp": 24.94
+      },
+      "retail": {
+        "pass1": {
+          "vbridge/gemini-2.5-flash": 60.0,
+          "vbridge/claude-haiku-4-5@20251001": 50.0,
+          "vbridge/openai/gpt-oss-120b-maas": 10.0
+        },
+        "sigma_pp": 21.6
+      },
+      "telecom": {
+        "pass1": {
+          "vbridge/gemini-2.5-flash": 40.0,
+          "vbridge/claude-haiku-4-5@20251001": 50.0,
+          "vbridge/openai/gpt-oss-120b-maas": 20.0
+        },
+        "sigma_pp": 12.47
+      }
+    }
+  },
+  "presets": {
+    "off": {
+      "outcomes": {
+        "num_tasks": 29,
+        "pass1_by_model": {
+          "vbridge/gemini-2.5-flash": 55.2,
+          "vbridge/claude-haiku-4-5@20251001": 37.9,
+          "vbridge/openai/gpt-oss-120b-maas": 31.0
+        },
+        "mean_pass1": 41.4,
+        "sigma_llm_pass1_pp": 10.15,
+        "mean_domain_sigma_pp": 12.45,
+        "task_disagreement_pct": 37.9,
+        "per_domain": {
+          "airline": {
+            "pass1": {
+              "vbridge/gemini-2.5-flash": 80.0,
+              "vbridge/claude-haiku-4-5@20251001": 60.0,
+              "vbridge/openai/gpt-oss-120b-maas": 60.0
+            },
+            "sigma_pp": 9.43
+          },
+          "retail": {
+            "pass1": {
+              "vbridge/gemini-2.5-flash": 70.0,
+              "vbridge/claude-haiku-4-5@20251001": 30.0,
+              "vbridge/openai/gpt-oss-120b-maas": 30.0
+            },
+            "sigma_pp": 18.86
+          },
+          "telecom": {
+            "pass1": {
+              "vbridge/gemini-2.5-flash": 11.1,
+              "vbridge/claude-haiku-4-5@20251001": 22.2,
+              "vbridge/openai/gpt-oss-120b-maas": 0.0
+            },
+            "sigma_pp": 9.07
+          }
+        }
+      },
+      "fidelity": {
+        "vbridge/claude-haiku-4-5@20251001": {
+          "usi_d1_d4": {
+            "tau_usi": 65.3,
+            "abcd": 37.7,
+            "realusersim": 50.1
+          },
+          "d1_style": {
+            "tau_usi": 27.9,
+            "abcd": 21.1,
+            "realusersim": 39.0
+          },
+          "wds_per_turn": 35.4,
+          "polite_pct": 8.2,
+          "lowercase_start_pct": 0.4,
+          "total_turns": 9.4
+        },
+        "vbridge/gemini-2.5-flash": {
+          "usi_d1_d4": {
+            "tau_usi": 64.1,
+            "abcd": 47.7,
+            "realusersim": 54.5
+          },
+          "d1_style": {
+            "tau_usi": 40.3,
+            "abcd": 43.3,
+            "realusersim": 50.1
+          },
+          "wds_per_turn": 24.2,
+          "polite_pct": 9.0,
+          "lowercase_start_pct": 0.5,
+          "total_turns": 7.0
+        },
+        "vbridge/openai/gpt-oss-120b-maas": {
+          "usi_d1_d4": {
+            "tau_usi": 59.6,
+            "abcd": 41.6,
+            "realusersim": 51.0
+          },
+          "d1_style": {
+            "tau_usi": 40.0,
+            "abcd": 38.5,
+            "realusersim": 47.5
+          },
+          "wds_per_turn": 35.6,
+          "polite_pct": 23.1,
+          "lowercase_start_pct": 1.5,
+          "total_turns": 4.6
+        }
+      }
+    },
+    "controller_only": {
+      "outcomes": {
+        "num_tasks": 29,
+        "pass1_by_model": {
+          "vbridge/gemini-2.5-flash": 44.8,
+          "vbridge/claude-haiku-4-5@20251001": 37.9,
+          "vbridge/openai/gpt-oss-120b-maas": 31.0
+        },
+        "mean_pass1": 37.9,
+        "sigma_llm_pass1_pp": 5.63,
+        "mean_domain_sigma_pp": 10.52,
+        "task_disagreement_pct": 48.3,
+        "per_domain": {
+          "airline": {
+            "pass1": {
+              "vbridge/gemini-2.5-flash": 60.0,
+              "vbridge/claude-haiku-4-5@20251001": 60.0,
+              "vbridge/openai/gpt-oss-120b-maas": 70.0
+            },
+            "sigma_pp": 4.71
+          },
+          "retail": {
+            "pass1": {
+              "vbridge/gemini-2.5-flash": 60.0,
+              "vbridge/claude-haiku-4-5@20251001": 50.0,
+              "vbridge/openai/gpt-oss-120b-maas": 10.0
+            },
+            "sigma_pp": 21.6
+          },
+          "telecom": {
+            "pass1": {
+              "vbridge/gemini-2.5-flash": 11.1,
+              "vbridge/claude-haiku-4-5@20251001": 0.0,
+              "vbridge/openai/gpt-oss-120b-maas": 11.1
+            },
+            "sigma_pp": 5.24
+          }
+        }
+      },
+      "fidelity": {
+        "vbridge/claude-haiku-4-5@20251001": {
+          "usi_d1_d4": {
+            "tau_usi": 71.7,
+            "abcd": 43.7,
+            "realusersim": 51.6
+          },
+          "d1_style": {
+            "tau_usi": 31.3,
+            "abcd": 24.4,
+            "realusersim": 37.7
+          },
+          "wds_per_turn": 24.0,
+          "polite_pct": 5.7,
+          "lowercase_start_pct": 0.4,
+          "total_turns": 7.6
+        },
+        "vbridge/gemini-2.5-flash": {
+          "usi_d1_d4": {
+            "tau_usi": 65.5,
+            "abcd": 54.2,
+            "realusersim": 55.4
+          },
+          "d1_style": {
+            "tau_usi": 48.1,
+            "abcd": 51.8,
+            "realusersim": 52.0
+          },
+          "wds_per_turn": 18.9,
+          "polite_pct": 8.0,
+          "lowercase_start_pct": 0.5,
+          "total_turns": 6.7
+        },
+        "vbridge/openai/gpt-oss-120b-maas": {
+          "usi_d1_d4": {
+            "tau_usi": 59.0,
+            "abcd": 43.0,
+            "realusersim": 53.7
+          },
+          "d1_style": {
+            "tau_usi": 37.5,
+            "abcd": 35.8,
+            "realusersim": 46.5
+          },
+          "wds_per_turn": 39.9,
+          "polite_pct": 22.0,
+          "lowercase_start_pct": 0.8,
+          "total_turns": 4.6
+        }
+      }
+    },
+    "A": {
+      "outcomes": {
+        "num_tasks": 28,
+        "pass1_by_model": {
+          "vbridge/gemini-2.5-flash": 50.0,
+          "vbridge/claude-haiku-4-5@20251001": 42.9,
+          "vbridge/openai/gpt-oss-120b-maas": 25.0
+        },
+        "mean_pass1": 39.3,
+        "sigma_llm_pass1_pp": 10.51,
+        "mean_domain_sigma_pp": 12.21,
+        "task_disagreement_pct": 57.1,
+        "per_domain": {
+          "airline": {
+            "pass1": {
+              "vbridge/gemini-2.5-flash": 60.0,
+              "vbridge/claude-haiku-4-5@20251001": 40.0,
+              "vbridge/openai/gpt-oss-120b-maas": 40.0
+            },
+            "sigma_pp": 9.43
+          },
+          "retail": {
+            "pass1": {
+              "vbridge/gemini-2.5-flash": 70.0,
+              "vbridge/claude-haiku-4-5@20251001": 60.0,
+              "vbridge/openai/gpt-oss-120b-maas": 30.0
+            },
+            "sigma_pp": 17.0
+          },
+          "telecom": {
+            "pass1": {
+              "vbridge/gemini-2.5-flash": 12.5,
+              "vbridge/claude-haiku-4-5@20251001": 25.0,
+              "vbridge/openai/gpt-oss-120b-maas": 0.0
+            },
+            "sigma_pp": 10.21
+          }
+        }
+      },
+      "fidelity": {
+        "vbridge/claude-haiku-4-5@20251001": {
+          "usi_d1_d4": {
+            "tau_usi": 70.8,
+            "abcd": 50.9,
+            "realusersim": 59.6
+          },
+          "d1_style": {
+            "tau_usi": 55.7,
+            "abcd": 40.3,
+            "realusersim": 54.9
+          },
+          "wds_per_turn": 16.1,
+          "polite_pct": 3.7,
+          "lowercase_start_pct": 96.6,
+          "total_turns": 8.9
+        },
+        "vbridge/gemini-2.5-flash": {
+          "usi_d1_d4": {
+            "tau_usi": 74.4,
+            "abcd": 59.9,
+            "realusersim": 60.3
+          },
+          "d1_style": {
+            "tau_usi": 63.9,
+            "abcd": 62.4,
+            "realusersim": 66.8
+          },
+          "wds_per_turn": 15.2,
+          "polite_pct": 9.0,
+          "lowercase_start_pct": 40.6,
+          "total_turns": 7.1
+        },
+        "vbridge/openai/gpt-oss-120b-maas": {
+          "usi_d1_d4": {
+            "tau_usi": 60.0,
+            "abcd": 48.8,
+            "realusersim": 60.5
+          },
+          "d1_style": {
+            "tau_usi": 63.5,
+            "abcd": 50.7,
+            "realusersim": 69.2
+          },
+          "wds_per_turn": 27.0,
+          "polite_pct": 8.5,
+          "lowercase_start_pct": 47.7,
+          "total_turns": 4.6
+        }
+      }
+    },
+    "C": {
+      "outcomes": {
+        "num_tasks": 29,
+        "pass1_by_model": {
+          "vbridge/gemini-2.5-flash": 37.9,
+          "vbridge/claude-haiku-4-5@20251001": 34.5,
+          "vbridge/openai/gpt-oss-120b-maas": 34.5
+        },
+        "mean_pass1": 35.6,
+        "sigma_llm_pass1_pp": 1.63,
+        "mean_domain_sigma_pp": 5.86,
+        "task_disagreement_pct": 48.3,
+        "per_domain": {
+          "airline": {
+            "pass1": {
+              "vbridge/gemini-2.5-flash": 40.0,
+              "vbridge/claude-haiku-4-5@20251001": 30.0,
+              "vbridge/openai/gpt-oss-120b-maas": 50.0
+            },
+            "sigma_pp": 8.16
+          },
+          "retail": {
+            "pass1": {
+              "vbridge/gemini-2.5-flash": 60.0,
+              "vbridge/claude-haiku-4-5@20251001": 60.0,
+              "vbridge/openai/gpt-oss-120b-maas": 40.0
+            },
+            "sigma_pp": 9.43
+          },
+          "telecom": {
+            "pass1": {
+              "vbridge/gemini-2.5-flash": 11.1,
+              "vbridge/claude-haiku-4-5@20251001": 11.1,
+              "vbridge/openai/gpt-oss-120b-maas": 11.1
+            },
+            "sigma_pp": 0.0
+          }
+        }
+      },
+      "fidelity": {
+        "vbridge/claude-haiku-4-5@20251001": {
+          "usi_d1_d4": {
+            "tau_usi": 72.6,
+            "abcd": 51.6,
+            "realusersim": 59.2
+          },
+          "d1_style": {
+            "tau_usi": 60.5,
+            "abcd": 45.8,
+            "realusersim": 53.2
+          },
+          "wds_per_turn": 13.0,
+          "polite_pct": 4.9,
+          "lowercase_start_pct": 96.1,
+          "total_turns": 10.3
+        },
+        "vbridge/gemini-2.5-flash": {
+          "usi_d1_d4": {
+            "tau_usi": 68.8,
+            "abcd": 61.2,
+            "realusersim": 56.4
+          },
+          "d1_style": {
+            "tau_usi": 61.9,
+            "abcd": 63.6,
+            "realusersim": 62.2
+          },
+          "wds_per_turn": 12.9,
+          "polite_pct": 8.5,
+          "lowercase_start_pct": 28.0,
+          "total_turns": 6.7
+        },
+        "vbridge/openai/gpt-oss-120b-maas": {
+          "usi_d1_d4": {
+            "tau_usi": 62.2,
+            "abcd": 61.7,
+            "realusersim": 56.8
+          },
+          "d1_style": {
+            "tau_usi": 63.8,
+            "abcd": 56.8,
+            "realusersim": 66.4
+          },
+          "wds_per_turn": 17.2,
+          "polite_pct": 14.7,
+          "lowercase_start_pct": 26.0,
+          "total_turns": 5.2
+        }
+      }
+    },
+    "B": {
+      "outcomes": {
+        "num_tasks": 29,
+        "pass1_by_model": {
+          "vbridge/gemini-2.5-flash": 55.2,
+          "vbridge/claude-haiku-4-5@20251001": 48.3,
+          "vbridge/openai/gpt-oss-120b-maas": 37.9
+        },
+        "mean_pass1": 47.1,
+        "sigma_llm_pass1_pp": 7.09,
+        "mean_domain_sigma_pp": 8.21,
+        "task_disagreement_pct": 48.3,
+        "per_domain": {
+          "airline": {
+            "pass1": {
+              "vbridge/gemini-2.5-flash": 80.0,
+              "vbridge/claude-haiku-4-5@20251001": 80.0,
+              "vbridge/openai/gpt-oss-120b-maas": 80.0
+            },
+            "sigma_pp": 0.0
+          },
+          "retail": {
+            "pass1": {
+              "vbridge/gemini-2.5-flash": 50.0,
+              "vbridge/claude-haiku-4-5@20251001": 50.0,
+              "vbridge/openai/gpt-oss-120b-maas": 20.0
+            },
+            "sigma_pp": 14.14
+          },
+          "telecom": {
+            "pass1": {
+              "vbridge/gemini-2.5-flash": 33.3,
+              "vbridge/claude-haiku-4-5@20251001": 11.1,
+              "vbridge/openai/gpt-oss-120b-maas": 11.1
+            },
+            "sigma_pp": 10.48
+          }
+        }
+      },
+      "fidelity": {
+        "vbridge/claude-haiku-4-5@20251001": {
+          "usi_d1_d4": {
+            "tau_usi": 65.4,
+            "abcd": 36.8,
+            "realusersim": 50.4
+          },
+          "d1_style": {
+            "tau_usi": 26.8,
+            "abcd": 19.9,
+            "realusersim": 34.8
+          },
+          "wds_per_turn": 32.0,
+          "polite_pct": 7.0,
+          "lowercase_start_pct": 0.3,
+          "total_turns": 10.5
+        },
+        "vbridge/gemini-2.5-flash": {
+          "usi_d1_d4": {
+            "tau_usi": 66.1,
+            "abcd": 54.4,
+            "realusersim": 63.2
+          },
+          "d1_style": {
+            "tau_usi": 45.4,
+            "abcd": 48.8,
+            "realusersim": 47.0
+          },
+          "wds_per_turn": 23.4,
+          "polite_pct": 11.9,
+          "lowercase_start_pct": 0.4,
+          "total_turns": 8.4
+        },
+        "vbridge/openai/gpt-oss-120b-maas": {
+          "usi_d1_d4": {
+            "tau_usi": 57.6,
+            "abcd": 43.4,
+            "realusersim": 52.7
+          },
+          "d1_style": {
+            "tau_usi": 36.7,
+            "abcd": 34.7,
+            "realusersim": 45.2
+          },
+          "wds_per_turn": 40.0,
+          "polite_pct": 29.3,
+          "lowercase_start_pct": 0.6,
+          "total_turns": 5.7
+        }
+      }
+    }
+  },
+  "spend": {
+    "total_usd": 0.0,
+    "budget_cap_usd": 20.0,
+    "by_model": {}
+  }
+}
