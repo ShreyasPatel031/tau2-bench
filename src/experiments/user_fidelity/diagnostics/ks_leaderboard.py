@@ -108,11 +108,14 @@ for v in variants:
     from sklearn.model_selection import GroupKFold, cross_val_predict
 
     keys = list(H[0])
-    ctxf = lambda c: [
-        int(c["turn_index"]),
-        len(c["prev_agent_text"].split()),
-        float("?" in c["prev_agent_text"]),
-    ]
+
+    def ctxf(c):
+        return [
+            int(c["turn_index"]),
+            len(c["prev_agent_text"].split()),
+            float("?" in c["prev_agent_text"]),
+        ]
+
     X = np.array([[x[k] for k in keys] + ctxf(c) for x, c in zip(H + M, sel + sel)])
     y = np.array([0] * len(H) + [1] * len(M))
     gr = np.array(list(range(len(H))) * 2)
