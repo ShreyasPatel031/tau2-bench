@@ -1,0 +1,73 @@
+{
+  "rows": [
+    {
+      "model": "gemini-2.5-flash",
+      "variant": "v0",
+      "subset": "abcd:heldout",
+      "n": 291,
+      "human_words": 8.5,
+      "sim_words": 12.6,
+      "fallback_pct": 0.0,
+      "auroc_text": 0.862,
+      "auroc_emb": 0.796,
+      "judge_acc": 0.785
+    },
+    {
+      "model": "gemini-2.5-flash",
+      "variant": "v0",
+      "subset": "abcd:tune",
+      "n": 304,
+      "human_words": 8.0,
+      "sim_words": 12.9,
+      "fallback_pct": 0.0,
+      "auroc_text": 0.859,
+      "auroc_emb": 0.764
+    },
+    {
+      "model": "gemini-2.5-flash",
+      "variant": "v0",
+      "subset": "realusersim:all",
+      "n": 393,
+      "human_words": 27.9,
+      "sim_words": 61.0,
+      "fallback_pct": 0.0,
+      "auroc_text": 0.922,
+      "auroc_emb": 0.849
+    },
+    {
+      "model": "gemini-2.5-flash",
+      "variant": "v1",
+      "subset": "abcd:heldout",
+      "n": 291,
+      "human_words": 8.5,
+      "sim_words": 4.6,
+      "fallback_pct": 0.3,
+      "auroc_text": 0.812,
+      "auroc_emb": 0.654,
+      "judge_acc": 0.365
+    },
+    {
+      "model": "gemini-2.5-flash",
+      "variant": "v1",
+      "subset": "abcd:tune",
+      "n": 304,
+      "human_words": 8.0,
+      "sim_words": 5.0,
+      "fallback_pct": 0.0,
+      "auroc_text": 0.808,
+      "auroc_emb": 0.692
+    },
+    {
+      "model": "gemini-2.5-flash",
+      "variant": "v1",
+      "subset": "realusersim:all",
+      "n": 393,
+      "human_words": 27.9,
+      "sim_words": 7.0,
+      "fallback_pct": 1.0,
+      "auroc_text": 0.862,
+      "auroc_emb": 0.717
+    }
+  ],
+  "spend_usd": 0.176
+}

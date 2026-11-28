@@ -1,0 +1,991 @@
+{"text": "<donor>Hi there! I need to check my account to get more information on a service I placed.</donor>", "fallback": false, "donor": "Hi there! I need to check my account to get more information on an order I placed.", "context_id": "abcd_5650_t1"}
+{"text": "Sure, it will definitely have free shipping?", "fallback": false, "donor": "Sure", "context_id": "abcd_7340_t7"}
+{"text": "I forgot my username", "fallback": false, "donor": "My order hasn't shipped", "context_id": "abcd_5190_t1"}
+{"text": "Crystal Minh", "fallback": false, "donor": "Crystal Minh", "context_id": "abcd_8618_t3"}
+{"text": "Hello. I want to change my shipping method to next week.", "fallback": false, "donor": "Hello. I want to change my shipping method to next week.", "context_id": "abcd_8068_t1"}
+{"text": "Okay, thank you!", "fallback": false, "donor": "and I have another question. does the premium subscription also cover international shipping?", "context_id": "abcd_7814_t9"}
+{"text": "ok no problem", "fallback": false, "donor": "ok no problem", "context_id": "abcd_3119_t9"}
+{"text": "<donor>Sure Give me a minute Ok, i'll try that</donor>", "fallback": false, "donor": "Sure Give me a minute Ok, i'm back in", "context_id": "abcd_3175_t3"}
+{"text": "Okay", "fallback": false, "donor": "ok", "context_id": "abcd_3088_t17"}
+{"text": "9580306982 fjktkd8muk", "fallback": false, "donor": "9280243255 rodriguezdomingo045 rodriguezdomingo045@email.com", "context_id": "abcd_7837_t5"}
+{"text": "Hello, I am trying to buy something but I need some help with an order I placed.", "fallback": false, "donor": "Hello, I am trying to buy something with a discount promo code but it is giving me an invalid promo code error.", "context_id": "abcd_6703_t1"}
+{"text": "It was $49.", "fallback": false, "donor": "It was $74.", "context_id": "abcd_1399_t5"}
+{"text": "My username is alessandrophoenix768 and my email is alessandrophoenix768@email.com.", "fallback": true, "donor": "safzal1 safzal1@email.com 3074108158", "context_id": "abcd_8628_t11"}
+{"text": "Gold", "fallback": false, "donor": "Silver", "context_id": "abcd_9577_t11"}
+{"text": "No, that will be all", "fallback": false, "donor": "no. that will be all", "context_id": "abcd_2392_t16"}
+{"text": "zip is 67392 and phone is (188) 480-7838", "fallback": false, "donor": "zip is 92336 and phone is 870-112-4154", "context_id": "abcd_5397_t7"}
+{"text": "Okay, great!", "fallback": false, "donor": "no", "context_id": "abcd_6500_t3"}
+{"text": "Order ID: 0632472769", "fallback": false, "donor": "Account ID: YJDMX9A3ZJ Order ID: 8034926985", "context_id": "abcd_813_t4"}
+{"text": "I noticed it today", "fallback": false, "donor": "I made it on the 17th of February", "context_id": "abcd_756_t7"}
+{"text": "Yes, it has been more than 7 days.", "fallback": false, "donor": "The boots have not been worn. Isnt there anything you can do?", "context_id": "abcd_7366_t12"}
+{"text": "Got it, thanks for that.", "fallback": false, "donor": "Got it, thanks so much.", "context_id": "abcd_1896_t5"}
+{"text": "No, that's all I need right now.", "fallback": false, "donor": "No, that's all I need right now.", "context_id": "abcd_5416_t7"}
+{"text": "1416790626", "fallback": false, "donor": "Crystal Minh, cm274117", "context_id": "abcd_2018_t11"}
+{"text": "You too", "fallback": false, "donor": "no, got what I need you too", "context_id": "abcd_3142_t9"}
+{"text": "chloezhang", "fallback": false, "donor": "chloezhang", "context_id": "abcd_4762_t5"}
+{"text": "Albert Sanders", "fallback": false, "donor": "Albert Sanders That's all I can see in my profile", "context_id": "abcd_938_t3"}
+{"text": "Hi I have signed up for a premium subscription service and wanted to know what the status of my account was I was hoping to keep the subscription and wanted to know if there are any dues", "fallback": false, "donor": "Hi I have signed up for a premium subscription service and wanted to know what the status of my subscription was I was hoping to keep the subscription and wanted to know if there are any dues", "context_id": "abcd_3239_t1"}
+{"text": "Ok", "fallback": false, "donor": "Ok", "context_id": "abcd_5659_t14"}
+{"text": "Thanks, that's correct.", "fallback": false, "donor": "Thanks, I appreciate you letting me vent", "context_id": "abcd_2057_t13"}
+{"text": "that is alL! thank you!", "fallback": false, "donor": "that is alL! thank you! have a good day", "context_id": "abcd_2202_t5"}
+{"text": "great thank you for josephbanter304", "fallback": false, "donor": "great thank you for your help", "context_id": "abcd_7045_t7"}
+{"text": "Thank you.", "fallback": false, "donor": "Thank you.", "context_id": "abcd_2734_t9"}
+{"text": "not that was it", "fallback": false, "donor": "not that was it", "context_id": "abcd_7177_t13"}
+{"text": "ok, i have done that", "fallback": false, "donor": "ok, i have done that it is still laggy", "context_id": "abcd_741_t12"}
+{"text": "I paid with PayPal.", "fallback": false, "donor": "Just send me a gift card.", "context_id": "abcd_7331_t11"}
+{"text": "David Williams and I don't have my account ID available.", "fallback": false, "donor": "David Williams and I don't have my account ID available.", "context_id": "abcd_3334_t3"}
+{"text": "You too!", "fallback": false, "donor": "you too!", "context_id": "abcd_8442_t15"}
+{"text": "Hi I want to the details of package, Whether is shipped or not? I want to know the details of package, Whether is shipped or not?", "fallback": false, "donor": "Hi I want to the details of package, Whether is shipped or not? I want to know the details of package, Whether is shipped or not?", "context_id": "abcd_6607_t1"}
+{"text": "Okay", "fallback": false, "donor": "Ok", "context_id": "abcd_7452_t3"}
+{"text": "In my country, a good pair of socks can mean the difference between life and death. The feet are very important. Protect your feet my dear person No, I guess not", "fallback": false, "donor": "In my country, a good pair of socks can mean the difference between life and death. The feet are very important. Protect your feet my dear person No, I guess not", "context_id": "abcd_4941_t17"}
+{"text": "Nope that's all, thanks for your help!", "fallback": false, "donor": "Nope that's all, thank you so much.", "context_id": "abcd_6766_t19"}
+{"text": "My", "fallback": false, "donor": "yes", "context_id": "abcd_3056_t4"}
+{"text": "No, that's all", "fallback": false, "donor": "No, thanks", "context_id": "abcd_4940_t7"}
+{"text": "Is that for the premium subscription?", "fallback": false, "donor": "It is paid automatically each month.   It should be in your records.", "context_id": "abcd_3990_t9"}
+{"text": "Awww yeah!", "fallback": false, "donor": "Awww yeah!", "context_id": "abcd_2669_t12"}
+{"text": "Joseph Banter", "fallback": false, "donor": "Alessandro Phoenix", "context_id": "abcd_2142_t3"}
+{"text": "Yes", "fallback": false, "donor": "Yes", "context_id": "abcd_9443_t3"}
+{"text": "No I'm sorry I don't have it on me", "fallback": false, "donor": "You can use the one on my account if it's there.", "context_id": "abcd_1738_t17"}
+{"text": "Oh, no really I didn't understand that when I saw the email Okay Well so yes that sounds good thank you again to return it?", "fallback": false, "donor": "Oh, no really I didn't understand that when I saw the email Okay Well so once I get the item, should I contact you again to return it?", "context_id": "abcd_8623_t13"}
+{"text": "Great, thanks for the help, have a nice day", "fallback": false, "donor": "Thanks for the help, have a nice day", "context_id": "abcd_4413_t11"}
+{"text": "By mail in the store", "fallback": false, "donor": "I can return it in the store", "context_id": "abcd_3839_t15"}
+{"text": "<donor>Hi there! I'm thinking about making a purchase today, but I'd like to know a little bit more about the product first, if possible.</donor>", "fallback": false, "donor": "Hi there! I'm thinking about making a purchase today, but I'd like to know a little bit more about the product first, if possible.", "context_id": "abcd_3677_t1"}
+{"text": "No, that's all.", "fallback": false, "donor": "That's all", "context_id": "abcd_2072_t15"}
+{"text": "Ah okay, guess I'll go get started on trying that.", "fallback": false, "donor": "Ah okay, guess I'll go get started on getting that stain out of there.", "context_id": "abcd_1976_t13"}
+{"text": "That's right", "fallback": false, "donor": "Thats right", "context_id": "abcd_8976_t3"}
+{"text": "No that is all", "fallback": false, "donor": "No that is all", "context_id": "abcd_5164_t11"}
+{"text": "Yes that's right it says order received", "fallback": false, "donor": "It says order received huh I guess the order must be at the front door I guess its too late to add the jeans", "context_id": "abcd_5564_t5"}
+{"text": "That is it", "fallback": false, "donor": "That is it", "context_id": "abcd_4618_t10"}
+{"text": "hello I am really hoping you can help me I'm pretty unhappy with a recent purchase", "fallback": false, "donor": "hello I am really hoping you can help me I'm pretty unhappy with what I am seeing on my account", "context_id": "abcd_4213_t1"}
+{"text": "nope that's everything", "fallback": false, "donor": "nope thats it", "context_id": "abcd_2334_t27"}
+{"text": "no thats all", "fallback": false, "donor": "nope thats it", "context_id": "abcd_4686_t11"}
+{"text": "It's not even getting to that point.", "fallback": false, "donor": "I would like to return an item because it has a stain", "context_id": "abcd_5177_t3"}
+{"text": "826121", "fallback": false, "donor": "0000", "context_id": "abcd_8241_t7"}
+{"text": "My username is normanb1 and my email is normanb1@email.com.", "fallback": true, "donor": "nbouchard504 nbouchard504@email.com 1878377885", "context_id": "abcd_801_t6"}
+{"text": "Welcome", "fallback": false, "donor": "welcome", "context_id": "abcd_2062_t5"}
+{"text": "Thank you, kindly", "fallback": false, "donor": "Thank you kindly", "context_id": "abcd_2265_t3"}
+{"text": "Hello, I'm having some trouble with your website. I was trying to add an item to my shopping cart, but it's not working correctly.", "fallback": false, "donor": "Hello, I was told from my spouse that my subscription was removed from my account, but I still want it", "context_id": "abcd_7805_t1"}
+{"text": "Calvin Klein boots;", "fallback": false, "donor": "The 69 dollar michael kors jacket;.", "context_id": "abcd_4027_t3"}
+{"text": "no ill go beat her", "fallback": false, "donor": "no ill go beat her", "context_id": "abcd_3652_t21"}
+{"text": "Rodriguez Domingo", "fallback": false, "donor": "Alessandro Phoenix", "context_id": "abcd_351_t5"}
+{"text": "yes, yes, that is the one and it is imperative it is premium membership", "fallback": false, "donor": "yes, yes, that is the one and it is imperative it is in the same shipment", "context_id": "abcd_9681_t2"}
+{"text": "yes, my account id is i8xk8hywnd and my order id is 1359201615", "fallback": false, "donor": "yes, my account id is DNMJGMAVMG and my order id is 7548343511", "context_id": "abcd_2392_t12"}
+{"text": "Alessandro Phoenix", "fallback": false, "donor": "Crystal Minh", "context_id": "abcd_1229_t3"}
+{"text": "zip is 32312 and phone is (590) 043-2523", "fallback": false, "donor": "zip is 92336 and phone is 870-112-4154", "context_id": "abcd_6972_t5"}
+{"text": "rub peanut on the shoes, then", "fallback": false, "donor": "rub peanut on the shoes?", "context_id": "abcd_4001_t5"}
+{"text": "Crystal Minh", "fallback": false, "donor": "ok ill keep watching it", "context_id": "abcd_4671_t3"}
+{"text": "Crystal Minh", "fallback": false, "donor": "Account ID: 7ONTAJ5TP2 | Order ID: 5329662736", "context_id": "abcd_5029_t5"}
+{"text": "Tommy Hilfiger boots", "fallback": false, "donor": "He said that we had paid for a subscription that we didn't ask for, so the person he talked to said that they would credit our account. I think it's supposed to be $40", "context_id": "abcd_4766_t11"}
+{"text": "That is all today Thanks", "fallback": false, "donor": "That is all today Thanks for your help", "context_id": "abcd_7635_t16"}
+{"text": "Okay, I'll try", "fallback": false, "donor": "Oh that worked", "context_id": "abcd_10274_t7"}
+{"text": "Alessandro Phoenix", "fallback": false, "donor": "You have to cancel one of them", "context_id": "abcd_1371_t3"}
+{"text": "Joyce Wu", "fallback": false, "donor": "Yes Joyce Wu", "context_id": "abcd_1773_t3"}
+{"text": "<donor>odd that did not seem to have worked</donor>", "fallback": false, "donor": "odd that seems to have worked, not sure why", "context_id": "abcd_3299_t7"}
+{"text": "Chloe Zhang Username: cz144709 cz144709@email.com Order ID: 3466788009", "fallback": false, "donor": "Sanya Afzal Username: safzal99 safzal99@email.com Order ID: 4479498662", "context_id": "abcd_6116_t3"}
+{"text": "Guess", "fallback": false, "donor": "Thanks", "context_id": "abcd_2697_t3"}
+{"text": "You too!", "fallback": false, "donor": "You too!", "context_id": "abcd_5197_t22"}
+{"text": "Name: Chloe Zhang Username: czhang70 Email Address: czhang70@email.com Order ID: 7086978684", "fallback": false, "donor": "Name: Chloe Zhang Username: cz316631 Email Address: cz316631@email.com Order ID: 1195913881", "context_id": "abcd_7333_t4"}
+{"text": "<donor>thanks. </donor>", "fallback": false, "donor": "thanks. I just no longer had the phone number associated with it and i don't know how to change it.", "context_id": "abcd_6834_t8"}
+{"text": "Hi. I need to move a Michael Kors shirt to next week.", "fallback": false, "donor": "Hi. I need to move my shipping to next week for delivery.", "context_id": "abcd_8256_t3"}
+{"text": "use the one on file", "fallback": false, "donor": "use the one on my account", "context_id": "abcd_10292_t18"}
+{"text": "Alright, thanks for your help.", "fallback": true, "donor": "9373664466", "context_id": "abcd_8786_t17"}
+{"text": "Silver", "fallback": false, "donor": "Its GOLD", "context_id": "abcd_7847_t7"}
+{"text": "So what is the delivery?", "fallback": false, "donor": "can I have a discount?", "context_id": "abcd_1967_t17"}
+{"text": "No, that's all. Thank you.", "fallback": false, "donor": "I guess I will be using my old shirt instead That's all Thank you", "context_id": "abcd_702_t15"}
+{"text": "Thank you so much for checking on that Have a great day", "fallback": false, "donor": "Thank you so much for checking on that Have a great day", "context_id": "abcd_9314_t3"}
+{"text": "I requested a return before. I want to know what's going on with it", "fallback": false, "donor": "I requested a return before. I want to know what's going on with it", "context_id": "abcd_7298_t1"}
+{"text": "Yes", "fallback": false, "donor": "Sure", "context_id": "abcd_8940_t7"}
+{"text": "No, that was it Thanks so much", "fallback": false, "donor": "No, that was it Thanks so much", "context_id": "abcd_9354_t9"}
+{"text": "<donor>Yes.. dang.. that's it.</donor>", "fallback": false, "donor": "oh.. dang.. I missed it.", "context_id": "abcd_1028_t2"}
+{"text": "My zip code is 4452. Phone# is (314) 639-8478", "fallback": false, "donor": "My zip code is 47733. Phone# is 011 189 5099", "context_id": "abcd_8089_t5"}
+{"text": "No, that will be all. Thank you.", "fallback": false, "donor": "That's the only question I had.  Thank you.", "context_id": "abcd_8990_t13"}
+{"text": "czhang60 3559733422 czhang60@email.com", "fallback": false, "donor": "jb226395 3556810999 jb226395@email.com", "context_id": "abcd_7859_t5"}
+{"text": "David Williams", "fallback": false, "donor": "Joseph Banter", "context_id": "abcd_2870_t3"}
+{"text": "Hi, can you tell me how much it costs to do gift wrapping? I noticed a service was removed from my account, so I was hoping it could come pre-wrapped. I'm such a bad husband...", "fallback": false, "donor": "Hi, can you tell me how much it costs to do gift wrapping? I waited until the last minute to order birthday presents, so I was hoping it could come pre-wrapped. I'm such a bad husband...", "context_id": "abcd_10147_t1"}
+{"text": "No, that should be everything. Thank you very much for your help", "fallback": false, "donor": "No, that should be everything.  Thank you very much for your help", "context_id": "abcd_7958_t11"}
+{"text": "I wanna cancel an order", "fallback": false, "donor": "I wanna confirm the shipping address", "context_id": "abcd_2650_t1"}
+{"text": "Ok, that is all.", "fallback": false, "donor": "ok. that is all.", "context_id": "abcd_6378_t7"}
+{"text": "v0mtnvnv1f is my account ID 0876054198", "fallback": false, "donor": "7169243542 is my order ID Account ID is FPCST4FPVQ", "context_id": "abcd_8579_t9"}
+{"text": "I ordered a shirt but I can not get into my order to see if I received a bill for it", "fallback": false, "donor": "I ordered a shirt but I can not get into my order to see if the payment method was correct", "context_id": "abcd_2048_t12"}
+{"text": "Hello, I want to check on my order. I'm having a bit of trouble with your website.", "fallback": false, "donor": "Hello, I want to check on my order. How can I do that? I think the payment method is wrong.", "context_id": "abcd_161_t1"}
+{"text": "Oh, That's a little expensive. I'll think about it.", "fallback": false, "donor": "Oh, That's a little expensive. I'll think about it.", "context_id": "abcd_2881_t7"}
+{"text": "Hi there. Could I have the two factor authentication removed from my account, I lost my phone so I can't get the codes now", "fallback": false, "donor": "Could I have the two factor authentication removed from my account, I lost my phone so I can't get the codes now", "context_id": "abcd_3818_t1"}
+{"text": "My name is Sanya Afzal. My account ID is hlpc3ihbrk, and the order ID is 3696863041.", "fallback": true, "donor": "Sure my name is Chloe Zhang Username: chloezhang589 chloezhang589@email.com and the order ID is 0650068769", "context_id": "abcd_9772_t3"}
+{"text": "<donor>Honestly, I don't know my username</donor>", "fallback": false, "donor": "Honestly, I don't know what I used", "context_id": "abcd_9611_t6"}
+{"text": "u2!", "fallback": false, "donor": "u2", "context_id": "abcd_2993_t9"}
+{"text": "Username: josephbanter095 Email Address: josephbanter095@email.com Order ID: 1030861100", "fallback": false, "donor": "Username: josephbanter371 Email Address: josephbanter371@email.com Order ID: 1691913253", "context_id": "abcd_9452_t5"}
+{"text": "That's great! I will seriously considering buying this shirt. Thanks, you have been quite helpful.", "fallback": false, "donor": "That's great! I will seriously considering buying this shirt. Thanks, you have been quite helpful.", "context_id": "abcd_295_t15"}
+{"text": "Okay, my username is chloez18, my email is chloez18@email.com, and the order ID is 1692302248.", "fallback": false, "donor": "I am a GOLD MEMBER and I feel I am not being treated properly", "context_id": "abcd_4688_t17"}
+{"text": "That's it.", "fallback": false, "donor": "That's all.", "context_id": "abcd_1467_t5"}
+{"text": "Rodriguez Domingo", "fallback": false, "donor": "Chloe Zhang", "context_id": "abcd_7989_t3"}
+{"text": "What is the amount due?", "fallback": false, "donor": "I am not sure, but I am currently having some trouble with my credit card account but I do not want to lose my benefits", "context_id": "abcd_4554_t9"}
+{"text": "thanks, thanks", "fallback": false, "donor": "thank thanks", "context_id": "abcd_2088_t5"}
+{"text": "Yes, please do.", "fallback": false, "donor": "How long does a premium membership last?", "context_id": "abcd_10506_t11"}
+{"text": "<donor>when is the annual fee due? i would like to know the status of my order</donor>", "fallback": false, "donor": "when is the annual fee due? i would like to pay the fee if it is due today", "context_id": "abcd_9467_t3"}
+{"text": "Bummer, it looks like it's been six days. Any way you can get it to work or do you have a similar one?", "fallback": false, "donor": "Bummer, it looks like it's been eight days. Any way you can get it to work or do you have a similar one?", "context_id": "abcd_907_t13"}
+{"text": "Delivered", "fallback": false, "donor": "Shipping Status: Delivered", "context_id": "abcd_3079_t5"}
+{"text": "Perfect!", "fallback": false, "donor": "$84", "context_id": "abcd_1655_t20"}
+{"text": "Okay Thank you", "fallback": false, "donor": "Okay Thank you", "context_id": "abcd_4038_t4"}
+{"text": "nope", "fallback": false, "donor": "nope", "context_id": "abcd_813_t14"}
+{"text": "<donor>I have a question about a product. Thanks.</donor>", "fallback": false, "donor": "I have a promo code that states \"invalid\" when I try to use it.  Thanks.", "context_id": "abcd_5701_t1"}
+{"text": "(304) 507-9540", "fallback": false, "donor": "(286) 727-1577", "context_id": "abcd_3908_t13"}
+{"text": "Yes, it did.", "fallback": false, "donor": "Yes it did", "context_id": "abcd_4980_t5"}
+{"text": "Thank you", "fallback": false, "donor": "Thank you", "context_id": "abcd_7077_t7"}
+{"text": "username is rodriguezd214, email is rodriguezd214@email.com and order id is 9844391353", "fallback": false, "donor": "username is alessandrophoenix397, email is  alessandrophoenix397@email.com and order id is 5096612783", "context_id": "abcd_3088_t5"}
+{"text": "jb527729 jb527729@email.com Order ID : 1747838461", "fallback": false, "donor": "Okay My username is Normanb6 Normanb6@email.com Order ID : 8189942684", "context_id": "abcd_10077_t7"}
+{"text": "I want to know about my purchase", "fallback": false, "donor": "I want to know about my orders", "context_id": "abcd_2618_t5"}
+{"text": "I don't recall my username right now.", "fallback": false, "donor": "crystalm011", "context_id": "abcd_9215_t7"}
+{"text": "Out for delivery.", "fallback": false, "donor": "It says Order Received.", "context_id": "abcd_2072_t9"}
+{"text": "Really? That sounds great.", "fallback": false, "donor": "Really? That would be awesome.", "context_id": "abcd_2443_t13"}
+{"text": "Thank you, I appreciate that.", "fallback": false, "donor": "Ms. Crystal Minh, of the Northampton Minhs.", "context_id": "abcd_741_t6"}
+{"text": "Account ID: xsprqhmaup Order ID: 4676663871", "fallback": false, "donor": "Account ID: IZR94UZWZ0 Order ID: 0520215368", "context_id": "abcd_3388_t3"}
+{"text": "5108 Primrose Ave Brighton, CA 79264", "fallback": false, "donor": "4910 Woodshore St  San Mateo, WA 41752", "context_id": "abcd_9967_t9"}
+{"text": "No, that's it", "fallback": false, "donor": "thats it", "context_id": "abcd_1256_t16"}
+{"text": "Sanya Afzal", "fallback": false, "donor": "I was going to give it as a gift but I just noticed it's in a color that she hates Sanya Afzal", "context_id": "abcd_4589_t3"}
+{"text": "Order ID: 2874415479", "fallback": false, "donor": "Account ID: JCBU422THE Order ID: 3219926929", "context_id": "abcd_159_t5"}
+{"text": "(003) 635-6919 ?? You there?", "fallback": false, "donor": "Taking forever ?? You there?", "context_id": "abcd_3767_t7"}
+{"text": "Hi I have a question about this coat", "fallback": false, "donor": "Hi is this coat good to wear when it’s windy", "context_id": "abcd_2900_t1"}
+{"text": "I don't know", "fallback": false, "donor": "Account ID: H7XNSIYQBF", "context_id": "abcd_3096_t7"}
+{"text": "Yes, that's all.", "fallback": false, "donor": "No, that's all.", "context_id": "abcd_4203_t5"}
+{"text": "hi, i would like to change the name on my account be cause i misspelled it when making the account.", "fallback": false, "donor": "hi, i would like to change the name on my account be cause i misspelled it when making the account.", "context_id": "abcd_10197_t1"}
+{"text": "Yes, that's right. The email", "fallback": false, "donor": "Username: crystalminh657 Email Address: crystalminh657@email.com Order ID: 6080056197", "context_id": "abcd_6444_t9"}
+{"text": "That is great. Thank you", "fallback": false, "donor": "That is great. Thank you", "context_id": "abcd_700_t9"}
+{"text": "Hi I was wanting to check your store's operating hours for today.", "fallback": false, "donor": "Hi I was wanting to check my shopping history but I cannot log into my account you see I have lost my phone that I use for two-factor authentication.", "context_id": "abcd_6329_t1"}
+{"text": "Joyce Wu", "fallback": false, "donor": "Chloe Zhang", "context_id": "abcd_9083_t3"}
+{"text": "Great, thank you", "fallback": false, "donor": "So I need to know that they would fit", "context_id": "abcd_500_t3"}
+{"text": "1895648551", "fallback": false, "donor": "6325050755", "context_id": "abcd_4652_t5"}
+{"text": "sa987961 sa987961@email.com and 2126941181", "fallback": false, "donor": "nb103665 nb103665@email.com and 5533404261", "context_id": "abcd_8330_t7"}
+{"text": "My name is Sanya Afzal.", "fallback": false, "donor": "My name is Alessandro Phoenix. I got this really great pair of jeans for my son and I ordered the wrong size. I hoping you can help me with the return.", "context_id": "abcd_10549_t5"}
+{"text": "Hi, I would like to know more about a product, particular would like to know what material is this made of", "fallback": false, "donor": "I would like to know more about a product, particular would like to know what material is this made of", "context_id": "abcd_955_t1"}
+{"text": "I apologize, but I don't have a new address to provide.", "fallback": false, "donor": "My new address is 15146 Hickory Lane, Beverly Hills, CA 90210", "context_id": "abcd_3079_t11"}
+{"text": "Yes, that is all for today.", "fallback": false, "donor": "That is all for today.", "context_id": "abcd_2839_t15"}
+{"text": "Yes please", "fallback": false, "donor": "Yes please", "context_id": "abcd_8574_t3"}
+{"text": "No", "fallback": false, "donor": "no", "context_id": "abcd_2509_t11"}
+{"text": "You too!", "fallback": false, "donor": "You too!", "context_id": "abcd_741_t22"}
+{"text": "Nope.", "fallback": false, "donor": "Nope.", "context_id": "abcd_5433_t15"}
+{"text": "Albert Sanders", "fallback": false, "donor": "Crystal Minh", "context_id": "abcd_10448_t3"}
+{"text": "cminh314", "fallback": false, "donor": "yes,  joycew63", "context_id": "abcd_1750_t12"}
+{"text": "No but thanks", "fallback": false, "donor": "No but thanks", "context_id": "abcd_8607_t7"}
+{"text": "Username: rdomingo155 Email Address: rdomingo155@email.com Order ID: 9309786506", "fallback": false, "donor": "Username: normanb5 Email Address: normanb5@email.com Order ID: 8469790065", "context_id": "abcd_7488_t5"}
+{"text": "<donor>Oh, good! Thanks so much for your help!</donor>", "fallback": false, "donor": "Oh, good! Thanks so much for your help!", "context_id": "abcd_2900_t5"}
+{"text": "ok", "fallback": false, "donor": "ok", "context_id": "abcd_8721_t3"}
+{"text": "Thank you very much", "fallback": false, "donor": "Thank you very much", "context_id": "abcd_1738_t9"}
+{"text": "Hi, my subscription was removed from my account and I would like it back please.", "fallback": false, "donor": "Hi, my subscription was removed from my account and I would like it back please.", "context_id": "abcd_5732_t1"}
+{"text": "Joseph Banter", "fallback": false, "donor": "Alessandro Phoenix", "context_id": "abcd_541_t4"}
+{"text": "<donor>oh ok so that will work and recognize me as me? lol</donor>", "fallback": false, "donor": "oh ok so that will work and recognize me as me? lol", "context_id": "abcd_5626_t6"}
+{"text": "Thank you, for that information That will be good to know", "fallback": false, "donor": "Thank you, for that in formation That will be everything", "context_id": "abcd_7590_t7"}
+{"text": "I don't have that information. I was hoping you could tell me.", "fallback": false, "donor": "How is it that you can see my new password but not my old password? what difference does it make for security?", "context_id": "abcd_9395_t8"}
+{"text": "No", "fallback": false, "donor": "no", "context_id": "abcd_206_t15"}
+{"text": "I don't have an order, I just want to renew my subscription as a Silver member. My order ID is 5866368447.", "fallback": false, "donor": "I don't have an order, I just want to renew my subscription as a Silver member.", "context_id": "abcd_8341_t3"}
+{"text": "Okay, thanks, that's all I need", "fallback": false, "donor": "Okay, thanks, thats all I need", "context_id": "abcd_8680_t21"}
+{"text": "Hi! I have a question about a product", "fallback": false, "donor": "Hi! I need to return a product because it has a gross stain on it.", "context_id": "abcd_4971_t1"}
+{"text": "No that is all", "fallback": false, "donor": "That is all", "context_id": "abcd_5376_t18"}
+{"text": "Ah, i see That was everything I needed, thanks so much", "fallback": false, "donor": "Ah, i see That was everything I needed, thanks so much", "context_id": "abcd_5011_t7"}
+{"text": "I want to add an additional item to my refund.", "fallback": false, "donor": "I want to add an additional item to my refund.", "context_id": "abcd_5397_t1"}
+{"text": "No, I don't think so.", "fallback": false, "donor": "No, I don't think so.", "context_id": "abcd_7091_t9"}
+{"text": "Hello. I received a Tommy Hilfiger jacket, but the color isn't what I expected, and I'd like to return it.", "fallback": false, "donor": "Hello. I was looking to buy something off your site but your prices are a lot higher than the competition.", "context_id": "abcd_9178_t1"}
+{"text": "Hi, I want to check the status of my order.", "fallback": false, "donor": "Hi, I want to return these boots, they had a stain on them.", "context_id": "abcd_8530_t1"}
+{"text": "Okay, I want to remove", "fallback": false, "donor": "Account ID: FP39YGC3CN Order ID: 2633228755", "context_id": "abcd_4243_t9"}
+{"text": "cminh578@email.com 4863791287", "fallback": false, "donor": "rodriguezd444 rodriguezd444@email.com 9319495118", "context_id": "abcd_9121_t5"}
+{"text": "Okay, thank you.", "fallback": false, "donor": "I need a little more time to come up with the full payment", "context_id": "abcd_8814_t7"}
+{"text": "No, that's all", "fallback": false, "donor": "No that is all", "context_id": "abcd_5701_t7"}
+{"text": "oh no :( ok that's good to know I guess", "fallback": false, "donor": "oh no :( ok it is what it is I guess", "context_id": "abcd_276_t11"}
+{"text": "Rodriguez Domingo", "fallback": false, "donor": "Albert Sanders", "context_id": "abcd_379_t3"}
+{"text": "No thank you. That's all.", "fallback": false, "donor": "No that's all. Have a nice day", "context_id": "abcd_1692_t17"}
+{"text": "A service added", "fallback": false, "donor": "I heard some news", "context_id": "abcd_739_t13"}
+{"text": "I'm 5843990922", "fallback": false, "donor": "I'm Crystal Minh", "context_id": "abcd_814_t8"}
+{"text": "My email is josephbanter304@email.com and my phone number is (003) 045-2026", "fallback": false, "donor": "No problem. My phone number is (768) 599-6783 and my zip code is 68626", "context_id": "abcd_7045_t5"}
+{"text": "RPF68TQXGN", "fallback": false, "donor": "AV5AXDTJJI", "context_id": "abcd_9907_t5"}
+{"text": "you too", "fallback": false, "donor": "no, got what I need you too", "context_id": "abcd_503_t11"}
+{"text": "What about that", "fallback": false, "donor": "That is all", "context_id": "abcd_9129_t5"}
+{"text": "My name is ZMZXNAXEJD", "fallback": false, "donor": "My account id is ZMZXNAXEJD", "context_id": "abcd_1979_t5"}
+{"text": "Are there discounts for two items?", "fallback": false, "donor": "Are there discounts for personalizing multiple items?", "context_id": "abcd_7612_t3"}
+{"text": "Yes, as082360", "fallback": false, "donor": "Sanya Afzal", "context_id": "abcd_10370_t3"}
+{"text": "Hi, I have a question about a shirt I ordered.", "fallback": false, "donor": "Could I have the two factor authentication removed from my account, I lost my phone so I can't get the codes now", "context_id": "abcd_5299_t1"}
+{"text": "How do I clear them", "fallback": false, "donor": "How do I do that", "context_id": "abcd_8442_t7"}
+{"text": "ok", "fallback": false, "donor": "ok", "context_id": "abcd_733_t10"}
+{"text": "I don't have an account ID or order ID handy. My phone number is (121) 665-0144, maybe that will help you look me up?", "fallback": true, "donor": "PJJJP8733L 9956161286 just placed...  is it somewhere in the black hole", "context_id": "abcd_2214_t14"}
+{"text": "gold", "fallback": false, "donor": "Gold", "context_id": "abcd_5301_t9"}
+{"text": "I would like to help you", "fallback": false, "donor": "I would like to pay my subscription fee", "context_id": "abcd_10376_t1"}
+{"text": "Joseph Banter", "fallback": false, "donor": "Rodriguez Domingo", "context_id": "abcd_4584_t3"}
+{"text": "ok", "fallback": false, "donor": "ok", "context_id": "abcd_7635_t10"}
+{"text": "Hi there I need some help with a recent purchase", "fallback": false, "donor": "Hi there I found this awesome jacket and i need some info on it", "context_id": "abcd_6681_t1"}
+{"text": "My account ID is ko63y8flrt and my order ID is 1844225907", "fallback": false, "donor": "My account ID is DBYATE05IJ and my order ID is 7541381460 Can you match Amazon's price?", "context_id": "abcd_5776_t11"}
+{"text": "$59 Thanks for the help thats all i needed", "fallback": false, "donor": "$54 Thanks for the help thats all i needed", "context_id": "abcd_3305_t9"}
+{"text": "Ok thank you!!", "fallback": false, "donor": "Oh thank you!!", "context_id": "abcd_8630_t15"}
+{"text": "Alessandro Phoenix", "fallback": false, "donor": "Crystal Minh", "context_id": "abcd_8838_t3"}
+{"text": "ok let me try that no that didn't work", "fallback": false, "donor": "ok let me try that no that didn't work", "context_id": "abcd_5664_t5"}
+{"text": "Alessandro Phoenix Account ID: ORAJQXCI8V Order ID: 9349018756", "fallback": false, "donor": "Order ID: 2846282724 Account ID: FYQBPGX2IH And what is your name?", "context_id": "abcd_2472_t3"}
+{"text": "Chloe Zhang", "fallback": false, "donor": "Albert Sanders", "context_id": "abcd_9426_t3"}
+{"text": "You too", "fallback": false, "donor": "Thanks for your help", "context_id": "abcd_3965_t17"}
+{"text": "thank you Am I good to go?", "fallback": false, "donor": "thank you Am I good to go?", "context_id": "abcd_8105_t13"}
+{"text": "Nope, that's all", "fallback": false, "donor": "Nope that’s all", "context_id": "abcd_2880_t9"}
+{"text": "Hi. I ordered these jeans, but I have a shipping issue with an order I placed", "fallback": false, "donor": "Hi. I ordered these jeans, but I don't like they way they fit.  I'd like to return them for a refund", "context_id": "abcd_6886_t1"}
+{"text": "I don't need anything else thanks", "fallback": false, "donor": "I don't need anything else thanks", "context_id": "abcd_6255_t19"}
+{"text": "No that's all", "fallback": false, "donor": "No but thanks", "context_id": "abcd_9007_t15"}
+{"text": "alright", "fallback": false, "donor": "alright", "context_id": "abcd_2335_t7"}
+{"text": "Oh, okay.", "fallback": false, "donor": "Oh, okay.", "context_id": "abcd_9670_t5"}
+{"text": "rodriguezdomingo841@email.com and my username is rodriguezdomingo841", "fallback": false, "donor": "sure, its Norman Bouchard, usernamenb192586. email is  nb192586@email.com and the order id is  8248333284", "context_id": "abcd_2067_t9"}
+{"text": "Hi there, I have a quick question about your store.", "fallback": false, "donor": "I want to return an item I purchased it's the wrong size.", "context_id": "abcd_4251_t1"}
+{"text": "Hi i want to check on a purchase dispute because your package was never received. I was billed for an item that I've already returned. I have been waiting for 9 days.", "fallback": false, "donor": "Hi i want to check on shipping status because your package was never received. I would like to resend your order. I have been waiting for 9 days.", "context_id": "abcd_2362_t1"}
+{"text": "<donor>Hi there, I need to make some changes to my account.</donor>", "fallback": false, "donor": "Can you give me some information about the michael kors boots do you know if they are waterproof?", "context_id": "abcd_1151_t2"}
+{"text": "Oh, okay", "fallback": false, "donor": "Oh okay", "context_id": "abcd_3422_t9"}
+{"text": "Hi. I've been trying to place an order but it seems to be missing.", "fallback": false, "donor": "Hi. I've been trying to place an order but my credit card keeps getting rejected. Can you tell me why?", "context_id": "abcd_7844_t1"}
+{"text": "I can't access my account.", "fallback": false, "donor": "I lost my phone, I can't access my account.", "context_id": "abcd_7967_t1"}
+{"text": "No all thanks", "fallback": false, "donor": "is all thanks", "context_id": "abcd_3021_t13"}
+{"text": "I haven't even entered the card number yet. It's getting rejected at the final step, after I've tried to complete the purchase.", "fallback": true, "donor": "99999999999999999", "context_id": "abcd_4090_t5"}
+{"text": "Thanks!", "fallback": false, "donor": "nope that's it, thanks!", "context_id": "abcd_10546_t11"}
+{"text": "okay thank you!", "fallback": false, "donor": "okay thank you!", "context_id": "abcd_4284_t7"}
+{"text": "cm509401 cm509401@email.com 4900549718", "fallback": false, "donor": "davidwilliams617 davidwilliams617@email.com 0902260100", "context_id": "abcd_4612_t7"}
+{"text": "I do not", "fallback": false, "donor": "i do not", "context_id": "abcd_8161_t11"}
+{"text": "Out for delivery", "fallback": false, "donor": "Joyce Wu", "context_id": "abcd_8579_t11"}
+{"text": "Sounds good, thank you", "fallback": false, "donor": "An, thank you very much", "context_id": "abcd_3585_t5"}
+{"text": "Hi I want to return an item I recently purchased because you got an email notification implying otherwise.", "fallback": false, "donor": "Hi I want to make sure the total cost is equal to the prices listed below because you got an email notification implying otherwise.", "context_id": "abcd_8105_t1"}
+{"text": "Thank you", "fallback": false, "donor": "Thank you", "context_id": "abcd_6214_t17"}
+{"text": "albertsanders089 albertsanders089@email.com", "fallback": false, "donor": "dw211880 Email Address: dw211880@email.com", "context_id": "abcd_3319_t5"}
+{"text": "that is all", "fallback": false, "donor": "that is all", "context_id": "abcd_7589_t9"}
+{"text": "Alright, so a late fee. Silver member?", "fallback": false, "donor": "Alright, so a late fee then thanks for that info", "context_id": "abcd_3044_t3"}
+{"text": "Yes", "fallback": false, "donor": "are you there?", "context_id": "abcd_2697_t5"}
+{"text": "Hi there! I need to leave town on an emergency. Can you help me?", "fallback": false, "donor": "I need to leave town on an emergency.  I'd need to change the shipping details on an order.   Can you help me?", "context_id": "abcd_433_t1"}
+{"text": "That will be all", "fallback": false, "donor": "That will be all Have a nice day", "context_id": "abcd_1138_t13"}
+{"text": "94441 (621) 173-3675", "fallback": false, "donor": "30725 (656) 690-3323", "context_id": "abcd_5694_t5"}
+{"text": "Hello my name is Sanya Azfal and I need to check the status of a service I recently added to my account", "fallback": false, "donor": "Hello my name is Sanya Azfal and I need to access my account I lost the phone I used for the two factor authentication and now I cant access my account", "context_id": "abcd_3652_t1"}
+{"text": "No. Thank goodness. That will be all.", "fallback": false, "donor": "Thank goodness. There's nothing sadder than a dog with no pants.", "context_id": "abcd_5744_t15"}
+{"text": "My email is asanders869@email.com and my username is asanders869.", "fallback": true, "donor": "as077597 as077597@email.com 559399512", "context_id": "abcd_4162_t5"}
+{"text": "Okay", "fallback": false, "donor": "Sanya Afzal", "context_id": "abcd_8844_t3"}
+{"text": "56062 (532) 539-6740 Sorry about that.", "fallback": false, "donor": "I mean 93972 Sorry about that.", "context_id": "abcd_9601_t7"}
+{"text": "You too!", "fallback": false, "donor": "You too", "context_id": "abcd_8949_t7"}
+{"text": "that will be all", "fallback": false, "donor": "that will be al", "context_id": "abcd_10303_t9"}
+{"text": "Do I need to use a special detergent?", "fallback": false, "donor": "Do I need to use a special detergent?", "context_id": "abcd_2941_t11"}
+{"text": "Ok thanks", "fallback": false, "donor": "Ok thanks", "context_id": "abcd_7954_t13"}
+{"text": "Okay, thank you", "fallback": false, "donor": "Great I don't need anything else Thank you", "context_id": "abcd_6849_t7"}
+{"text": "Okay thank you Albert Sanders", "fallback": false, "donor": "I want to make sure he items delievered are the ones i ordered because i got an email implying otherwise Albert Sanders", "context_id": "abcd_10451_t7"}
+{"text": "Actually, yes.", "fallback": false, "donor": "No, that's everything.", "context_id": "abcd_4915_t7"}
+{"text": "No, that's all.", "fallback": false, "donor": "No, that is all.", "context_id": "abcd_2963_t5"}
+{"text": "Hi, I'd like to change the name on my account?", "fallback": false, "donor": "Hi does being a guest get free shipping from out of the country?", "context_id": "abcd_2916_t1"}
+{"text": "72757 I do not have email", "fallback": false, "donor": "507 (187) 219-2230 I do not have email", "context_id": "abcd_8995_t7"}
+{"text": "Is there anyway I could possibly get a discount? We've been members with you all for awhile now. If there's anything you could do to help we'd appreciate it.", "fallback": false, "donor": "Is there anyway I could possibly get a discount? We've been members with you all for awhile now. If there's anything you could do to help we'd appreciate it.", "context_id": "abcd_10451_t13"}
+{"text": "No, I want to know if this shirt shrinks after washing", "fallback": false, "donor": "I would like to know if this shirt shrinks after washing", "context_id": "abcd_2565_t4"}
+{"text": "In transit", "fallback": false, "donor": "Out for Delivery", "context_id": "abcd_9513_t13"}
+{"text": "I", "fallback": false, "donor": "Crystalm249", "context_id": "abcd_8421_t13"}
+{"text": "cz060556,cz060556@email.com,5966885901", "fallback": false, "donor": "josephb7,josephb7@email.com,4141131903", "context_id": "abcd_8614_t5"}
+{"text": "Albert Sanders", "fallback": false, "donor": "Chloe Zhang", "context_id": "abcd_6381_t5"}
+{"text": "No", "fallback": false, "donor": "nope", "context_id": "abcd_10141_t11"}
+{"text": "No I do.", "fallback": false, "donor": "Yes I do .", "context_id": "abcd_9421_t10"}
+{"text": "Hello! I placed an order earlier. Could I get some help with an item?", "fallback": false, "donor": "Hello! I placed an order earlier but forgot to add another item I wanted. Could I get it added to my existing order?", "context_id": "abcd_4899_t1"}
+{"text": "No, it's not. I can find something in stock and use it.", "fallback": false, "donor": "thanks. Hopefully I can find something in stock and use it.", "context_id": "abcd_10268_t5"}
+{"text": "No, that's all.", "fallback": false, "donor": "I'm all good, thanks!", "context_id": "abcd_3514_t9"}
+{"text": "hey wondering about my subscription", "fallback": false, "donor": "hey wondering about the status of my $100 refund", "context_id": "abcd_5066_t1"}
+{"text": "Yes", "fallback": false, "donor": "Yes", "context_id": "abcd_5070_t9"}
+{"text": "That is a problem.", "fallback": false, "donor": "That is unfortunate.", "context_id": "abcd_6227_t15"}
+{"text": "Thank you", "fallback": false, "donor": "Thank you", "context_id": "abcd_7539_t5"}
+{"text": "Hi, I'm trying to log in but I'm having trouble with the two factor authentication, I lost my phone so I can't get the codes now", "fallback": false, "donor": "Could I have the two factor authentication removed from my account, I lost my phone so I can't get the codes now", "context_id": "abcd_2317_t1"}
+{"text": "yes, sorry my address is 2463 lexington ave jacksonville, ca 94611", "fallback": false, "donor": "yes, sorry my address is 1108 Kennedy St. Neward WA 53241", "context_id": "abcd_9880_t11"}
+{"text": "My name is Albert Sanders", "fallback": false, "donor": "I see a spinning wheel and nothing else. It is very frustrating Albert Sanders", "context_id": "abcd_10147_t5"}
+{"text": "Good afternoon! I was hoping you could assist me with some. I recently placed an order, but have since recieved an email confirming the order with the wrong payment method. As such, I just want to check the status of this order and ensure it is still being processed.", "fallback": false, "donor": "Good afternoon! I was hoping you could assist me with some. I recently placed an order, but have since recieved an email confirming the order with the wrong payment method. As such, I just want to check the status of this order and ensure it is still being processed.", "context_id": "abcd_1399_t1"}
+{"text": "<donor>Can you use my email</donor>", "fallback": false, "donor": "Can you use my email", "context_id": "abcd_1166_t16"}
+{"text": "I want to know how long premium membership last once I get it Because I'm having trouble logging", "fallback": false, "donor": "I want to know how long premium membership last once I get it Because I'm thinking of buying stuff", "context_id": "abcd_142_t4"}
+{"text": "oh", "fallback": false, "donor": "oh", "context_id": "abcd_8246_t11"}
+{"text": "My phone number is (247) 983-8853", "fallback": false, "donor": "Absolutely.  My phone number is 365-773-6917 and my e-mail is rd809812@email.com", "context_id": "abcd_6202_t13"}
+{"text": "Chloe Zhang", "fallback": false, "donor": "Chloe Zhang I want to know the status of my order though", "context_id": "abcd_585_t3"}
+{"text": "Oh, you're right! The card's not expired :)", "fallback": false, "donor": "Let me see. Oh, you're right! The card's expired :(", "context_id": "abcd_7704_t3"}
+{"text": "Okay, thank you.", "fallback": false, "donor": "Can I get another one?", "context_id": "abcd_1473_t5"}
+{"text": "No that's all thank you", "fallback": false, "donor": "nothing else thank you", "context_id": "abcd_8150_t11"}
+{"text": "Yes", "fallback": false, "donor": "No", "context_id": "abcd_1976_t7"}
+{"text": "Is?", "fallback": false, "donor": "Thanks.", "context_id": "abcd_3293_t7"}
+{"text": "<donor>ok what are the benifits of each level</donor>", "fallback": false, "donor": "ok how its work what are the benifits of the above options", "context_id": "abcd_8644_t8"}
+{"text": "Can you check?", "fallback": false, "donor": "Can you check?", "context_id": "abcd_2926_t3"}
+{"text": "Could you", "fallback": false, "donor": "that's it", "context_id": "abcd_10535_t9"}
+{"text": "It's a Guess jeans", "fallback": false, "donor": "It's a Tommy Hilfiger jacket", "context_id": "abcd_5555_t11"}
+{"text": "My account ID is xpn8iazr1r.", "fallback": true, "donor": "chloezhang629@email.com i also ordered the wrong item by accident", "context_id": "abcd_10298_t10"}
+{"text": "Not sure", "fallback": false, "donor": "In Transit", "context_id": "abcd_4961_t9"}
+{"text": "Okay, Joyce. Can you please", "fallback": false, "donor": "Give me a second Okay it looks to be loading now. Thanks!", "context_id": "abcd_1213_t7"}
+{"text": "Rodriguez Domingo", "fallback": false, "donor": "Norman Bouchard", "context_id": "abcd_2377_t5"}
+{"text": "Ok, the prices are still the same.", "fallback": false, "donor": "My security answer is Livingston", "context_id": "abcd_3947_t17"}
+{"text": "That's all I needed", "fallback": false, "donor": "I just was able to get in I'm so relieved That's all I needed", "context_id": "abcd_1150_t11"}
+{"text": "Thank you for that.", "fallback": false, "donor": "Thank you so much", "context_id": "abcd_6304_t5"}
+{"text": "Yes", "fallback": false, "donor": "yes", "context_id": "abcd_9636_t7"}
+{"text": "<donor>Yes, I have a question. good bye stay safe, jane</donor>", "fallback": false, "donor": "no more help, appriecate your attention. good bye stay safe, jane", "context_id": "abcd_10451_t3"}
+{"text": "51514 (024) 332-3814", "fallback": false, "donor": "38106    160-540-2381", "context_id": "abcd_2170_t5"}
+{"text": "the website is running really alos, i have a question about my subscription", "fallback": false, "donor": "the website is running really alos, i would like to know why the website is not usable to this speed", "context_id": "abcd_1178_t1"}
+{"text": "Ok, I'll do that. Oh, it's not working and I see it will load now.", "fallback": false, "donor": "Ok, I'll do that. Oh, it's working and I see it will load now.", "context_id": "abcd_3230_t9"}
+{"text": "What information", "fallback": false, "donor": "albertsanders151, albersanders51@email.com", "context_id": "abcd_8940_t11"}
+{"text": "I don't have a membership", "fallback": false, "donor": "I don't have a membership", "context_id": "abcd_5494_t9"}
+{"text": "Thank you!", "fallback": false, "donor": "thanks a lot", "context_id": "abcd_6278_t13"}
+{"text": "In Transit", "fallback": false, "donor": "Order Received", "context_id": "abcd_3227_t8"}
+{"text": "Hi I want to know more about an item", "fallback": false, "donor": "Hi I want to know more about my subscription", "context_id": "abcd_724_t1"}
+{"text": "it's gold", "fallback": false, "donor": "it's bronze", "context_id": "abcd_5440_t9"}
+{"text": "Albert Sanders", "fallback": false, "donor": "Chloe Zhang", "context_id": "abcd_10238_t3"}
+{"text": "Hello, I was hoping you could help me with something. I wanted to check your store hours for today.", "fallback": false, "donor": "Hello, I was told from my spouse that my subscription was removed from my account, but I still want it", "context_id": "abcd_1208_t1"}
+{"text": "Alessandro Phoenix", "fallback": false, "donor": "sure Alessandro Phoenix", "context_id": "abcd_6817_t5"}
+{"text": "I'm trying to login to my account, but I can't access it because I lost the phone that is set up for 2 factor authentication", "fallback": false, "donor": "I'm trying to login to my account, but I can't access it because I lost the phone that is set up for 2 factor authentication", "context_id": "abcd_5992_t1"}
+{"text": "Ok, that worked thank you and now im seeing the results Thank you for helping me", "fallback": false, "donor": "Ok, that worked thank you and now im seeing the results Thank you for helping me", "context_id": "abcd_399_t5"}
+{"text": "Albert Sanders what else do you need?", "fallback": false, "donor": "Alessandro Phoenix what else do you need?", "context_id": "abcd_2000_t3"}
+{"text": "Hi I need some extra time so i want an extension to get the money for the premium shopping service", "fallback": false, "donor": "Hi I need some extra time so i want an extension to get the money for the premium shopping service", "context_id": "abcd_1369_t1"}
+{"text": "Hello, I would like to ask a question about an item", "fallback": false, "donor": "Hello, I would like to remove an item from my order as we decided we did not like it", "context_id": "abcd_6145_t1"}
+{"text": "What kind of error?", "fallback": false, "donor": "Ahh okay Thanks for looking into it", "context_id": "abcd_2129_t11"}
+{"text": "<donor>so i'm looking at these jeans yesterday they're 79$ had a night to think about it look at them today and they're 99$?</donor>", "fallback": false, "donor": "so i'm looking at these jeans yesterday they're 79$ had a night to think about it look at them today and they're 99$?", "context_id": "abcd_4195_t1"}
+{"text": "I don't have an account ID. I can give you my email or phone number if that helps?", "fallback": true, "donor": "My name is Norman Bouchard. My account ID is GOCVKDSDQU. My order ID is 0314984254", "context_id": "abcd_9691_t10"}
+{"text": "Albert Sanders", "fallback": false, "donor": "Alessandro Phoenix", "context_id": "abcd_365_t5"}
+{"text": "Perfect! It still worked. Thank you very much.", "fallback": false, "donor": "Perfect! It just worked. Thank you very much.", "context_id": "abcd_9057_t8"}
+{"text": "Okay, thank you for the Gold", "fallback": false, "donor": "Okay, thank you for the information", "context_id": "abcd_9996_t3"}
+{"text": "My name is Joyce Wu", "fallback": false, "donor": "Sure, my name is Sanya Afzal", "context_id": "abcd_5566_t3"}
+{"text": "Thanks for the help", "fallback": false, "donor": "Thanks for the help", "context_id": "abcd_7264_t14"}
+{"text": "HI i was calling to check the status of my subscription I see that there is an extra payment due", "fallback": false, "donor": "HI i was calling to check the status of my order I see that there is an extra fee added for no reason", "context_id": "abcd_5281_t1"}
+{"text": "<donor>i would like to know more about a product since i am thinking about buying it. i would like to know the width of the shoe is it wide or regular?</donor>", "fallback": false, "donor": "i would like to know more about a product since i am thinking about buying it. i would like to know the width of the shoe is it wide or regular?", "context_id": "abcd_8498_t1"}
+{"text": "Wonderful, thank you so much", "fallback": false, "donor": "Wonderful. Thank you That is all", "context_id": "abcd_1183_t13"}
+{"text": "Username: davidwilliams195 Email Address: davidwilliams195@email.com Order ID: 1146061418", "fallback": false, "donor": "Username: albertsanders423 Email Address: albertsanders423@email.com Order ID: 5832891671", "context_id": "abcd_4822_t5"}
+{"text": "206968", "fallback": false, "donor": "yes Livingston", "context_id": "abcd_831_t7"}
+{"text": "no that's it thanks so much", "fallback": false, "donor": "When do you expect my Calvin Klein boots to be in", "context_id": "abcd_7488_t11"}
+{"text": "Great! So, what information do you need from me?", "fallback": false, "donor": "I have lost a ton of weight on a diet and it doesn't fit anymore It's the wrong size I didn't think my diet would work so I bought it in a big sie But the diet did work :)", "context_id": "abcd_2350_t3"}
+{"text": "My PIN is 51550", "fallback": false, "donor": "My pin is 605326", "context_id": "abcd_1822_t6"}
+{"text": "<donor>Hi! I am trying to get help with a product I received. It seems to be defective, and I'd like to initiate a refund for it.</donor>", "fallback": false, "donor": "Hi! I am trying to make a purchase but for some reason my credit card keeps getting declined. I am not sure why it is showing up invalid", "context_id": "abcd_10275_t1"}
+{"text": "I'm a Silver membership level", "fallback": false, "donor": "I have a silver membership level", "context_id": "abcd_5239_t6"}
+{"text": "Thanks", "fallback": false, "donor": "Thanks", "context_id": "abcd_3056_t12"}
+{"text": "Oh, interesting no, that's it for now", "fallback": false, "donor": "Oh, interesting no, that's it for now", "context_id": "abcd_1076_t10"}
+{"text": "Hi! I have a question about my subscription. I can never order what I want.", "fallback": false, "donor": "Many of your items always seem to be out of stock. What is the problem? I can never order what I want.", "context_id": "abcd_7399_t1"}
+{"text": "How do I do that?", "fallback": false, "donor": "How do I do that?", "context_id": "abcd_4454_t9"}
+{"text": "(868) 418-3702 4510", "fallback": false, "donor": "(378) 740-2047 51537", "context_id": "abcd_8464_t5"}
+{"text": "Hi! I received the item but I got the wrong color so I would like to check on the status of a refund", "fallback": false, "donor": "Hi! I received the item but I got the wrong color so I would like to return it", "context_id": "abcd_8572_t1"}
+{"text": "Thank you!", "fallback": false, "donor": "Thank you!", "context_id": "abcd_1170_t11"}
+{"text": "normanb6 normanb6@email.com", "fallback": false, "donor": "davidw69 davidw69@email.com 8399888813", "context_id": "abcd_5569_t5"}
+{"text": "Oh dear. That's great to hear! He's the one I usually buy for.", "fallback": false, "donor": "Oh dear.   My son can't get this jacket in France.   He's the one I usually buy for.", "context_id": "abcd_5011_t5"}
+{"text": "No, the order has been received. I just want a refund for the shipping cost, as it was too high.", "fallback": true, "donor": "2613 Circle Drive  San Mateo, NY 24571", "context_id": "abcd_2825_t15"}
+{"text": "About 3 days ago", "fallback": false, "donor": "about 3 days ago", "context_id": "abcd_10290_t3"}
+{"text": "Great", "fallback": false, "donor": "Great", "context_id": "abcd_8475_t3"}
+{"text": "Thank you", "fallback": false, "donor": "That is all. Thank you", "context_id": "abcd_5031_t9"}
+{"text": "<donor>I had signed up for the premium subscription, can you check my status on that as I have a question?</donor>", "fallback": false, "donor": "I had signed up for the premium subscription, can you check my status on that as I want to make sure I keep it?", "context_id": "abcd_6247_t1"}
+{"text": "Got it, thanks!", "fallback": false, "donor": "It's active again? So I can buy something and use my benefits?", "context_id": "abcd_6048_t8"}
+{"text": "I have a question about your product.", "fallback": false, "donor": "I never receive my product.", "context_id": "abcd_7992_t1"}
+{"text": "No, that's all...thank you", "fallback": false, "donor": "that's all as long as this one works...thank you", "context_id": "abcd_6189_t19"}
+{"text": "no", "fallback": false, "donor": "no", "context_id": "abcd_2385_t15"}
+{"text": "Thanks.", "fallback": false, "donor": "Username - rd997746", "context_id": "abcd_3401_t3"}
+{"text": "hi, i'm having some trouble with your website today", "fallback": false, "donor": "hi, i never received my package and i would like to check on shipping status", "context_id": "abcd_4188_t1"}
+{"text": "You too.", "fallback": false, "donor": "have a great day", "context_id": "abcd_2914_t23"}
+{"text": "Hi there! I have a question about my order", "fallback": false, "donor": "Hi there! I have a quesiton about the Tommy Hilfiger jacket", "context_id": "abcd_10156_t1"}
+{"text": "Awesome!", "fallback": false, "donor": "Awesome!", "context_id": "abcd_6017_t7"}
+{"text": "No, that's all", "fallback": false, "donor": "that's it, thanks", "context_id": "abcd_1738_t21"}
+{"text": "Great thank you so much", "fallback": false, "donor": "Great thank you so much", "context_id": "abcd_2868_t11"}
+{"text": "I also shouldn't have to provide an order ID just to check my subscription status", "fallback": false, "donor": "I also shouldn't have to provide an order ID just to find out my subscription information", "context_id": "abcd_2734_t5"}
+{"text": "Albert Sanders", "fallback": false, "donor": "Sanya Afzal I am wondering how long premium membership lasts", "context_id": "abcd_701_t1"}
+{"text": "ok", "fallback": false, "donor": "ok", "context_id": "abcd_5071_t3"}
+{"text": "welcome", "fallback": false, "donor": "welcome", "context_id": "abcd_1941_t11"}
+{"text": "And can I rejoin at anytime? It's jb639883@email.com I am out of work for the foreseeable future and trying to manage my funds.", "fallback": false, "donor": "And can I rejoin at anytime?  I like the subscription but I am out of work for the foreseeable future and trying to manage my funds.", "context_id": "abcd_1121_t7"}
+{"text": "Thank you.", "fallback": false, "donor": "yes", "context_id": "abcd_7452_t11"}
+{"text": "My username is jbanter7.", "fallback": true, "donor": "No.  My member level is Guest. My phone number is (758) 524-4059 if that helps.", "context_id": "abcd_9061_t7"}
+{"text": "No, that is all.", "fallback": false, "donor": "nope that is all", "context_id": "abcd_8614_t13"}
+{"text": "Crystal Minh", "fallback": false, "donor": "Rodriguez Domingo", "context_id": "abcd_3149_t5"}
+{"text": "Hi there, I have a question about an item I'm interested in.", "fallback": false, "donor": "So I was locked into my account with a phone that's now been stolen I have to re authentify with my new phone", "context_id": "abcd_9301_t1"}
+{"text": "You too", "fallback": false, "donor": "have a great day thanks", "context_id": "abcd_6044_t22"}
+{"text": "Are there any other benefits? Yes. Thank you", "fallback": false, "donor": "alright I think it is running now Yes. Thank you", "context_id": "abcd_8856_t6"}
+{"text": "Hi there! I have a question about one of your store policies.", "fallback": false, "donor": "I placed an order, but I have changed my mind. I want to cancel my order before it ships.", "context_id": "abcd_5252_t1"}
+{"text": "No", "fallback": false, "donor": "okay", "context_id": "abcd_7049_t7"}
+{"text": "By mail please", "fallback": false, "donor": "By mail please", "context_id": "abcd_9421_t16"}
+{"text": "69 dollars", "fallback": false, "donor": "100 dollars", "context_id": "abcd_5661_t11"}
+{"text": "OK, that's good to hear. Oh, ok, I can see it now", "fallback": false, "donor": "OK let me do it one more time, oh ok i can see it now", "context_id": "abcd_1810_t9"}
+{"text": "No I don't", "fallback": false, "donor": "yes its 4321", "context_id": "abcd_4232_t11"}
+{"text": "<donor>Sure do I hope these jeans will fit vvgyf9ogtm</donor>", "fallback": false, "donor": "Sure do I hope these jeans will fit FM57DCK5Z2", "context_id": "abcd_9163_t7"}
+{"text": "Norman Bouchard", "fallback": false, "donor": "Albert Sanders", "context_id": "abcd_9425_t3"}
+{"text": "<donor>Yes i was looking at some items on your site and was thinking about buying some thing. But first i would like to know the benefits of your premium membership</donor>", "fallback": false, "donor": "Yes i was looking at some items on your site and was thinking about buying some thing. But first i would like to know the benefits of your premium membership", "context_id": "abcd_2882_t1"}
+{"text": "Yes, I just said upgrade.", "fallback": false, "donor": "I just said upgrade.", "context_id": "abcd_2225_t4"}
+{"text": "Okay. That'll do.", "fallback": false, "donor": "Awesome.  That'll do. Thanks!", "context_id": "abcd_1248_t11"}
+{"text": "I'm not sure. I hope it hasn't shipped yet. I don't think it did", "fallback": false, "donor": "I'm not sure. I hope it hasn't shipped yet. I don't think it did", "context_id": "abcd_981_t17"}
+{"text": "Hi there. I have an issue with a recent purchase. I noticed the price has changed significantly since then.", "fallback": false, "donor": "I just wanted to check - does the displayed cost include the shipping fee? I got an email that said it doesn't.", "context_id": "abcd_4827_t2"}
+{"text": "Sure, still.", "fallback": false, "donor": "Sure hang on", "context_id": "abcd_10300_t7"}
+{"text": "No, that was everything", "fallback": false, "donor": "Excellent, thanks for your help That was everything", "context_id": "abcd_6110_t12"}
+{"text": "Yes, please.", "fallback": false, "donor": "Yes, please.", "context_id": "abcd_9011_t11"}
+{"text": "What are the different membership levels?", "fallback": false, "donor": "Is it wash or dry clean only?", "context_id": "abcd_5011_t3"}
+{"text": "DO I have one on file that I can use?", "fallback": false, "donor": "DO I have one on file that I can use?", "context_id": "abcd_10292_t14"}
+{"text": "$49", "fallback": false, "donor": "$69", "context_id": "abcd_1399_t7"}
+{"text": "Can you help me? I'm interested in a jacket?", "fallback": false, "donor": "Can you help me? I forgot my username?", "context_id": "abcd_6122_t1"}
+{"text": "Thanks", "fallback": false, "donor": "That looks familiar, thanks.", "context_id": "abcd_8995_t9"}
+{"text": "Okay, I am a Gold Member, can you tell me what the benefits of having it is?", "fallback": false, "donor": "Okay, I am a Gold Member, can you tell me what the benefits of having it is?", "context_id": "abcd_7042_t7"}
+{"text": "I don't have a username or email associated with this account that I'm aware of. Is there another way to verify?", "fallback": false, "donor": "chloez26,chloez26@email.com", "context_id": "abcd_5521_t11"}
+{"text": "right", "fallback": false, "donor": "right", "context_id": "abcd_4197_t3"}
+{"text": "Yes", "fallback": false, "donor": "ok", "context_id": "abcd_3149_t3"}
+{"text": "Rodriguez Domingo", "fallback": false, "donor": "Great.  I really like these Michael Kors boots, but I can't tell if the laces are black or dark brown", "context_id": "abcd_8630_t3"}
+{"text": "jb231857 and email is jb231857@email.com", "fallback": false, "donor": "Email Address: alberts0@email.com and username is alberts0", "context_id": "abcd_5410_t7"}
+{"text": "I get it!", "fallback": false, "donor": "Thank you", "context_id": "abcd_8618_t7"}
+{"text": "Okay, thank you for that information!", "fallback": false, "donor": "Okay, thank you for that information", "context_id": "abcd_8954_t3"}
+{"text": "My name is Crystal Minh.", "fallback": true, "donor": "My name is Joyce Wu. my account ID is 4YBBOXFKB8", "context_id": "abcd_5251_t5"}
+{"text": "No, that will be all", "fallback": false, "donor": "That is all", "context_id": "abcd_399_t7"}
+{"text": "I bought mail", "fallback": false, "donor": "by mail please", "context_id": "abcd_8823_t19"}
+{"text": "Hi, I'm trying to find a pair of boots on your website but my searches keep turning up random results I have a question about your store policies", "fallback": false, "donor": "Hi, I'm trying to find a pair of boots on your website but my searches keep turning up random results When I try searching boots I get housewares instead", "context_id": "abcd_421_t1"}
+{"text": "Joseph Banter", "fallback": false, "donor": "Chloe Zhang", "context_id": "abcd_3965_t3"}
+{"text": "Hi I have a question about my order I need to figure out how to check on its status", "fallback": false, "donor": "Hi I have a question abou tmy account My phone that I used for 2-factor authentication broke so I need to figure out how to get into my account", "context_id": "abcd_5735_t1"}
+{"text": "great, what is it", "fallback": false, "donor": "great, what is it?", "context_id": "abcd_3743_t7"}
+{"text": "Hey I need to ask a question about my subscription", "fallback": false, "donor": "Hey I need to return this shirt because it's the wrong size I ordered a medium and got an XXL", "context_id": "abcd_8246_t1"}
+{"text": "David Williams, I don't have an acct. ID.", "fallback": false, "donor": "Rodriguez Domingo, I don't have an acct. ID.  My order number is 5190688868", "context_id": "abcd_1318_t3"}
+{"text": "nope that's all", "fallback": false, "donor": "nope that will be all", "context_id": "abcd_6741_t9"}
+{"text": "You too.", "fallback": false, "donor": "Thanks", "context_id": "abcd_2295_t15"}
+{"text": "Is that it?", "fallback": false, "donor": "No, that is it?", "context_id": "abcd_8421_t21"}
+{"text": "Michael Kors", "fallback": false, "donor": "Yes", "context_id": "abcd_4198_t11"}
+{"text": "I am checking on the status of my item", "fallback": false, "donor": "I am checking on the status of my refund", "context_id": "abcd_10186_t1"}
+{"text": "I'm trying to do some shopping, but I have a few questions.", "fallback": false, "donor": "Well, I'm trying to do some shopping but the website is sooooo slow!", "context_id": "abcd_4516_t1"}
+{"text": "HI! I would like to know about some Calvin Klein boots just in case I decide to make a purchase", "fallback": false, "donor": "HI! I would like to know about your refund policy just in case I decide to make a purchase", "context_id": "abcd_9047_t1"}
+{"text": "thank you!", "fallback": false, "donor": "thank you!", "context_id": "abcd_2244_t5"}
+{"text": "Right on, that sounds perfect!", "fallback": false, "donor": "Right on, that sounds perfect!", "context_id": "abcd_5539_t7"}
+{"text": "<donor>I am looking at the Calvin Klein jeans.</donor>", "fallback": false, "donor": "I am following up on my subscription and need to find out how much I owe you. I want to pay off my balance owed.", "context_id": "abcd_8711_t4"}
+{"text": "Hi. I want to check the status of my order, but the color isn't what I expected.", "fallback": false, "donor": "Hi.  I want to check the status of my order, but I'm having trouble logging in.", "context_id": "abcd_4442_t1"}
+{"text": "PPUPCXLMU0 0364747045", "fallback": false, "donor": "6VYT5V2JK6 2643034282 (in that order)", "context_id": "abcd_3489_t5"}
+{"text": "My username is joycew85 and my order ID is 0885225247", "fallback": false, "donor": "My account ID is 3LXHBLMHGJ and my order ID is 7848182656", "context_id": "abcd_7707_t5"}
+{"text": "No, I still just see the spinning wheel", "fallback": false, "donor": "I still just see the spinning wheel", "context_id": "abcd_5186_t3"}
+{"text": "94", "fallback": false, "donor": "$69", "context_id": "abcd_10127_t19"}
+{"text": "How will it be refunded to my card?", "fallback": false, "donor": "How is it going to be refunded?", "context_id": "abcd_7129_t7"}
+{"text": "Alessandro Phoenix", "fallback": false, "donor": "Crystal Minh", "context_id": "abcd_6716_t3"}
+{"text": "My name is Rodriguez Domingo.", "fallback": false, "donor": "I just got this code 9 days ago so I thought it would work. Sure. It's Rodriguez Domingo.", "context_id": "abcd_3545_t2"}
+{"text": "David Williams fhcrnozljr 7378682064 silver", "fallback": false, "donor": "ok", "context_id": "abcd_7763_t5"}
+{"text": "Hi, I want to return these boots, they had a stain on them.", "fallback": false, "donor": "Hi, I want to return these boots, they had a stain on them.", "context_id": "abcd_5795_t1"}
+{"text": "No, that's all.", "fallback": false, "donor": "No, thank you", "context_id": "abcd_8603_t13"}
+{"text": "hold on Yes! That seemed to fix it. Thanks for your help!", "fallback": false, "donor": "Sure, hold on Yes!  That seemed to fix it.  Thanks for your help!", "context_id": "abcd_5463_t7"}
+{"text": "general", "fallback": false, "donor": "jeans", "context_id": "abcd_298_t3"}
+{"text": "what is the saving", "fallback": false, "donor": "user name is crysmin", "context_id": "abcd_1075_t8"}
+{"text": "8sbatodtdo, 7081730822", "fallback": false, "donor": "HT6THHRUYO, 8724455272", "context_id": "abcd_5793_t7"}
+{"text": "Hi, can you tell me more about my subscription", "fallback": false, "donor": "Can you tell me more about these guess jeans", "context_id": "abcd_5796_t1"}
+{"text": "Okay That sounds like that's good to know I will try that", "fallback": false, "donor": "Okay That sounds like it might get rid of the stain I will try that", "context_id": "abcd_7102_t11"}
+{"text": "Thank you", "fallback": false, "donor": "Thank you", "context_id": "abcd_9499_t13"}
+{"text": "Okay, so it will arrive today. I really mean that.", "fallback": false, "donor": "Beautiful, thanks a bundle! You're a delight to speak with, I really mean that.", "context_id": "abcd_5267_t15"}
+{"text": "Account ID: WLQJBD1POH Order ID: 6045367725", "fallback": false, "donor": "Account ID: TKJKFVBBIP Order ID: 4518414493", "context_id": "abcd_1466_t11"}
+{"text": "Crystal Minh", "fallback": false, "donor": "Chloe Zhang This credit came from a previous purchase", "context_id": "abcd_8196_t3"}
+{"text": "hi i would like to return an item because i need some help with my account please", "fallback": false, "donor": "hi i would like to return an item because it is the wrong size please", "context_id": "abcd_1183_t1"}
+{"text": "Hi there Ive found these calvin klein boots and i want to know if they come in different styles or colors before i buy it", "fallback": false, "donor": "Hi there Ive found these calvin klein boots and i want to know if they come in different styles or colors before i buy it", "context_id": "abcd_2715_t1"}
+{"text": "no, that's all", "fallback": false, "donor": "that's all", "context_id": "abcd_7426_t13"}
+{"text": "No, that's all, have a good and safe day.", "fallback": false, "donor": "No, You've been great, have a good and safe day.", "context_id": "abcd_1608_t17"}
+{"text": "Nope.", "fallback": false, "donor": "perfect that is great! Nope.", "context_id": "abcd_3853_t7"}
+{"text": "ok", "fallback": false, "donor": "ok", "context_id": "abcd_5664_t3"}
+{"text": "I would like to check on my shipping status because I never got the order", "fallback": false, "donor": "I would like to check on my shipping status because I never got the order", "context_id": "abcd_6604_t1"}
+{"text": "usps", "fallback": false, "donor": "usps", "context_id": "abcd_6942_t13"}
+{"text": "Wait, so?", "fallback": false, "donor": "Nothing else.", "context_id": "abcd_4630_t13"}
+{"text": "No worries", "fallback": false, "donor": "no worries", "context_id": "abcd_10285_t3"}
+{"text": "My email is alessandrophoenix738@email.com.", "fallback": true, "donor": "I don't have one....I am ashamed to say I don't go online very much Would my phone number and address do?", "context_id": "abcd_3182_t11"}
+{"text": "I have my security answer. Is that 660315?", "fallback": false, "donor": "I have my security answer. Is that the same thing?", "context_id": "abcd_7727_t8"}
+{"text": "I'm sorry but that simply isn't the case. I would like a refund please", "fallback": false, "donor": "I'm sorry but that simply isn't the case. I was definitely charged twice. I would like a refund please", "context_id": "abcd_6564_t7"}
+{"text": "No", "fallback": false, "donor": "nope", "context_id": "abcd_3116_t17"}
+{"text": "sure", "fallback": false, "donor": "sure", "context_id": "abcd_8849_t5"}
+{"text": "Okay, thank you!", "fallback": false, "donor": "Oh okay, thank you!", "context_id": "abcd_9381_t7"}
+{"text": "nbouchard283 8077418155", "fallback": false, "donor": "0604427678 Username: alberts0", "context_id": "abcd_7661_t7"}
+{"text": "Nope, that's all!", "fallback": false, "donor": "Nope, all set!", "context_id": "abcd_3965_t15"}
+{"text": "Crystal Minh", "fallback": false, "donor": "Rodriguez Domingo", "context_id": "abcd_1045_t3"}
+{"text": "That's all", "fallback": false, "donor": "that's it", "context_id": "abcd_2244_t7"}
+{"text": "no that's all thank you", "fallback": false, "donor": "no but thank you", "context_id": "abcd_1106_t9"}
+{"text": "Silver", "fallback": false, "donor": "Silver", "context_id": "abcd_1615_t7"}
+{"text": "Hi....I sadly forgot my password and can't access my account. Can you help me?", "fallback": false, "donor": "Hi....I sadly forgot my password and can't access my account history. Can you help me?", "context_id": "abcd_4990_t1"}
+{"text": "My name is Chloe Zhang. I don't have an account ID or an order ID, but I can tell you my email address if that helps: chloez73@email.com.", "fallback": true, "donor": "My name is Joseph Banter Account ID: Z9YPVZDFVY Order ID: 6136684420", "context_id": "abcd_433_t3"}
+{"text": "No. Thank you. Have a great day", "fallback": false, "donor": "I am good. Thank you so much Have a great day", "context_id": "abcd_2036_t15"}
+{"text": "Hi i just made an order and i realized i need to change my shipipng address as i wont be home during that time, so i want to mail it to the place i will be at", "fallback": false, "donor": "Hi i just made an order and i realized i need to change my shipipng address as i wont be home during that time, so i want to mail it to the place i will be at", "context_id": "abcd_5852_t1"}
+{"text": "4 days ago.", "fallback": false, "donor": "10-26-2019.", "context_id": "abcd_5646_t9"}
+{"text": "Nope. Thanks!", "fallback": false, "donor": "Nope. Thanks!", "context_id": "abcd_1831_t11"}
+{"text": "Yes, thanks", "fallback": false, "donor": "Great! Thanks", "context_id": "abcd_917_t9"}
+{"text": "No, that's all thank you?", "fallback": false, "donor": "I think that's all thank you?", "context_id": "abcd_7568_t17"}
+{"text": "No, that's all. Thanks for your help.", "fallback": false, "donor": "Yep, it works!  Thanks for your help.  That's all I need.", "context_id": "abcd_5054_t17"}
+{"text": "Hi I have a question about a recent purchase.", "fallback": false, "donor": "I want to return an item I purchased it's the wrong size.", "context_id": "abcd_2901_t1"}
+{"text": "jeans", "fallback": false, "donor": "tailoring", "context_id": "abcd_2886_t5"}
+{"text": "Let me check, it's 4vbszyjco4.", "fallback": true, "donor": "yes, it's Alessandro Phoenix and my account id is O3KGRN00KD", "context_id": "abcd_404_t9"}
+{"text": "Order ID is 7012773008", "fallback": false, "donor": "Yeah sure. My username is asanders138 Email is asanders138@email.com Order ID is 3338498646", "context_id": "abcd_8835_t6"}
+{"text": "My zip is 79038", "fallback": false, "donor": "Order ID: 9861285711", "context_id": "abcd_6937_t9"}
+{"text": "No, I'll check her", "fallback": false, "donor": "no ill go beat her", "context_id": "abcd_4135_t3"}
+{"text": "Hi, I would like get a question about an item.", "fallback": false, "donor": "I would like get an extension for my premium subscription", "context_id": "abcd_2697_t1"}
+{"text": "Um I logged out and back in?", "fallback": false, "donor": "Um to get my credit I log out and back in?", "context_id": "abcd_5428_t5"}
+{"text": "Thank you", "fallback": false, "donor": "Thank you", "context_id": "abcd_6905_t11"}
+{"text": "Yes, it says order received - I don't know exacly why", "fallback": false, "donor": "Yes, it says delivered - I don't know exacly why", "context_id": "abcd_1400_t5"}
+{"text": "Yes, that's all.", "fallback": false, "donor": "Yes. Have a good day!", "context_id": "abcd_2421_t7"}
+{"text": "Yes, please.", "fallback": false, "donor": "Yes, please.  My name is Joyce Wu", "context_id": "abcd_7748_t3"}
+{"text": "Hi! I am trying to make a purchase but for some reason my credit card keeps getting declined. I am not sure why it is showing up invalid", "fallback": false, "donor": "Hi! I am trying to make a purchase but for some reason my credit card keeps getting declined. I am not sure why it is showing up invalid", "context_id": "abcd_8799_t1"}
+{"text": "<donor>Can you help me? I forgot my order?</donor>", "fallback": false, "donor": "Can you help me? I forgot my username?", "context_id": "abcd_7513_t1"}
+{"text": "<donor>I want to pay for my yearly subscription forget the price the premium subscription shopping</donor>", "fallback": false, "donor": "I want to pay for my yearly subscription forget the price the premium subscription shopping", "context_id": "abcd_10238_t7"}
+{"text": "Okay thanks for that information.", "fallback": false, "donor": "Oh too bad. I was looking for something in crushed velvet. Okay thanks for checking!", "context_id": "abcd_6122_t5"}
+{"text": "David Williams", "fallback": false, "donor": "Alessandro Phoenix", "context_id": "abcd_4827_t4"}
+{"text": "okay i will try that", "fallback": false, "donor": "no luck okay i will try that", "context_id": "abcd_5415_t5"}
+{"text": "Hello my name is Crustal Minh and I have a question about my membership.", "fallback": false, "donor": "Hello my name is Crustal Minh and I want information concerning the return policy.", "context_id": "abcd_10083_t1"}
+{"text": "<donor>credit card right now</donor>", "fallback": false, "donor": "could I change my payment method? wasnt sure if its too late? yes its credit card right now", "context_id": "abcd_2772_t15"}
+{"text": "Thank you", "fallback": false, "donor": "Thank you", "context_id": "abcd_5650_t3"}
+{"text": "Ok", "fallback": false, "donor": "ok", "context_id": "abcd_10543_t13"}
+{"text": "f7d3mpwdrx", "fallback": false, "donor": "Alessandro Phoenix", "context_id": "abcd_5610_t5"}
+{"text": "Delivered", "fallback": false, "donor": "Shipping Status: In Transit", "context_id": "abcd_4862_t9"}
+{"text": "Yes, great! Guess jeans, for $74", "fallback": false, "donor": "cool, great!  Michale Kors jeans, for $49", "context_id": "abcd_4911_t11"}
+{"text": "nope that will", "fallback": false, "donor": "nope that is all", "context_id": "abcd_10110_t3"}
+{"text": "Albert", "fallback": false, "donor": "Great!", "context_id": "abcd_7901_t3"}
+{"text": "<donor>No I wanted to check and see if they're waterproof before buying them</donor>", "fallback": false, "donor": "No I wanted to check and see if my account includes free or discounted International shipping first", "context_id": "abcd_8849_t11"}
+{"text": "Great, thanks!", "fallback": false, "donor": "Albert Sanders", "context_id": "abcd_9301_t3"}
+{"text": "You too!", "fallback": false, "donor": "You as well.", "context_id": "abcd_9072_t27"}
+{"text": "and shouldn't you remove items that are constantly out of stock from the website so i don't get my hopes up that they are actually available but i can get a full refund?", "fallback": false, "donor": "and shouldn't you remove items that are constantly out of stock from the website so i don't get my hopes up that they are actually available Is 20% really the best that you can do?", "context_id": "abcd_5361_t5"}
+{"text": "I can't change my card now thanks", "fallback": false, "donor": "I can use my card now thanks", "context_id": "abcd_3256_t15"}
+{"text": "No, thanks", "fallback": false, "donor": "Not today", "context_id": "abcd_8751_t23"}
+{"text": "Hi. I'm hoping to qualify for free shipping on my order and don't know how much I need to spend. Are the items in my cart enough for free shipping?", "fallback": false, "donor": "Hi. I'm hoping to qualify for free shipping on my order and don't know how much I need to spend. Are the items in my cart enough for free shipping?", "context_id": "abcd_7931_t1"}
+{"text": "Okay thank you, will", "fallback": false, "donor": "username is JBanter367 and my email is JBanter367@gmail.com", "context_id": "abcd_1463_t15"}
+{"text": "Okay, thank you. So, what's the next step to get my two-factor authentication reset?", "fallback": false, "donor": "Okay, great, I'll check that when I get to my computer at home. I can just log in using what you send me?", "context_id": "abcd_5273_t9"}
+{"text": "Silver", "fallback": false, "donor": "bronze", "context_id": "abcd_5362_t11"}
+{"text": "<donor>Hello I need more info on one of your store policies I got an email and I dont get it</donor>", "fallback": false, "donor": "Hello I need more info on my order status I got an email and I dont get it", "context_id": "abcd_8328_t1"}
+{"text": "No", "fallback": false, "donor": "5632718322", "context_id": "abcd_1539_t15"}
+{"text": "Still no luck. Whew. Thanks for the help", "fallback": false, "donor": "O.k. I see it now.  Whew.  Thanks for the help", "context_id": "abcd_4469_t9"}
+{"text": "Yes, my account ID is YTFLIHZS1V", "fallback": false, "donor": "YTFLIHZS1V 0006958546 I need to change it for shipping", "context_id": "abcd_3484_t11"}
+{"text": "Norman Bouchard Account ID: gozkub7j3d Order ID: 8900304302", "fallback": false, "donor": "David Williams Account ID: QWHRWXYMDP Order ID: 1526447304", "context_id": "abcd_3464_t4"}
+{"text": "Ok", "fallback": false, "donor": "Ok", "context_id": "abcd_2319_t9"}
+{"text": "<donor>Oh great thank you so much for checking</donor>", "fallback": false, "donor": "Oh perfect thank you so much for checking", "context_id": "abcd_3920_t17"}
+{"text": "Acc id is cvzvkwug8a, and the order id is 5803593072", "fallback": false, "donor": "Acc id is VUGLL2E3BD, and the order id is 6785991680", "context_id": "abcd_2914_t5"}
+{"text": "Yes, it costs way too much.", "fallback": false, "donor": "It costs way too much to ship!", "context_id": "abcd_2984_t5"}
+{"text": "not i have not", "fallback": false, "donor": "seems to be the same", "context_id": "abcd_5972_t5"}
+{"text": "<donor>got it</donor>", "fallback": false, "donor": "got it", "context_id": "abcd_4251_t5"}
+{"text": "I do", "fallback": false, "donor": "I do", "context_id": "abcd_3689_t5"}
+{"text": "The phone I had for two-factor authentication was lost", "fallback": false, "donor": "The phone I had for two-factor authentication was lost", "context_id": "abcd_6316_t2"}
+{"text": "I also wanted to exchange the jacket.", "fallback": false, "donor": "My street number should be 7462.", "context_id": "abcd_3499_t15"}
+{"text": "Thank you so much! I appreciate that.", "fallback": false, "donor": "great the item is the guess shirt for $69", "context_id": "abcd_3233_t10"}
+{"text": "<donor>I am looking to buy some boots I wanted to buy from you but I noticed the price changed since I bought it yesterday</donor>", "fallback": false, "donor": "I am looking to buy some boots I wanted to buy from you but I noticed Amazon has the exact same boots for 55", "context_id": "abcd_6142_t1"}
+{"text": "No, that's all.", "fallback": false, "donor": "Not today", "context_id": "abcd_7960_t15"}
+{"text": "2152 Circle Drive, La Fayette, MI 83259. Thank you", "fallback": false, "donor": "That is all. Thank you", "context_id": "abcd_1863_t25"}
+{"text": "I want to add an additional item to my refund.", "fallback": false, "donor": "I want to add an additional item to my refund.", "context_id": "abcd_6516_t1"}
+{"text": "ok I will tell her that in a very subtle way haha", "fallback": false, "donor": "ok I think I put in wrong number for my card", "context_id": "abcd_2811_t15"}
+{"text": "nope, that's all", "fallback": false, "donor": "nope, that's it", "context_id": "abcd_4672_t15"}
+{"text": "Okay, that worked. Thanks so much", "fallback": false, "donor": "Wow. That worked. Thanks so much", "context_id": "abcd_3768_t9"}
+{"text": "I want a refund for the shipping cost.", "fallback": false, "donor": "Thanks for the help, have a nice day", "context_id": "abcd_2704_t5"}
+{"text": "yes, thank you", "fallback": false, "donor": "OKay, thank you", "context_id": "abcd_4442_t17"}
+{"text": "I'm Crystal Minh Email Address: crystalm879@email.com Username is crystalm879 Order Id is 1192415689", "fallback": false, "donor": "I'm Crystal Minh Email Address: crystalm634@email.com Username is crystalm634 Order Id is 4866547338", "context_id": "abcd_10022_t5"}
+{"text": "<donor>well can you check the status of the order have to dispute a charge for some Tommy Hilfiger boots</donor>", "fallback": false, "donor": "well can you check the status of the order have to change the delivery date if it's wrong", "context_id": "abcd_3360_t3"}
+{"text": "My usernam is alessandrop176 Order ID: 4223520702", "fallback": false, "donor": "Account ID: KKVFRME5GX My usernam is ap761573 Order ID: 4161155311", "context_id": "abcd_8141_t4"}
+{"text": "No that is all I needed", "fallback": false, "donor": "That is all I appreciate your help with this", "context_id": "abcd_5424_t10"}
+{"text": "the website is running really alos, i would like to know why the website is not usable to this speed", "fallback": false, "donor": "the website is running really alos, i would like to know why the website is not usable to this speed", "context_id": "abcd_4277_t1"}
+{"text": "Yes, that would be very much appreciated, thank you", "fallback": false, "donor": "That would be very much appreciated, thank you", "context_id": "abcd_5853_t13"}
+{"text": "oh great! what is the fee for then", "fallback": false, "donor": "oh great! that's all i need to know then", "context_id": "abcd_5803_t11"}
+{"text": "Sanya Afzal", "fallback": false, "donor": "David Williams", "context_id": "abcd_1401_t3"}
+{"text": "I'm sorry, I don't have that avilable.", "fallback": false, "donor": "I'm sorry, I don't have that avilable. my user name is albertsanders030 if thats what you meant?", "context_id": "abcd_3818_t9"}
+{"text": "Hello I have a question about an item I purchased Would it be possible for you to help me sort that out today?", "fallback": false, "donor": "Hello I have a question regarding a credit to my account that I did not receive Would it be possible for you to help me sort that out today?", "context_id": "abcd_3034_t1"}
+{"text": "no that's it thanks!", "fallback": false, "donor": "that's it thanks!", "context_id": "abcd_3386_t15"}
+{"text": "No that is all I needed. Thank you for your help.", "fallback": false, "donor": "No that is all I needed. Thank you for your help.", "context_id": "abcd_4761_t13"}
+{"text": "Great, thanks!", "fallback": false, "donor": "Thank you", "context_id": "abcd_10589_t9"}
+{"text": "Guest", "fallback": false, "donor": "Guest", "context_id": "abcd_1170_t9"}
+{"text": "Chloe Zhang", "fallback": false, "donor": "Sanya Afzal", "context_id": "abcd_4688_t7"}
+{"text": "Chloe Zhang", "fallback": false, "donor": "Chloe Zhang", "context_id": "abcd_9229_t5"}
+{"text": "Yes, exactly", "fallback": false, "donor": "Yes, exactly", "context_id": "abcd_2214_t10"}
+{"text": "Alessandro Phoenix", "fallback": false, "donor": "I signed up for a premium subscription but dont see anything yet Chloe Zhang", "context_id": "abcd_9907_t3"}
+{"text": "<donor>oh ok so that will work and recognize me as me? lol</donor> <edit> The donor's message expresses understanding and asks a question about recognition, while the draft expresses a belief that there might be a mistake and asks for a double-check of the username. These two messages are semantically very different. Given the constraint to \"change only what must change,\" and that the target message is a correction of a username, the donor's message cannot be minimally edited to convey the draft's meaning. The draft requires specific information (a different username and a request to double-check) that is entirely absent from the donor's original message. The core meaning and content are completely different. Therefore, it's impossible to transform the donor's message into the draft message with \"as little as possible\" changes while keeping the donor's original words, phrasing, length, capitalization, punctuation, and typos. All the content words would need to be changed to fit the draft. However, since a direct transformation is impossible under the given constraints, and the instruction is to \"change only what must change so the message says what the draft says,\" this implies a complete overhaul of the content. If we strictly follow", "fallback": false, "donor": "oh ok so that will work and recognize me as me? lol", "context_id": "abcd_10319_t9"}
+{"text": "Thank you so much!", "fallback": false, "donor": "Thank you so much.", "context_id": "abcd_8633_t11"}
+{"text": "Debit card on file please", "fallback": false, "donor": "The credit card on file please", "context_id": "abcd_2653_t3"}
+{"text": "I don't have information about a previous refund amount. I'm trying to add this Calvin Klein jacket to a refund.", "fallback": true, "donor": "100 thanks", "context_id": "abcd_5787_t15"}
+{"text": "Yes.", "fallback": false, "donor": "yes please", "context_id": "abcd_295_t11"}
+{"text": "No that's all", "fallback": false, "donor": "no thats it", "context_id": "abcd_5214_t15"}
+{"text": "Great!", "fallback": false, "donor": "perfect!", "context_id": "abcd_10506_t17"}
+{"text": "Thank you", "fallback": false, "donor": "Thank you", "context_id": "abcd_3550_t3"}
+{"text": "That is all, thank you.", "fallback": false, "donor": "that is all thank you", "context_id": "abcd_756_t15"}
+{"text": "Albert Sanders, I don't have an acct. ID.", "fallback": false, "donor": "Rodriguez Domingo, I don't have an acct. ID.  My order number is 5190688868", "context_id": "abcd_739_t5"}
+{"text": "My name is Joyce Wu.", "fallback": false, "donor": "Sure, my name is Crystal Minh.", "context_id": "abcd_5780_t5"}
+{"text": "Sanya", "fallback": false, "donor": "Sure", "context_id": "abcd_637_t5"}
+{"text": "Okay, thanks.", "fallback": false, "donor": "that’s all", "context_id": "abcd_4630_t15"}
+{"text": "my email is jb573322@email.com and my phone is (560) 727-6243", "fallback": false, "donor": "my zip is 50438 and my phone is 652 516 1628", "context_id": "abcd_9377_t5"}
+{"text": "7252 2nd ave", "fallback": false, "donor": "safzal64. safzal64@email.com. 2888654035", "context_id": "abcd_3319_t3"}
+{"text": "It seems too expensive to me. Is there something you can do about the price?", "fallback": false, "donor": "It seems too expensive to me. Is there something you can do about the price?", "context_id": "abcd_4032_t13"}
+{"text": "I would like some help with my shirt because it is the wrong size", "fallback": false, "donor": "I would like to return my shirt because it is the wrong size", "context_id": "abcd_6643_t1"}
+{"text": "That's all I needed today thanks so much", "fallback": false, "donor": "That's all I needed today thanks so much", "context_id": "abcd_5055_t13"}
+{"text": "Rodriguez Domingo", "fallback": false, "donor": "Yes Crystal Minh", "context_id": "abcd_1795_t2"}
+{"text": "You too!", "fallback": false, "donor": "same to you", "context_id": "abcd_4368_t17"}
+{"text": "November 9th, 2019", "fallback": false, "donor": "I bought the shirt on March 29th", "context_id": "abcd_9534_t11"}
+{"text": "My name is Albert Sanders", "fallback": false, "donor": "Albert Sanders My acc ID is 345rt678", "context_id": "abcd_9988_t3"}
+{"text": "Yes, thank you very much.", "fallback": false, "donor": "That's all.  Thank you very much.", "context_id": "abcd_2925_t9"}
+{"text": "No, that's all.", "fallback": false, "donor": "No, that was all.", "context_id": "abcd_2623_t7"}
+{"text": "How much does it cost?", "fallback": false, "donor": "That's all I need.", "context_id": "abcd_7968_t3"}
+{"text": "i'd like to know what the current delivery time is showing first.", "fallback": false, "donor": "i'd like to know which payment method i used the refund will be going to.", "context_id": "abcd_1967_t7"}
+{"text": "No, that was all for me.", "fallback": false, "donor": "That was all for me today.", "context_id": "abcd_4095_t7"}
+{"text": "Hi I have a question about a store-wide sale. I'm not sure about the details. Can you check on it for me?", "fallback": false, "donor": "Hi I have a question about my subscription. I have a premium subscription but I'm not sure when it expires. Can you check on it for me?", "context_id": "abcd_6918_t1"}
+{"text": "It's albertsanders361@email.com. Sorry about that, I said gmail.com earlier by mistake.", "fallback": true, "donor": "wu@gmail.com", "context_id": "abcd_6189_t11"}
+{"text": "Okay, so just one day?", "fallback": false, "donor": "There's nothing you can do? Can I speak to a manager please?", "context_id": "abcd_3279_t11"}
+{"text": "How do I wash it", "fallback": false, "donor": "I may need to pay for it i would likw to find out how much is due", "context_id": "abcd_5063_t5"}
+{"text": "Hi Donny, I want to check on order status because the cost of shipping was too high.", "fallback": false, "donor": "Hi I want to check on order status because the cost of shipping was too high.", "context_id": "abcd_7707_t1"}
+{"text": "No that's all thank", "fallback": false, "donor": "no that will do it", "context_id": "abcd_6237_t12"}
+{"text": "Norman Bouchard", "fallback": false, "donor": "thanks", "context_id": "abcd_4551_t3"}
+{"text": "Yes, the one on file, please.", "fallback": false, "donor": "Use the one on file, please.", "context_id": "abcd_3398_t13"}
+{"text": "Ok, thanks. I'll", "fallback": false, "donor": "It's loading fine", "context_id": "abcd_433_t15"}
+{"text": "oh dear", "fallback": false, "donor": "oh good", "context_id": "rus_mixed_domain_90_t2"}
+{"text": "I will have to look for it but at the moment I do not have an order ID number", "fallback": false, "donor": "I will have to look for it but at the moment I do not have an order ID number", "context_id": "rus_mixed_domain_77_t2"}
+{"text": "Great, thanks", "fallback": false, "donor": "Joyce Wu", "context_id": "abcd_5979_t4"}
+{"text": "that's it thanks for all the info", "fallback": false, "donor": "that's it thanks for all the info very helpful", "context_id": "rus_mixed_domain_18_t4"}
+{"text": "Ok, so I should go online and check your website?", "fallback": false, "donor": "Ok, so I should go online and check your website?", "context_id": "rus_ecommerce_24_t12"}
+{"text": "I really should just write all this stuff down lol", "fallback": false, "donor": "thats saved on my phone. I really should just write all this stuff down lol", "context_id": "rus_mixed_domain_92_t4"}
+{"text": "Okay, I've chosen \"Eukaryotes and Archaea\". Now I see some other branches coming off: \"DPANN archaeal group\", \"Euryarchaeota\", and \"TACK archaeal group\".", "fallback": false, "donor": "It says that it has already been delivered I haven't gotten it yet, but I assume it's just around the corner (possibly even literally)", "context_id": "rus_mixed_domain_93_t2"}
+{"text": "Okay, I", "fallback": false, "donor": "yea yes", "context_id": "rus_mixed_domain_80_t4"}
+{"text": "Okay", "fallback": false, "donor": "$64", "context_id": "rus_mixed_domain_87_t12"}
+{"text": "thanks", "fallback": false, "donor": "thanks", "context_id": "rus_mixed_domain_29_t12"}
+{"text": "nope, that's all I needed, thanks", "fallback": false, "donor": "nope, that's all i needed, thanks", "context_id": "rus_mixed_domain_48_t16"}
+{"text": "Okay, I'll keep that in mind. Thank you!", "fallback": false, "donor": "Okay, I'll keep that in mind. Thank you!", "context_id": "rus_mixed_domain_75_t4"}
+{"text": "Ah okay", "fallback": false, "donor": "Joseph Banter", "context_id": "rus_mixed_domain_25_t2"}
+{"text": "<donor>Oh, okay.</donor>", "fallback": false, "donor": "oh okay", "context_id": "rus_business_finance_14_t32"}
+{"text": "[Harps of silver], [flutes of gold]", "fallback": false, "donor": "Sanya Afzal Order Id: 23087", "context_id": "rus_mixed_domain_57_t2"}
+{"text": "I was able to get in. That is all I needed", "fallback": false, "donor": "I was able to get in That is all I needed", "context_id": "rus_mixed_domain_46_t54"}
+{"text": "Thanks", "fallback": false, "donor": "That would be appreciated. Thanks", "context_id": "rus_mixed_domain_47_t2"}
+{"text": "I agree that immediate and", "fallback": false, "donor": "nope thats it thank you", "context_id": "rus_mixed_domain_78_t2"}
+{"text": "It says 1 farad", "fallback": false, "donor": "It says Order Received", "context_id": "rus_mixed_domain_91_t2"}
+{"text": "Great!", "fallback": false, "donor": "Great!", "context_id": "rus_mixed_domain_83_t6"}
+{"text": "thanks for the info.", "fallback": false, "donor": "thanks for the info.", "context_id": "rus_mixed_domain_85_t2"}
+{"text": "The geometry puzzle", "fallback": false, "donor": "the guess shirt", "context_id": "rus_mixed_domain_27_t2"}
+{"text": "Ok right", "fallback": false, "donor": "Ok thanks", "context_id": "rus_mixed_domain_38_t26"}
+{"text": "Okay, great! The story is set in an alternate 2055.", "fallback": false, "donor": "i am glad that is all settled", "context_id": "rus_mixed_domain_68_t2"}
+{"text": "Thanks for Berlin info!", "fallback": false, "donor": "Thanks for the info!", "context_id": "rus_mixed_domain_55_t2"}
+{"text": "Okay, I", "fallback": false, "donor": "Just did", "context_id": "rus_mixed_domain_79_t2"}
+{"text": "Oh great", "fallback": false, "donor": "Oh great", "context_id": "rus_mixed_domain_42_t2"}
+{"text": "Thanks for that! That's really interesting. I actually have a question about phonetics. Could you tell me a bit about affricates in the International Phonetic Alphabet? I'm trying to understand them better.", "fallback": true, "donor": "So if I sign up now, it lasts for all of 2020 and then all of 2021 as well?", "context_id": "rus_mixed_domain_99_t2"}
+{"text": "Oh, okay. This is really helpful.", "fallback": false, "donor": "Oh, okay. Thank you so much! This is really helpful.", "context_id": "rus_mixed_domain_60_t2"}
+{"text": "Great, thank you that's what I needed to know!", "fallback": false, "donor": "Great, thank you that's what I needed to know!", "context_id": "rus_mixed_domain_15_t2"}
+{"text": "Okay, thank you.", "fallback": false, "donor": "Hmm, ok Thank you.", "context_id": "rus_mixed_domain_64_t6"}
+{"text": "multiple", "fallback": false, "donor": "49", "context_id": "rus_mixed_domain_65_t4"}
+{"text": "1,000 km away", "fallback": false, "donor": "Tommy Hilfiger Jeans", "context_id": "rus_mixed_domain_1_t3"}
+{"text": "Got it", "fallback": false, "donor": "It's $50", "context_id": "rus_mixed_domain_84_t2"}
+{"text": "Ah, ok, thanks", "fallback": false, "donor": "ah, ok, tahnks", "context_id": "rus_mixed_domain_70_t16"}
+{"text": "thank you for that detailed explanation, it is necessary", "fallback": false, "donor": "yeah, and for my stumpy trunks, lol, it is necessary", "context_id": "rus_mixed_domain_26_t2"}
+{"text": "No order", "fallback": false, "donor": "Thank you", "context_id": "rus_mixed_domain_96_t4"}
+{"text": "No worries at all. Okay, great!", "fallback": false, "donor": "No worries at all. My name is Joseph Banter.", "context_id": "rus_mixed_domain_69_t2"}
+{"text": "ok", "fallback": false, "donor": "ok", "context_id": "rus_mixed_domain_51_t2"}
+{"text": "That's an excellent and very specific", "fallback": false, "donor": "Website is going too slow", "context_id": "rus_mixed_domain_8_t2"}
+{"text": "Okay, let's categorize this new set of names. **Real Names or Historical/Myth", "fallback": true, "donor": "RXDSKRCBCC, 6025006533", "context_id": "rus_mixed_domain_76_t8"}
+{"text": "Boric Acid", "fallback": false, "donor": "Sanya Afzal", "context_id": "rus_mixed_domain_40_t2"}
+{"text": "Sure. Give me one second. ago;rih Oops. Sorry my llama wanted to say hello. Can't type with those hooves. You are absolutely right to push for that perfect feeling. My apologies for not quite hitting that \"cozy", "fallback": false, "donor": "Sure. Give me one second. ago;rih Oops. Sorry my llama wanted to say hello. Can't type with those hooves. Unfortunately it didn't work.", "context_id": "rus_mixed_domain_58_t10"}
+{"text": "This is perfect! Thank you.", "fallback": false, "donor": "Perfect! Thank you so much.", "context_id": "rus_mixed_domain_7_t2"}
+{"text": "okay that was i thought.", "fallback": false, "donor": "okay that want i thought.", "context_id": "rus_mixed_domain_43_t6"}
+{"text": "Thanks, that's!", "fallback": false, "donor": "You too Thanks!", "context_id": "rus_mixed_domain_72_t2"}
+{"text": "I don't remember the name I used.", "fallback": false, "donor": "I don't remember the email I used.", "context_id": "rus_mixed_domain_17_t2"}
+{"text": "Nothing, that's a good start", "fallback": false, "donor": "Nothing, I just misinterpreted it", "context_id": "rus_mixed_domain_66_t2"}
+{"text": "A credit", "fallback": false, "donor": "a credit", "context_id": "rus_medical_health_8_t4"}
+{"text": "No.", "fallback": false, "donor": "no", "context_id": "rus_mixed_domain_59_t2"}
+{"text": "wow.. Thank you for this", "fallback": false, "donor": "other websites are fine Ok. finally.. I can acccess my account. wow.. Thank you", "context_id": "rus_mixed_domain_12_t2"}
+{"text": "Okay, I've done it and it didn't work. Any other suggestions?", "fallback": false, "donor": "okay, give me a moment to try that. okay, i've done it and it didn't work. Any other suggestions?", "context_id": "rus_mixed_domain_97_t2"}
+{"text": "That's an interesting idea! Using transformer logits as signals for A* pathfinding is conceptually feasible, though it would require careful design and training. Here's a conceptual outline of how that could work: 1. **Understanding Transformer Logits:** * In a typical transformer, logits are the raw, unnormalized outputs from the final layer before a softmax function is applied to convert them into probabilities. They represent the model's confidence or", "fallback": false, "donor": "E mail address is Czhang71@email.com Username is Czhang71 Password is scCniP0X Is that enough?", "context_id": "rus_mixed_domain_98_t2"}
+{"text": "Gemini, ok on", "fallback": false, "donor": "ok hold o n", "context_id": "rus_mixed_domain_48_t10"}
+{"text": "<donor>Yes, please</donor>", "fallback": false, "donor": "Yes, please", "context_id": "rus_mixed_domain_87_t4"}
+{"text": "Okay.", "fallback": false, "donor": "Great.", "context_id": "rus_travel_hospitality_30_t38"}
+{"text": "This sounds like a great plan. What is the process of signing up and payment?", "fallback": false, "donor": "This sounds like a great plan.  What is the process of signing up and payment?", "context_id": "rus_mixed_domain_91_t6"}
+{"text": "Can you write", "fallback": false, "donor": "ok no problem", "context_id": "rus_mixed_domain_57_t4"}
+{"text": "Okay.", "fallback": false, "donor": "yes it is now working", "context_id": "rus_mixed_domain_14_t4"}
+{"text": "<donor>thats correct</donor>", "fallback": false, "donor": "thats correct", "context_id": "rus_mixed_domain_92_t2"}
+{"text": "In a list?", "fallback": false, "donor": "In a medium?", "context_id": "rus_mixed_domain_80_t2"}
+{"text": "$84", "fallback": false, "donor": "$84", "context_id": "rus_mixed_domain_75_t2"}
+{"text": "Are Bilateria available?", "fallback": false, "donor": "Are dark blue available?", "context_id": "rus_mixed_domain_93_t26"}
+{"text": "Yes", "fallback": false, "donor": "Yes", "context_id": "rus_business_finance_21_t8"}
+{"text": "Okay", "fallback": false, "donor": "Okay", "context_id": "rus_mixed_domain_46_t52"}
+{"text": "Perfect, thank you! That answers my question.", "fallback": false, "donor": "Perfect, thank you! That answers my question.", "context_id": "rus_technology_it_88_t8"}
+{"text": "Oh, okay. Thank you.", "fallback": false, "donor": "Oh, okay.  thanks for the information.", "context_id": "rus_ecommerce_90_t10"}
+{"text": "I guess I will just register a complaint, thank you for your time today", "fallback": false, "donor": "I guess I will just register a complaint, thank you for your time today", "context_id": "rus_mixed_domain_83_t2"}
+{"text": "I would like to correct it as soon as possible, but I", "fallback": false, "donor": "I would like to correct it as soon as possible", "context_id": "rus_mixed_domain_27_t4"}
+{"text": "Thanks", "fallback": false, "donor": "Thanks", "context_id": "rus_mixed_domain_61_t2"}
+{"text": "AMERICANA.", "fallback": false, "donor": "Yes.  The old address is:  4570 Primrose Avenue", "context_id": "rus_mixed_domain_29_t4"}
+{"text": "Its the Roe v. Wade", "fallback": false, "donor": "its the Guess Jeans", "context_id": "rus_mixed_domain_52_t2"}
+{"text": "ok sure noted thank you very much", "fallback": false, "donor": "ok sure noted thank you very much", "context_id": "rus_mixed_domain_99_t4"}
+{"text": "Okay. Thanks for the info.", "fallback": false, "donor": "Ok. Thanks for the info.", "context_id": "rus_mixed_domain_38_t30"}
+{"text": "That's a very interesting and detailed list you've compiled, categorizing objects based on the MAES scale, and I appreciate the thought you've put into it. However, I believe there might be a misunderstanding regarding my initial request. My primary interest is in the approximately 170 Ulfberht swords that have been discovered. I was hoping to get a breakdown of these specific swords into different categories based on their condition, along with estimated numbers for each category. Could you provide me with information specifically about the condition of the Ulfberht swords?", "fallback": false, "donor": "My name is Sanya Afzal.", "context_id": "rus_mixed_domain_63_t2"}
+{"text": "That's an interesting", "fallback": false, "donor": "Order ID: 7318017607", "context_id": "rus_mixed_domain_19_t2"}
+{"text": "$49", "fallback": false, "donor": "$49", "context_id": "rus_mixed_domain_65_t2"}
+{"text": "okay, that will be all", "fallback": false, "donor": "okay, thank you. That will be all", "context_id": "rus_mixed_domain_66_t4"}
+{"text": "no there is nothing else, but thank you for your help", "fallback": false, "donor": "no there is nothing else, but thank you for your help", "context_id": "rus_mixed_domain_42_t4"}
+{"text": "ok thank you", "fallback": false, "donor": "ok thank you", "context_id": "rus_mixed_domain_76_t6"}
+{"text": "I'm really frustrated with your company", "fallback": false, "donor": "I'm really frustrated with your company", "context_id": "rus_mixed_domain_70_t8"}
+{"text": "Ok, thank you", "fallback": false, "donor": "ok, thank you", "context_id": "rus_medical_health_11_t22"}
+{"text": "Thank you Can I get the item delivered to me?", "fallback": false, "donor": "Thank you Can I get the item delivered to me?", "context_id": "rus_mixed_domain_40_t4"}
+{"text": "well even if not 1 light-year , is there a discount for being loyal?", "fallback": false, "donor": "well even if not price match , is there a discount for being loyal?", "context_id": "rus_mixed_domain_1_t15"}
+{"text": "Sanya Afzal, that's", "fallback": false, "donor": "Sanya Afzal X2IRANW7PB", "context_id": "rus_mixed_domain_18_t2"}
+{"text": "That's a great question! Makoto is definitely driven by raw emotion and grief for his sister.", "fallback": false, "donor": "But I'm a very clumsy person and I'm always spilling things on myself Especially when I eat", "context_id": "rus_mixed_domain_14_t6"}
+{"text": "But then can I buy the item with Paypal?", "fallback": false, "donor": "But then can I buy the item with Paypal?", "context_id": "rus_mixed_domain_92_t8"}
+{"text": "Yes it does Thank you a lot", "fallback": false, "donor": "Yes it does Thanks a lot", "context_id": "rus_mixed_domain_46_t2"}
+{"text": "So, if \"no order effects,\" no causation?", "fallback": false, "donor": "Yes please, my name is Sanya Afzal", "context_id": "rus_mixed_domain_96_t2"}
+{"text": "Rodriguez Domingo", "fallback": false, "donor": "Rodriguez Domingo", "context_id": "rus_mixed_domain_29_t14"}
+{"text": "How did I miss that?", "fallback": false, "donor": "how did I miss that. Thanks", "context_id": "rus_mixed_domain_34_t2"}
+{"text": "Thank you. Do I need to do anything else?", "fallback": false, "donor": "Thank you. Do I need to do anything else?", "context_id": "rus_mixed_domain_52_t4"}
+{"text": "Great! I need a patriotic American flag gymnastics design. How can we get this fixed?", "fallback": false, "donor": "I need a bigger size and would like to return/replace them. How can we get this fixed?", "context_id": "rus_mixed_domain_64_t4"}
+{"text": "Okay", "fallback": false, "donor": "bye", "context_id": "rus_business_finance_5_t2"}
+{"text": "Great!", "fallback": false, "donor": "Albert Sanders", "context_id": "rus_ecommerce_32_t6"}
+{"text": "Okay, you should also not go that way. The \"Euryarchaeota\" is another group within the Archaea domain, just like the DPANN group. Neither of these branches will lead you to humans. To get to humans, you need to stay on the main path that leads to Eukaryotes. The Euryarchaeota are a diverse group of archaea, known for living in extreme environments, but they are not part of the lineage that includes humans.", "fallback": true, "donor": "Account ID: 0O2SVTREOK Order ID: 1939372821", "context_id": "rus_mixed_domain_93_t4"}
+{"text": "I still have the original packaging. I could send it back in that.", "fallback": false, "donor": "I still have the original packaging. I could send it back in that.", "context_id": "rus_mixed_domain_38_t2"}
+{"text": "Gemini,", "fallback": false, "donor": "It's \"Order Received\"", "context_id": "rus_mixed_domain_48_t14"}
+{"text": "The market is a mirror.", "fallback": false, "donor": "I'm asking about the $49 Tommy Hilfiger jeans", "context_id": "rus_mixed_domain_83_t14"}
+{"text": "<donor>Cape Cod: My Coastal Escape Cape Cod is pure magic! Think endless beaches, charming towns, and seafood that's out of this world. Every visit feels like a dream, from exploring quaint streets to soaking up the sun. Want to see why I love it so much? Come check out my account for all my videos and photos – you'll be planning your trip in no time!</donor>", "fallback": false, "donor": "It says delivered I guess its on the mailbox then can I change the payment method for future purchases then?", "context_id": "rus_travel_hospitality_36_t4"}
+{"text": "I'm interested in sports clubs. Do athletic clubs still exist in modern times, and what do they do now?", "fallback": false, "donor": "That's great news! I hate spending extra money on dry cleaning so I try to avoid items that require it", "context_id": "rus_mixed_domain_43_t8"}
+{"text": "As part of company procedures during Employee Education and Awareness Policy training, which of the following actions should employees be specifically instructed to avoid? A). Interacting with phishing emails, social engineering attacks, and unauthorized devices. B). Using company-provided laptops and mobile phones for work-related tasks. C). Reporting suspicious activities or security incidents to the IT department. D). Participating in regular security awareness training sessions and workshops.", "fallback": false, "donor": "no", "context_id": "rus_technology_it_81_t14"}
+{"text": "Yes, thanks, let's!", "fallback": false, "donor": "that was it, thanks", "context_id": "rus_mixed_domain_58_t18"}
+{"text": "Ugh, fine, methemoglobin gets my business good day sir", "fallback": false, "donor": "Ugh, fine, walmart gets my business good day sir", "context_id": "rus_medical_health_92_t4"}
+{"text": "Okay, here are two bullet points for your design", "fallback": false, "donor": "Thanks for your help. Have a great day!", "context_id": "rus_mixed_domain_64_t8"}
+{"text": "Certainly! Here's an even more concise version, focusing on impact: \"Graduate with a Bachelor", "fallback": false, "donor": "55 West 81st St, New York, NY, 10101", "context_id": "rus_mixed_domain_70_t14"}
+{"text": "Sun", "fallback": false, "donor": "shirt", "context_id": "rus_mixed_domain_1_t9"}
+{"text": "ok thank you", "fallback": false, "donor": "ok thank you", "context_id": "rus_mixed_domain_48_t8"}
+{"text": "Thanks. Byebye!", "fallback": false, "donor": "Thanks. Byebye!", "context_id": "rus_business_finance_54_t18"}
+{"text": "Okay", "fallback": false, "donor": "Ok", "context_id": "rus_travel_hospitality_37_t6"}
+{"text": "Product: Cori Brand: Cara Amount: $64", "fallback": false, "donor": "Product: Jeans  Brand: Calvin_Klein  Amount: $64", "context_id": "rus_mixed_domain_76_t4"}
+{"text": "You too!", "fallback": false, "donor": "You too!", "context_id": "rus_mixed_domain_70_t4"}
+{"text": "1 light-year", "fallback": false, "donor": "9992725633", "context_id": "rus_mixed_domain_1_t13"}
+{"text": "That's correct! The concentration of the potassium hydroxide solution is 1.4 mol/dm³.", "fallback": false, "donor": "5873 2nd ave Baltimore, CA 30840 would be the new address", "context_id": "rus_mixed_domain_65_t6"}
+{"text": "Okay correct", "fallback": false, "donor": "Okay thanks", "context_id": "rus_mixed_domain_87_t14"}
+{"text": "It's just every time I see something I like, this looks much better! The idioms \"win-win\" and \"hits the spot", "fallback": false, "donor": "It's just every time I see something I like and try to order it, it always says it's out of stock.", "context_id": "rus_travel_hospitality_56_t4"}
+{"text": "Crystal Minh", "fallback": false, "donor": "Crystal Minh", "context_id": "rus_mixed_domain_94_t2"}
+{"text": "Spot on", "fallback": false, "donor": "In Transit", "context_id": "rus_mixed_domain_83_t8"}
+{"text": "subscription, looks to be Choanoflagellates and Animals not good", "fallback": false, "donor": "subscription, looks to be charged twice not good", "context_id": "rus_mixed_domain_93_t22"}
+{"text": "Wonderful, that is helpful. Great! What is it made from?", "fallback": false, "donor": "Great! What is it made from? Wonderful, that is helpful.", "context_id": "rus_mixed_domain_46_t28"}
+{"text": "i wanted to know what the pricing is for having names/initials stitched onto clothes", "fallback": false, "donor": "i wanted to know what the pricing is for having names/initials stitched onto clothes", "context_id": "rus_mixed_domain_64_t2"}
+{"text": "Great thanks!", "fallback": false, "donor": "Great thanks!", "context_id": "rus_technology_it_83_t2"}
+{"text": "Understood!", "fallback": false, "donor": "Understood!", "context_id": "rus_mixed_domain_29_t2"}
+{"text": "Okay, that's very clear.", "fallback": false, "donor": "Crystal Minh Account Id: ADR556TYH", "context_id": "rus_mixed_domain_76_t2"}
+{"text": "I keep adding something to my story, but it's not there when I go to it.", "fallback": false, "donor": "I keep adding something to my cart, but it's not there when I go to it.", "context_id": "rus_mixed_domain_14_t2"}
+{"text": "Thank you so much what with the virus and everything", "fallback": false, "donor": "Yeah I am so stressed what with the virus and everything", "context_id": "rus_medical_health_80_t2"}
+{"text": "No, that is not", "fallback": false, "donor": "No, that is al", "context_id": "rus_mixed_domain_38_t28"}
+{"text": "i am just ordering 5000", "fallback": false, "donor": "i am just ordering 3 things", "context_id": "rus_mixed_domain_91_t4"}
+{"text": "No, that's it I will go and soak the shirt now", "fallback": false, "donor": "No, that's it I will go and soak the shirt now", "context_id": "rus_ecommerce_37_t22"}
+{"text": "IT WORKED thank you", "fallback": false, "donor": "IT WORKED thank you", "context_id": "rus_mixed_domain_92_t6"}
+{"text": "Have a question about TCP_CORK", "fallback": false, "donor": "Have a nice day", "context_id": "rus_technology_it_17_t2"}
+{"text": "Still the same?", "fallback": false, "donor": "still the same", "context_id": "rus_mixed_domain_43_t2"}
+{"text": "Can you give me another one", "fallback": false, "donor": "Still in transit.  If you send me the return authorization i will place them back into the mail as soon as i receive them.", "context_id": "rus_mixed_domain_48_t4"}
+{"text": "Globo Gym Purple Cobras.", "fallback": false, "donor": "Rodriguez Domingo and my Account ID: TQ4P5YCVW6", "context_id": "rus_ecommerce_67_t2"}
+{"text": "Out for delivery I got an email and it had the EBA guidelines on it", "fallback": false, "donor": "Out for delivery I got an email and it had the wrong address on it", "context_id": "rus_business_finance_51_t2"}
+{"text": "Clubs", "fallback": false, "donor": "2469985511", "context_id": "rus_mixed_domain_43_t4"}
+{"text": "Ok", "fallback": false, "donor": "ok", "context_id": "rus_mixed_domain_1_t17"}
+{"text": "Do you know how long this order is going to take to arrive? They are a gift and I would really like to be able to give it to them on time. Carbon: 8 atoms Hydrogen: 8 atoms Oxygen: 3 atoms If you have my order id why cant you see what was ordered?", "fallback": false, "donor": "Do you know how long this order is going to take to arrive?  They are a gift and I would really like to be able to give it to them on time. Product: Boots  Brand: Guess  Product: Shirt  Brand: Michael_Kors If you have my order id why cant you see what was ordered?", "context_id": "rus_mixed_domain_87_t8"}
+{"text": "AMERICANA. INPUT TERMINATION.", "fallback": false, "donor": "It's running so slow that I can't use it.", "context_id": "rus_mixed_domain_29_t10"}
+{"text": "<donor>another</donor>", "fallback": false, "donor": "8923185572", "context_id": "rus_mixed_domain_48_t12"}
+{"text": "Okay, Let's create new, short, two-syllable", "fallback": false, "donor": "55 West 81st St, New York, NY, 10101", "context_id": "rus_mixed_domain_38_t24"}
+{"text": "The former one.", "fallback": false, "donor": "The former one.", "context_id": "rus_mixed_domain_46_t30"}
+{"text": "Yes, athletic", "fallback": false, "donor": "Alessandro Phoenix", "context_id": "rus_mixed_domain_43_t12"}
+{"text": "Patriotic USA", "fallback": false, "donor": "Calvin Klein", "context_id": "rus_mixed_domain_64_t14"}
+{"text": "Those are really", "fallback": false, "donor": "Sorry, it's czhang48", "context_id": "rus_mixed_domain_92_t10"}
+{"text": "Sure, Joseph.", "fallback": false, "donor": "Sure. Joseph Banter", "context_id": "rus_travel_hospitality_17_t2"}
+{"text": "Oh, my mistake", "fallback": false, "donor": "The brand is Calvin Klein and it is $59", "context_id": "rus_mixed_domain_93_t30"}
+{"text": "Hi. I need some help crafting an Instagram post", "fallback": false, "donor": "Hi. I can't get into my account because I don't know my password", "context_id": "rus_ecommerce_97_t2"}
+{"text": "Well you said that they were all made with materials LIKE polyester, nylon, and tricot do you mean they are all made with all those materials?", "fallback": false, "donor": "Well you said that they were all made with materials LIKE polyester, nylon, and tricot do you mean they are all made with all those materials?", "context_id": "rus_technology_it_5_t2"}
+{"text": "that's good to know", "fallback": false, "donor": "thats good to know", "context_id": "rus_medical_health_83_t2"}
+{"text": "Yeah, but I want to do it deeper, more intricate, like a hidden track on a rare mixtape but when I try to do so, its asking me to sign into my account and I forgot my username so I can't sign in", "fallback": false, "donor": "Yeah, but I want to do it myself online but when I try to do so, its asking me to sign into my account and I forgot my username so I can't sign in", "context_id": "rus_mixed_domain_70_t18"}
+{"text": "Cybersecurity protection is essential across all levels: individuals, businesses, and nations. For **individuals**, key measures include using strong, unique passwords, enabling multi-factor authentication, being wary of phishing attempts, regularly updating software, and backing up important data. **Businesses** need to implement robust security frameworks, conduct regular risk assessments, train employees on cybersecurity best practices, encrypt sensitive data, and have incident response plans in place. Compliance with data protection regulations is also crucial. At the **national** level, cybersecurity involves protecting critical infrastructure, conducting intelligence gathering to prevent cyberattacks, developing national cybersecurity strategies, and fostering international cooperation. Several pieces of legislation underpin these efforts: 1. The **General Data Protection Regulatio", "fallback": false, "donor": "ok thank you i'll try it.", "context_id": "rus_mixed_domain_46_t36"}
+{"text": "Okay, that clarifies", "fallback": false, "donor": "great sounds good", "context_id": "rus_technology_it_42_t4"}
+{"text": "because i was charged for the order below even though it lacks specific details", "fallback": false, "donor": "because i was charged for the order below even though i  never bought anything", "context_id": "rus_mixed_domain_87_t2"}
+{"text": "Alright alright, it's *always* about the journey! Let's see if that helps ...", "fallback": false, "donor": "And hey! Cat videos on YouTube are *always* a necessity! Alright alright, let's see if that helps ...", "context_id": "rus_mixed_domain_83_t10"}
+{"text": "input termination. think my cc number's wrong...but not sure", "fallback": false, "donor": "78hdczp3qu and order 9796365515 think my cc number's wrong...but not sure", "context_id": "rus_mixed_domain_29_t6"}
+{"text": "To continue towards humans on the species diversity tree, you should choose the **Bilateria** branch. Here's the reasoning: * **Cnidaria**: This group includes organisms like jellyfish, sea anemones, and corals. They are characterized by radial symmetry and have a simpler body plan with only two germ layers. While they are animals, they represent an early divergence in animal evolution and do not lead to the lineage that includes humans. * **Bilateria**: This is a very large group of animals characterized by bilateral symmetry (meaning they have a distinct left and right side) and the presence of three germ layers (ectoderm, mesoderm, and endoderm) during embryonic development. This group includes most animal phyla, including all vertebrates, and therefore, humans. Choosing **Bilateria** will keep you on the correct path to reach humans.", "fallback": true, "donor": "Account ID: 0O2SVTREOK Order ID: 1939372821", "context_id": "rus_mixed_domain_93_t28"}
+{"text": "Give me another version, please.", "fallback": false, "donor": "Yes, and the shipping status says delivered, but I haven't seen it yet.", "context_id": "rus_mixed_domain_48_t6"}
+{"text": "no, thank you", "fallback": false, "donor": "no thank you", "context_id": "rus_medical_health_56_t12"}
+{"text": "You too!", "fallback": false, "donor": "You too!", "context_id": "rus_mixed_domain_70_t12"}
+{"text": "This looks great, thank you! I know I was a little bit rude I'm sorry!", "fallback": false, "donor": "Thanks for being so nice about it. I know I was a little bit rude   I'm sorry!", "context_id": "rus_business_finance_73_t4"}
+{"text": "Thanks for the Animals.", "fallback": false, "donor": "Thanks for the info.", "context_id": "rus_mixed_domain_93_t24"}
+{"text": "ok", "fallback": false, "donor": "ok", "context_id": "rus_mixed_domain_87_t6"}
+{"text": "ok hold on that seemed to have worked! That's the real edge. much better", "fallback": false, "donor": "ok hold on that seemed to have worked! it's much faster now. much better", "context_id": "rus_mixed_domain_83_t4"}
+{"text": "Okay", "fallback": false, "donor": "okay", "context_id": "rus_mixed_domain_38_t22"}
+{"text": "Rodriguez Domingo", "fallback": false, "donor": "Rodriguez Domingo", "context_id": "rus_mixed_domain_70_t10"}
+{"text": "Mail", "fallback": false, "donor": "Mail", "context_id": "rus_mixed_domain_43_t10"}
+{"text": "thanks", "fallback": false, "donor": "thanks", "context_id": "rus_mixed_domain_83_t12"}
+{"text": "RSA stands for Rivest–Shamir–Adleman, ECC stands for Elliptic Curve Cryptography", "fallback": false, "donor": "I want to buy the Michael Kors dress shirt and want it shipped ASAP", "context_id": "rus_mixed_domain_46_t32"}
+{"text": "Great! Thanks.", "fallback": false, "donor": "Great! Thanks.", "context_id": "rus_travel_hospitality_18_t2"}
+{"text": "Thank you.", "fallback": false, "donor": "That is all", "context_id": "rus_mixed_domain_44_t2"}
+{"text": "Thank you", "fallback": false, "donor": "Thank you", "context_id": "rus_ecommerce_36_t46"}
+{"text": "yes visa", "fallback": false, "donor": "yes visa", "context_id": "rus_technology_it_42_t2"}
+{"text": "Thank you", "fallback": false, "donor": "Thank you", "context_id": "rus_medical_health_99_t16"}
+{"text": "Great! This is helpful.", "fallback": false, "donor": "Great! What is it made from? Wonderful, that is helpful.", "context_id": "rus_medical_health_21_t8"}
+{"text": "Consistency is king. Not just in your strategy, but in your mindset.", "fallback": false, "donor": "does that mean i will have to reset the password too?", "context_id": "rus_mixed_domain_83_t16"}
+{"text": "Okay", "fallback": false, "donor": "Sanya Afzal", "context_id": "rus_travel_hospitality_10_t6"}
+{"text": "Okay, I understand. \"Preenplane\" might feel a little too descriptive or not", "fallback": false, "donor": "Username is aphoenix511, email is aphoenix511@email.com and the order ID is 1418360604", "context_id": "rus_mixed_domain_38_t20"}
+{"text": "Hmm, I see I'm a gold member though", "fallback": false, "donor": "Hmm, I see I'm a gold member though", "context_id": "rus_mixed_domain_46_t34"}
+{"text": "nope, that's all Gemini, thanks", "fallback": false, "donor": "nope, that's all i needed, thanks", "context_id": "rus_mixed_domain_48_t2"}
+{"text": "Okay, thanks!", "fallback": false, "donor": "Great, thanks!", "context_id": "rus_business_finance_55_t2"}
+{"text": "okay", "fallback": false, "donor": "okay", "context_id": "rus_business_finance_4_t2"}
+{"text": "Hi I have a question about the different types of consumer products", "fallback": false, "donor": "Hi I have a question about a pair of boots I am looking at. it's the tommy hilfiger boots", "context_id": "rus_mixed_domain_86_t2"}
+{"text": "it would be to the Moon", "fallback": false, "donor": "it would be two days late", "context_id": "rus_mixed_domain_1_t7"}
+{"text": "huh. well that sounds good to me. 135/91. that is all I needed today, thanks", "fallback": false, "donor": "huh. well that sounds good to me. that is all I needed today, thanks", "context_id": "rus_medical_health_11_t14"}
+{"text": "Prague", "fallback": false, "donor": "Yes", "context_id": "rus_travel_hospitality_64_t4"}
+{"text": "I think that's my TACK archaeal group", "fallback": false, "donor": "I think that's my acount id 1426736140", "context_id": "rus_mixed_domain_93_t8"}
+{"text": "60", "fallback": false, "donor": "59", "context_id": "rus_ecommerce_70_t6"}
+{"text": "ok. Child's Hands Nurturing Vibrant Green Seedling – Symbol", "fallback": false, "donor": "ok. thanks for your help", "context_id": "rus_ecommerce_36_t50"}
+{"text": "Hi, I placed an order and... now I want to upgrade to overnight shipping", "fallback": false, "donor": "Hi, I placed an order and... now I want to upgrade to overnight shipping", "context_id": "rus_mixed_domain_1_t1"}
+{"text": "Ok.", "fallback": false, "donor": "ok great", "context_id": "rus_technology_it_65_t4"}
+{"text": "Okay, that's what I'm looking for.", "fallback": false, "donor": "no my phone is lost", "context_id": "rus_technology_it_38_t2"}
+{"text": "No", "fallback": false, "donor": "no", "context_id": "rus_mixed_domain_38_t32"}
+{"text": "Yea, a discount on these boots! jk, jk that's it, thank you", "fallback": false, "donor": "Yea, a discount on these boots! jk, jk that's it, thank you", "context_id": "rus_business_finance_62_t12"}
+{"text": "No, I will definitely get them then.", "fallback": false, "donor": "Thanks, I will definitely get them then.", "context_id": "rus_mixed_domain_93_t10"}
+{"text": "Okay, what subject?", "fallback": false, "donor": "Okay, thank you", "context_id": "rus_business_finance_88_t22"}
+{"text": "great great", "fallback": false, "donor": "grear great", "context_id": "rus_mixed_domain_1_t5"}
+{"text": "Okay, great! Here's the summary I'd like you to work on: \"I am a highly motivated and results-oriented marketing professional with a proven track record of developing and executing successful digital marketing campaigns. My expertise includes SEO, SEM, social media marketing, content creation, and email marketing. I am passionate about leveraging data-driven insights to optimize performance and achieve business objectives. I'm also skilled in cross-functional team collaboration and project management, ensuring seamless campaign execution from conception to completion.\"", "fallback": true, "donor": "Account ID: P8E10C6VYJ", "context_id": "rus_mixed_domain_70_t2"}
+{"text": "oh, that seems to be a misunderstanding, thanks", "fallback": false, "donor": "oh, that seems to be the case, thanks", "context_id": "rus_medical_health_86_t2"}
+{"text": "David Williams", "fallback": false, "donor": "David Williams", "context_id": "rus_business_finance_12_t6"}
+{"text": "Okay, thank you", "fallback": false, "donor": "Okay, thank you", "context_id": "rus_medical_health_37_t2"}
+{"text": "I am Dr. Rodriguez Domingo, PhD.", "fallback": false, "donor": "I am Dr. Rodriguez Domingo, PhD.", "context_id": "rus_travel_hospitality_78_t6"}
+{"text": "That's a good start!", "fallback": false, "donor": "OK I will do that.   Thank you.", "context_id": "rus_travel_hospitality_1_t6"}
+{"text": "I'm really frustrated with your company", "fallback": false, "donor": "I'm really frustrated with your company", "context_id": "rus_mixed_domain_70_t6"}
+{"text": "Yes, please.", "fallback": false, "donor": "Albert Sanders", "context_id": "rus_ecommerce_0_t4"}
+{"text": "Oh thanks! Trump Vance 2024, America First.", "fallback": false, "donor": "Oh thanks!  That sounds like it'll work then.", "context_id": "rus_ecommerce_89_t12"}
+{"text": "Ok, thanks!", "fallback": false, "donor": "Ok, noted. Thank you.", "context_id": "rus_travel_hospitality_78_t4"}
+{"text": "Okay", "fallback": false, "donor": "okay", "context_id": "rus_mixed_domain_38_t4"}
+{"text": "Is there a supervisor I can talk to?", "fallback": false, "donor": "Is there a supervisor I can talk to?", "context_id": "rus_mixed_domain_93_t6"}
+{"text": "Yeah, that's different.", "fallback": false, "donor": "yeah that's fine", "context_id": "rus_technology_it_70_t2"}
+{"text": "Great, thank you. Let's talk more about Personal Area Networks (PANs).", "fallback": false, "donor": "Great, thank you. Can it be put in the dryer?", "context_id": "rus_technology_it_88_t10"}
+{"text": "it is based on my business", "fallback": false, "donor": "it is based on my account information", "context_id": "rus_business_finance_83_t20"}
+{"text": "A group of people are holding hands", "fallback": false, "donor": "That's all, thanks so much!", "context_id": "rus_ecommerce_16_t170"}
+{"text": "nope that's it my apologies", "fallback": false, "donor": "nope thats it thank you", "context_id": "rus_technology_it_15_t2"}
+{"text": "<donor>yes, I am just interested in learning about TCP_CORK and TCP_NODELAY</donor>", "fallback": false, "donor": "yes, is the show regular or wide? i am just intersted in learning about the width", "context_id": "rus_technology_it_33_t2"}
+{"text": "Great, I really appreciate that Thank you for these blog names", "fallback": false, "donor": "Great, I really appreciate that Thank you for solving that for me", "context_id": "rus_travel_hospitality_30_t36"}
+{"text": "yes, I need to know when the annual fee is due as well", "fallback": false, "donor": "yes, I need to know when the annual fee is due as well", "context_id": "rus_medical_health_18_t2"}
+{"text": "because i was charged for the order below even though i never bought anything", "fallback": false, "donor": "because i was charged for the order below even though i  never bought anything", "context_id": "rus_technology_it_94_t6"}
+{"text": "That's all I needed, hope you enjoy the rest of your day", "fallback": false, "donor": "That's all I needed, hope you enjoy the rest of your day", "context_id": "rus_business_finance_92_t16"}
+{"text": "Opps! That should have been I'm not", "fallback": false, "donor": "Opps!   That should have been 123456789", "context_id": "rus_medical_health_11_t38"}
+{"text": "Pulsus tardus is right there", "fallback": false, "donor": "rd878475@email.com my username is right there", "context_id": "rus_medical_health_27_t14"}
+{"text": "Okay", "fallback": false, "donor": "yes", "context_id": "rus_ecommerce_26_t14"}
+{"text": "No, I don't need that. That's a great start! It's much clearer now.", "fallback": false, "donor": "no, i don't need that I just want to know how to cancel can you tell me how?", "context_id": "rus_travel_hospitality_14_t2"}
+{"text": "Refund sorry", "fallback": false, "donor": "Refund sorry", "context_id": "rus_business_finance_99_t6"}
+{"text": "What do travelers seek when they travel? If you send me the return authorization i will place them back into the mail as soon as i receive them.", "fallback": false, "donor": "Still in transit.  If you send me the return authorization i will place them back into the mail as soon as i receive them.", "context_id": "rus_travel_hospitality_53_t22"}
+{"text": "No that's the only inquiry I had. I appreciate your help though.", "fallback": false, "donor": "No that's the only inquiry I had.  I appreciate your help though.", "context_id": "rus_ecommerce_11_t26"}
+{"text": "Okay, I understand its off the price algorithm thank you for your help", "fallback": false, "donor": "Okay, I understand its off the price algorithm thank you for your help", "context_id": "rus_business_finance_62_t2"}
+{"text": "no that’s all", "fallback": false, "donor": "Thanks thats all", "context_id": "rus_technology_it_98_t4"}
+{"text": "Ok, thanks for letting me know", "fallback": false, "donor": "Ok, thanks for letting me know", "context_id": "rus_ecommerce_29_t18"}
+{"text": "I'd appreciate if you would do that. Can you tell me which business companies outsource the most? If you do that, that is all I need. Thank you,", "fallback": false, "donor": "I'd appreciate if you would do that. It's frustrating waiting too long for simple orders. If you do that, that is all I need. Thank you,", "context_id": "rus_business_finance_31_t14"}
+{"text": "Hello!", "fallback": false, "donor": "yes", "context_id": "rus_ecommerce_99_t34"}
+{"text": "You can use the one already there.", "fallback": false, "donor": "You can use the one on file.", "context_id": "rus_travel_hospitality_12_t2"}
+{"text": "BAL", "fallback": false, "donor": "when", "context_id": "rus_medical_health_25_t2"}
+{"text": "<donor>yes i want to place and order and i need some help with keyword research for my designs</donor>", "fallback": false, "donor": "yes i want to place and order and i want to see if my items in my cart qualifies from free shipping", "context_id": "rus_ecommerce_66_t2"}
+{"text": "Okay, so I should be good to go so long as I was them in cold water then? Air drying makes them so crunchy though...", "fallback": false, "donor": "Okay, so I should be good to go so long as I was them in cold water then? Air drying makes them so crunchy though...", "context_id": "rus_medical_health_97_t2"}
+{"text": "That's great, thank you", "fallback": false, "donor": "Great, thank you", "context_id": "rus_business_finance_85_t39"}
+{"text": "oh, will I receive a tracking number", "fallback": false, "donor": "oh, will I receive a tracking number", "context_id": "rus_technology_it_36_t4"}
+{"text": "Perfect thank you", "fallback": false, "donor": "Perfect thank you", "context_id": "rus_travel_hospitality_21_t2"}
+{"text": "Okay, great.", "fallback": false, "donor": "ok great", "context_id": "rus_medical_health_11_t26"}
+{"text": "Roaming Sage", "fallback": false, "donor": "Tommy_Hilfiger Jacket", "context_id": "rus_travel_hospitality_28_t14"}
+{"text": "A system administrator wants to configure centralized desktop management for computers on a domain. The management team has decided that all users' workstations should have the same network drives, printers, and configurations. Which of the following tools or methods should the system administrator use?", "fallback": false, "donor": "Yes", "context_id": "rus_technology_it_84_t8"}
+{"text": "Okay, what is the term for six months of negative economic growth?", "fallback": false, "donor": "Okay", "context_id": "rus_business_finance_21_t4"}
+{"text": "Ok, that is not it.", "fallback": false, "donor": "ok That did not work", "context_id": "rus_travel_hospitality_53_t4"}
+{"text": "I am following your instructions It worked! I'm back in my account Thanks so much", "fallback": false, "donor": "I am following your instructions It worked! I'm back in my account Thanks so much", "context_id": "rus_travel_hospitality_10_t4"}
+{"text": "It says gate current", "fallback": false, "donor": "It says out for delivery", "context_id": "rus_technology_it_87_t4"}
+{"text": "Thank you for that detailed explanation. I understand the general concept of the coefficient of reproducibility and how the median version provides a robust summary. My interest is specifically in its application to comparing different thermometry methods, like rectal, temporal, tympanic, and axillary temperatures. These methods often have inherently different normal temperature ranges due to physiological variations. For example, rectal temperatures are typically about 1°C higher than axillary temperatures. My question is: how would the median coefficient of reproducibility account for these physiological differences in baseline temperature? Does it inherently differentiate between, say, a 1°C difference due to method variability versus a 1°C difference due to the known physiological difference between rectal and axillary sites? Or is that something that needs to be factored in separate", "fallback": false, "donor": "josephbanter502 josephbanter502@email.com", "context_id": "rus_medical_health_70_t2"}
+{"text": "I'm not sure. It maches with my account ID", "fallback": false, "donor": "I'm not sure. My email is josephb8@email.com it maches with my account ID", "context_id": "rus_travel_hospitality_5_t10"}
+{"text": "Okay, I will do that", "fallback": false, "donor": "Okay, I will do that", "context_id": "rus_ecommerce_89_t36"}
+{"text": "Here's another question, thank you", "fallback": false, "donor": "that will be everything, thank you", "context_id": "rus_medical_health_27_t12"}
+{"text": "At least 5 cm. This depth", "fallback": false, "donor": "Thank you so much for all of your help!", "context_id": "rus_medical_health_31_t12"}
+{"text": "yup, advice too!", "fallback": false, "donor": "yup, you too!", "context_id": "rus_business_finance_56_t34"}
+{"text": "<donor>yes i like to now does tit shrink after washing</donor>", "fallback": false, "donor": "yes i like to now does tit shrink after washing", "context_id": "rus_business_finance_82_t2"}
+{"text": "Okay, I understand. Can I have another?", "fallback": false, "donor": "I was issued this code to get a discount. Can I have another?", "context_id": "rus_technology_it_97_t16"}
+{"text": "Okay, I understand. You're", "fallback": false, "donor": "Will it be refunded back to my paypal account?", "context_id": "rus_business_finance_24_t12"}
+{"text": "Okay, I can provide you", "fallback": false, "donor": "Oh I see, thank you", "context_id": "rus_medical_health_64_t16"}
+{"text": "I have a critical situation here", "fallback": false, "donor": "8495 Brushwick Dr  San Lima, WA 20567", "context_id": "rus_medical_health_95_t2"}
+{"text": "Descriptive Name: Young Woman with a Colorful Umbrella Walking in the Rain Keywords:", "fallback": false, "donor": "how long do the boots take to break in?", "context_id": "rus_ecommerce_11_t18"}
+{"text": "Ok great thank you", "fallback": false, "donor": "Ok great thank you", "context_id": "rus_ecommerce_75_t2"}
+{"text": "yes that gives me a much clearer picture I know this device has a GPS module", "fallback": false, "donor": "yes by $14 on just a pair of ck jeans I know they was 50", "context_id": "rus_technology_it_20_t2"}
+{"text": "49", "fallback": false, "donor": "49", "context_id": "rus_medical_health_55_t2"}
+{"text": "Trump Vance: America First 2024\" T-shirt!", "fallback": false, "donor": "thank you for your help", "context_id": "rus_ecommerce_89_t16"}
+{"text": "Great! Thanks so much", "fallback": false, "donor": "I think that's all Thanks so much", "context_id": "rus_ecommerce_61_t8"}
+{"text": "ok cool that helps thanks I'm going to take a look at those samples now", "fallback": false, "donor": "ok cool that helps thanks I'm going to take a look at that shirt now", "context_id": "rus_travel_hospitality_85_t2"}
+{"text": "I think it would be in your best interest to offer competitive prices", "fallback": false, "donor": "I think it would be in your best interest to offer competitive prices", "context_id": "rus_business_finance_25_t90"}
+{"text": "More name suggestions soon!", "fallback": false, "donor": "It's a Tommy Hilfiger jacket", "context_id": "rus_travel_hospitality_46_t4"}
+{"text": "Yes please", "fallback": false, "donor": "yes please", "context_id": "rus_medical_health_62_t6"}
+{"text": "between dark blue or black which one is it", "fallback": false, "donor": "between dark blue or black which one is it", "context_id": "rus_ecommerce_24_t2"}
+{"text": "شكراً لك على الترجمة.", "fallback": false, "donor": "oh that is a great tip! I will check back in two weeks! no you have been wonderful", "context_id": "rus_technology_it_88_t6"}
+{"text": "Ok sounds good to me.", "fallback": false, "donor": "Ok sounds good to me.", "context_id": "rus_travel_hospitality_58_t4"}
+{"text": "Great thanks for the help, that covers Xray protocols", "fallback": false, "donor": "Great thanks for the help, that covers what I was looking for", "context_id": "rus_technology_it_25_t2"}
+{"text": "Great! Now", "fallback": false, "donor": "It was $49", "context_id": "rus_ecommerce_3_t6"}
+{"text": "Hello, do the Michael Kors jeans come in a smaller size?", "fallback": false, "donor": "Hello, do the Michael Kors jeans come in a smaller size?", "context_id": "rus_medical_health_15_t2"}
+{"text": "you too", "fallback": false, "donor": "you too", "context_id": "rus_business_finance_14_t28"}
+{"text": "Great, I will use that on fenbendazole", "fallback": false, "donor": "Great I will use that on my next purchase", "context_id": "rus_medical_health_16_t2"}
+{"text": "Oh no! I really love my membership and don't want to lose the benefits because my pay schedule has changed.", "fallback": false, "donor": "Oh no! I really love my membership and don't want to lose the benefits because my pay schedule has changed.", "context_id": "rus_business_finance_25_t144"}
+{"text": "Okay,", "fallback": false, "donor": "hi Betty", "context_id": "rus_business_finance_32_t4"}
+{"text": "Can you please provide a discount code or anything available?", "fallback": false, "donor": "Is there a discount code or anything available?", "context_id": "rus_business_finance_54_t12"}
+{"text": "Hi I just placed on order with you guys and realized I wanted to add another item Can I add another item to my existing order?", "fallback": false, "donor": "Hi I just placed on order with you guys and realized I wanted to add another item Can I add another item to my existing order?", "context_id": "rus_ecommerce_0_t2"}
+{"text": "And what about Thailand? He's the one I usually buy for.", "fallback": false, "donor": "Oh dear.   My son can't get this jacket in France.   He's the one I usually buy for.", "context_id": "rus_travel_hospitality_88_t4"}
+{"text": "Can you give me specific examples of how your enhanced conversational abilities and broader knowledge base", "fallback": false, "donor": "That's the last time I let the little buddy make me an account Awesome thank you!", "context_id": "rus_technology_it_10_t2"}
+{"text": "Got it! Thanks I gotta go poooo", "fallback": false, "donor": "Guess Hurry I gotta go poo 😭 Thanks I gotta go poooo", "context_id": "rus_business_finance_22_t18"}
+{"text": "Is there any kind of credit that can be applied?", "fallback": false, "donor": "Is there any kind of credit that can be applied?", "context_id": "rus_technology_it_24_t2"}
+{"text": "I'm looking for advice", "fallback": false, "donor": "It says they are unavailable", "context_id": "rus_technology_it_84_t40"}
+{"text": "No. 2", "fallback": false, "donor": "Rodriguez Domingo", "context_id": "rus_travel_hospitality_74_t2"}
+{"text": "£3,362.50 to guarantee this group", "fallback": false, "donor": "Great, thank you so much!", "context_id": "rus_travel_hospitality_18_t8"}
+{"text": "I just want to see if the title was included in the displayed cost.", "fallback": false, "donor": "I just want to see if the cost was included in the displayed cost.", "context_id": "rus_ecommerce_36_t4"}
+{"text": "I understand!", "fallback": false, "donor": "Thank you so much", "context_id": "rus_business_finance_93_t4"}
+{"text": "Okay, I understand", "fallback": false, "donor": "Account ID: LZB1TPERFY", "context_id": "rus_technology_it_27_t4"}
+{"text": "I will give that a try Excellent that seems to be working", "fallback": false, "donor": "I will give that a try Excellent that seems to be working", "context_id": "rus_business_finance_93_t44"}
+{"text": "ok", "fallback": false, "donor": "ok", "context_id": "rus_ecommerce_89_t44"}
+{"text": "Ok great. That's all. Thanks.", "fallback": false, "donor": "Ok great. That's all.  Thanks.", "context_id": "rus_technology_it_45_t4"}
+{"text": "I have the pin number. Would that work?", "fallback": false, "donor": "David Williams I have the pin number. Would that work?", "context_id": "rus_medical_health_32_t2"}
+{"text": "Okay, I can help you with that", "fallback": false, "donor": "Ok, I logged out and back in", "context_id": "rus_business_finance_73_t6"}
+{"text": "Pattaya", "fallback": false, "donor": "bye", "context_id": "rus_travel_hospitality_66_t2"}
+{"text": "Cardiac tamponade", "fallback": false, "donor": "Nothing else. Thanks!", "context_id": "rus_medical_health_27_t6"}
+{"text": "Hello! How can I assist you today? I want to return the item below because it is the wrong size", "fallback": false, "donor": "I want to return the item below because it is the wrong size", "context_id": "rus_ecommerce_13_t2"}
+{"text": "A young woman, seen", "fallback": false, "donor": "So I can't sign in", "context_id": "rus_ecommerce_11_t2"}
+{"text": "alright", "fallback": false, "donor": "alright", "context_id": "rus_technology_it_64_t2"}
+{"text": "yes, that is very fine.", "fallback": false, "donor": "yes, that is working fine.", "context_id": "rus_business_finance_69_t12"}
+{"text": "Okay, that sounds reasonable.", "fallback": false, "donor": "Okay. That's sounds reasonable", "context_id": "rus_medical_health_68_t2"}
+{"text": "Yes, nevermind. Just give me a ganglioblockers please.", "fallback": false, "donor": "Yes, nevermind.  Just give me a prepaid gift card please.", "context_id": "rus_mixed_domain_28_t2"}
+{"text": "That's a great question", "fallback": false, "donor": "Other websites are running at normal speed.", "context_id": "rus_technology_it_99_t2"}
+{"text": "Okay, thank you", "fallback": false, "donor": "okay, thank you", "context_id": "rus_travel_hospitality_49_t6"}
+{"text": "<donor>Hi there! I'm a designer working on Merch by Amazon, and I could really use some help optimizing one of my T-shirt designs for search engine results.</donor>", "fallback": false, "donor": "Could you tell me how long the benefits of the premium membership lasts?", "context_id": "rus_ecommerce_94_t2"}
+{"text": "Thanks for that. But I would appreciate it if this is fixed. Global Glimpses 2. Expedition Edge 3. Wanderlust Weave 4. Destination Drift 5. Trail Tides 6. Passage Pulse 7. Journey Zenith 8. Horizon Hues 9. Venture Vistas 10. Roamer's Realm.", "fallback": false, "donor": "Thanks for that. But I would appreciate it if this is fixed. prices shouldn't be way overpriced.", "context_id": "rus_travel_hospitality_30_t14"}
+{"text": "Thanks! Will the amount be refunded to my card or are there other methods I can receive my refund? Store credit perhaps?", "fallback": false, "donor": "Thanks! Will the amount be refunded to my card or are there other methods I can receive my refund? Store credit perhaps?", "context_id": "rus_medical_health_91_t2"}
+{"text": "Albert Sanders", "fallback": false, "donor": "Albert Sanders", "context_id": "rus_travel_hospitality_30_t2"}
+{"text": "AI video eye contact gaze correction. I need three titles again", "fallback": false, "donor": "Will you resend it if it is not here in 7 days?", "context_id": "rus_ecommerce_62_t10"}
+{"text": "Okay. So what else do you need?", "fallback": false, "donor": "okay.  So what else do you need?", "context_id": "rus_business_finance_25_t108"}
+{"text": "no", "fallback": false, "donor": "no", "context_id": "rus_travel_hospitality_18_t6"}
+{"text": "Sweet, that's great. No, that was it. Thanks very much.", "fallback": false, "donor": "Sweet, that's great. No, that was it. Thanks very much.", "context_id": "rus_technology_it_40_t2"}
+{"text": "Great, thank you! I ordered one item, but the email I got says I ordered two. But I didn't.", "fallback": false, "donor": "sure. I ordered one item, but the email I got says I ordered two.  But I didn't.", "context_id": "rus_ecommerce_47_t2"}
+{"text": "Thank you so much! I will do that for these suggestions.", "fallback": false, "donor": "Thank you so much! I will do that for my husband's birthday.", "context_id": "rus_business_finance_93_t2"}
+{"text": "Hi Nick, It's ok", "fallback": false, "donor": "4429 2nd Ave Raleigh, MI 76099 It's ok", "context_id": "rus_business_finance_88_t4"}
+{"text": "Looks good", "fallback": false, "donor": "Looks good", "context_id": "rus_travel_hospitality_32_t8"}
+{"text": "thanks a lot", "fallback": false, "donor": "thanks a lot", "context_id": "rus_ecommerce_79_t2"}
+{"text": "yes", "fallback": false, "donor": "yes", "context_id": "rus_technology_it_84_t10"}
+{"text": "Thanks for the Docker help! Now what", "fallback": false, "donor": "Then the security answer is \"Ahmed\" without the quote", "context_id": "rus_technology_it_27_t2"}
+{"text": "A credit?", "fallback": false, "donor": "a credit", "context_id": "rus_medical_health_41_t2"}
+{"text": "Okay, for a brand", "fallback": false, "donor": "The boots were $54", "context_id": "rus_ecommerce_32_t18"}
+{"text": "Okay It's the Avoid style It costs $69 Do you know how to get the stain out?", "fallback": false, "donor": "Okay It's the Guess shirt It costs $69 Do you know how to get the stain out?", "context_id": "rus_business_finance_62_t4"}
+{"text": "Okay, sounds good", "fallback": false, "donor": "Okay, sounds good", "context_id": "rus_travel_hospitality_90_t2"}
+{"text": "How much is the Christmas Baking Squad?", "fallback": false, "donor": "How much is the calvin klein shirt?", "context_id": "rus_ecommerce_45_t70"}
+{"text": "Okay, I understand. thank you.", "fallback": false, "donor": "is that the complete remaining balance?", "context_id": "rus_medical_health_50_t2"}
+{"text": "That was all I needed.", "fallback": false, "donor": "Great, thanks for your help.  That was all I needed", "context_id": "rus_technology_it_6_t4"}
+{"text": "Christmas Baking Squad", "fallback": false, "donor": "thanks a lot", "context_id": "rus_ecommerce_45_t42"}
+{"text": "Okay, thank you", "fallback": false, "donor": "Okay. Thank you", "context_id": "rus_business_finance_32_t32"}
+{"text": "I think I set it to the wrong type of card maybe?", "fallback": false, "donor": "I think I set it to the wrong type of card maybe?", "context_id": "rus_travel_hospitality_16_t34"}
+{"text": "I just used the link to reset it and get in! Thanks for the detailed steps!", "fallback": false, "donor": "I just used the link to reset it and get in! Thanks so much!", "context_id": "rus_travel_hospitality_70_t2"}
+{"text": "Delivered. Dammit, that's clear.", "fallback": false, "donor": "Delivered Dammit I feel stupid", "context_id": "rus_medical_health_87_t2"}
+{"text": "O.k. that seemed to speed things up. However, I need exactly 25 single-word keywords.", "fallback": false, "donor": "O.k. that seemed to speed things up.  I can use the website now.", "context_id": "rus_ecommerce_22_t4"}
+{"text": "I'm currently a guest right now What do I need to do?", "fallback": false, "donor": "I'm currently a guest right now What do I need to do?", "context_id": "rus_medical_health_6_t2"}
+{"text": "No, that's it. Thanks.", "fallback": false, "donor": "No that's it. Thanks.", "context_id": "rus_technology_it_84_t32"}
+{"text": "ok great that's it", "fallback": false, "donor": "ok great that's it", "context_id": "rus_business_finance_12_t8"}
+{"text": "Yes so i have to purchase the Ghost Train", "fallback": false, "donor": "Yes so i have to purchase the membership", "context_id": "rus_medical_health_30_t2"}
+{"text": "ok I see", "fallback": false, "donor": "ok I see", "context_id": "rus_medical_health_24_t2"}
+{"text": "Ok thank you", "fallback": false, "donor": "Ok thank you", "context_id": "rus_business_finance_25_t84"}
+{"text": "None are mentioned", "fallback": false, "donor": "Status received Ordered", "context_id": "rus_travel_hospitality_53_t16"}
+{"text": "I love", "fallback": false, "donor": "Denim blue", "context_id": "rus_travel_hospitality_82_t2"}
+{"text": "Alright. Here's another one: A close-up of a human hand holding a smartphone, with a blurred background of a modern city street at night. The phone screen displays a social media app with notifications!", "fallback": false, "donor": "Alright. That's all and thank you for your time and business!", "context_id": "rus_ecommerce_37_t6"}
+{"text": "I want to know how to configure centralized desktop management to achieve this", "fallback": false, "donor": "I want to know how to cancel my subscription and what happens if I cancel it", "context_id": "rus_technology_it_84_t6"}
+{"text": "Thank you for the detailed suggestions! I appreciate the comprehensive breakdown of both software and hardware optimizations. Regarding the hardware optimizations, I was actually looking into upgrading my graphics card. I'm trying to decide between a GT705 2G, a GT720 1G, and an R7 250 1G. Which one would you recommend for the best performance improvement with Tinkercad", "fallback": true, "donor": "222OY for mturk purposes since the last one of these didn't give me a code thanks, that's all I need", "context_id": "rus_technology_it_11_t2"}
+{"text": "Merry Christmas T-Shirt!", "fallback": false, "donor": "Okay, thank you", "context_id": "rus_ecommerce_45_t22"}
+{"text": "Tell me about the ganglioblockers.", "fallback": false, "donor": "Tell me about the Michael Kors shirts.", "context_id": "rus_medical_health_2_t4"}
+{"text": "ok, so I should just wait a couple more days? Or is there anyway it can just be Experiencing new cultures and trying exotic cuisines", "fallback": false, "donor": "ok, so I should just wait a couple more days?  Or is there anyway it can just be resent?  I really need it", "context_id": "rus_travel_hospitality_53_t2"}
+{"text": "Ah, I see That forecasting stock returns is speculative, thanks so much", "fallback": false, "donor": "Ah, i see That was everything I needed, thanks so much", "context_id": "rus_business_finance_52_t2"}
+{"text": "Hi there! I'm a professional designer working on Merch by Amazon, and I'm looking for some help with keywords for my designs. The only problem is I want to find keywords that have a high search rate but low competition, and that will really help improve my search engine results and get more organic traffic.", "fallback": false, "donor": "Yes! I am trying to order a pair of boots as a gift to my spouse. The only problem is I received a promo code about five days ago and I know it should still be good, but when I try to enter it, it comes back as \"invalid\".", "context_id": "rus_ecommerce_38_t2"}
+{"text": "Colleagues", "fallback": false, "donor": "ok", "context_id": "rus_business_finance_32_t34"}
+{"text": "Excellent, i do believe ill go with it then, it enhances my Linux systems.", "fallback": false, "donor": "Excellent, i do believe ill go with it then, it matches my winter speedos.", "context_id": "rus_technology_it_86_t2"}
+{"text": "It's a vault.xyz.com", "fallback": false, "donor": "It's a Tommy Hilfiger jacket", "context_id": "rus_technology_it_4_t2"}
+{"text": "so if I buy 2 different sizes, can i return the one that doesn't fit for free? I am a Bronze, by the way", "fallback": false, "donor": "so if I buy 2 different sizes, can i return the one that doesn't fit for free? I am a Bronze, by the way", "context_id": "rus_medical_health_97_t4"}
+{"text": "Thanks for the explanation!", "fallback": false, "donor": "Bingo!  It's working now.", "context_id": "rus_technology_it_65_t2"}
+{"text": "thanks for the info.", "fallback": false, "donor": "thanks for the info.", "context_id": "rus_medical_health_67_t2"}
+{"text": "i see. But is there anything you can do? I have been buying from you all for a long time", "fallback": false, "donor": "i see. But is there anything you can do? I have been buying from you all for a long time", "context_id": "rus_business_finance_94_t2"}
+{"text": "That's a good list of skills. I'm actually looking for a detailed explanation of the Record-to-Report (RTR) process itself. Specifically, I'd like to understand how it integrates with other financial processes like Order-to-Cash (OTC), Procure-to-Pay (PTP), and Account-to-Report (ATR). Could you provide a step-by-step process map that illustrates how each step in OTC, PTP, and ATR relates to the RTR process? I'm interested in the data flow and how these activities impact financial reporting in RTR.", "fallback": true, "donor": "(186) 372-1256", "context_id": "rus_business_finance_16_t6"}
+{"text": "<donor>no its still not working</donor>", "fallback": false, "donor": "okay i'll give that a try, one sec no its still not working", "context_id": "rus_ecommerce_22_t12"}
+{"text": "Trojan", "fallback": false, "donor": "okay", "context_id": "rus_technology_it_94_t16"}
+{"text": "It says Amphawa", "fallback": false, "donor": "It says In Transit", "context_id": "rus_travel_hospitality_8_t2"}
+{"text": "Okay, thanks", "fallback": false, "donor": "Okay thanks", "context_id": "rus_travel_hospitality_24_t4"}
+{"text": "No thanks, I'm looking for some help.", "fallback": false, "donor": "no thanks thank you for the time", "context_id": "rus_technology_it_32_t2"}
+{"text": "Hello! I'm studying for the USMLE Step 2 CK and I'm looking for some high-yield facts about chondrocalcinosis. Could you give me a detailed overview of the condition, focusing on what would be most relevant for the exam? I'm interested in its definition, epidemiology, causes, how it presents, how it's diagnosed, what other conditions it might be confused with, how it's managed, and any potential complications. Also, any specific \"key points\" that are often tested would be really helpful.", "fallback": false, "donor": "Phone Number: (539) 521-2507 | Username: rdomingo610 | Order ID: 5797328264", "context_id": "rus_medical_health_21_t6"}
+{"text": "Great!", "fallback": false, "donor": "Great!", "context_id": "rus_travel_hospitality_32_t14"}
+{"text": "Can a portable gauge with an expired Am-241 special form certificate be transported?", "fallback": true, "donor": "Yes, 6823", "context_id": "rus_medical_health_59_t22"}
+{"text": "Yes", "fallback": false, "donor": "Yes", "context_id": "rus_ecommerce_30_t2"}
+{"text": "Okay", "fallback": false, "donor": "Okay", "context_id": "rus_ecommerce_16_t82"}
+{"text": "That will be great!", "fallback": false, "donor": "That will be all", "context_id": "rus_travel_hospitality_55_t2"}
+{"text": "Is the price going to continue being this hight? high sorry", "fallback": false, "donor": "Is the price going to continue being this hight? high sorry", "context_id": "rus_technology_it_24_t4"}
+{"text": "No, that is my old question I need it to go to Dr. Longo’s recommendations: what does he consider to be a low-protein diet?", "fallback": false, "donor": "No, that is my old address I need it to go to 1234 First Street, New York 98754", "context_id": "rus_medical_health_73_t2"}
+{"text": "No that is all. Thank you", "fallback": false, "donor": "No that is all. Thank you", "context_id": "rus_business_finance_98_t12"}
+{"text": "Do you know if these have a Level 2?", "fallback": false, "donor": "Do you know if these have a shrinking issue?", "context_id": "rus_mixed_domain_4_t2"}
+{"text": "Cape Cod: Coastal Beauty thank you tho", "fallback": false, "donor": "nope you got it all thank you tho", "context_id": "rus_travel_hospitality_36_t6"}
+{"text": "oh ok good to know I am still learning how to wash clothes", "fallback": false, "donor": "oh ok good to know I am still learning how to wash clothes", "context_id": "rus_ecommerce_33_t16"}
+{"text": "Sure thing It's a Tommy Hilfiger shirt for $49", "fallback": false, "donor": "If it shows up I'll send back the extra, but thank you so much Sure thing It's a Tommy Hilfiger shirt for $49", "context_id": "rus_technology_it_78_t2"}
+{"text": "No, I just wanted to see why it was so high. Maybe the vendor made an error.", "fallback": false, "donor": "No, I just wanted to see why it was so high. Maybe the vendor made an error.", "context_id": "rus_medical_health_78_t4"}
+{"text": "POV Heavy Industrial Semi-Truck Transporting Modern Farming Tractors", "fallback": false, "donor": "so its nothing at all you can do?", "context_id": "rus_ecommerce_36_t18"}
+{"text": "Okay, I understand. I need to", "fallback": false, "donor": "Can you tell me the due date", "context_id": "rus_travel_hospitality_22_t26"}
+{"text": "I understand. You're looking for a detailed description of a flight attendant, based on specific parameters, and you'd like this description in Russian.", "fallback": false, "donor": "ya but i don't have debit card i want to purchase it on cash on delivary", "context_id": "rus_travel_hospitality_55_t4"}
+{"text": "Okay great", "fallback": false, "donor": "OKay great", "context_id": "rus_technology_it_84_t20"}
+{"text": "Descriptive Name: \"Picturesque Hilltop Village with River and Trees, Watercolor Illustration\" Keywords:", "fallback": false, "donor": "I guess I will have to wait until I get home to double check.  What is the curoff for returns if I find something isn't right?", "context_id": "rus_ecommerce_16_t136"}
+{"text": "**Descriptive Name:** Empty Road Stretching into Foggy Horizon with Silent Power Lines **Keywords:** empty, road, stretches, foggy, horizon, power, lines, standing, silent, misty, sky, isolated, tranquil, serene, eerie, mysterious, mist, distance, weather, landscape, quiet, atmospheric, calm, solitude, travel, journey, endless, perspective, vanishing, point, open, vast, undefined, fog, ethereal, gloomy, unclear, dreamy, visual, minimal, timeless, moody, overcast, nature, path, destination, future, unknown, journey", "fallback": false, "donor": "Okay, thank you for helping me today", "context_id": "rus_business_finance_25_t180"}
+{"text": "Venezuelan Girl Power - Messy Bun Nation Pride", "fallback": false, "donor": "thanks for your help today", "context_id": "rus_ecommerce_14_t14"}
+{"text": "Ok, thank you", "fallback": false, "donor": "Ok, thank you", "context_id": "rus_business_finance_25_t182"}
+{"text": "**Descriptive Name:**", "fallback": false, "donor": "cool", "context_id": "rus_ecommerce_11_t6"}
+{"text": "Thank you for helping with the quiz.", "fallback": false, "donor": "Well, I guess it's better than nothing. Thank you for helping", "context_id": "rus_medical_health_9_t2"}
+{"text": "I'm not a chemist", "fallback": false, "donor": "That'll be 7395071550", "context_id": "rus_medical_health_46_t2"}
+{"text": "Thank you", "fallback": false, "donor": "Wonderful. Thank you", "context_id": "rus_technology_it_63_t2"}
+{"text": "I understand. Everyone tells me that I'm smart.", "fallback": false, "donor": "I know.  Everyone tells me that I'm smart.", "context_id": "rus_business_finance_93_t8"}
+{"text": "Sure", "fallback": false, "donor": "The tabs seemed to be the probkem problem", "context_id": "rus_business_finance_14_t14"}
+{"text": "okay", "fallback": false, "donor": "okay", "context_id": "rus_medical_health_11_t16"}
+{"text": "Great. Thanks", "fallback": false, "donor": "Great. Thanks", "context_id": "rus_medical_health_11_t40"}
+{"text": "Great! Now, let's craft two compelling bullet points for your design", "fallback": false, "donor": "I really want it to be activated because the benefits are great", "context_id": "rus_ecommerce_1_t8"}
+{"text": "I should only have a charge for $49 for the order. My credit card is showing an extra $40.", "fallback": false, "donor": "I should only have a charge for $49 for the order. My credit card is showing an extra $40.", "context_id": "rus_travel_hospitality_16_t14"}
+{"text": "That's great!", "fallback": false, "donor": "Crystal Minh", "context_id": "rus_travel_hospitality_25_t2"}
+{"text": "<donor>oh great! that makes sense then thanks</donor>", "fallback": false, "donor": "oh great! i'll order it just my size then thanks", "context_id": "rus_business_finance_21_t2"}
+{"text": "I see, when is the order expected to come", "fallback": false, "donor": "when is the order expected to come", "context_id": "rus_technology_it_62_t4"}
+{"text": "35", "fallback": false, "donor": "35", "context_id": "rus_technology_it_88_t12"}

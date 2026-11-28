@@ -233,6 +233,198 @@ def gen_v1(model: str, drafts: dict[str, dict], retr: Retriever, seed: int):
     return fn
 
 
+REWRITE_V2 = """Rewrite a draft chat message so it reads exactly like a specific
+real customer typed it.
+
+STYLE DONOR - a real customer's reply to a similar agent message:
+<donor>{donor}</donor>
+
+Copy the donor's typing style exactly: whether it starts with a capital letter,
+whether "I" is capitalized, whether it ends with punctuation, how it uses commas
+and apostrophes, its politeness and warmth, its level of care or sloppiness, and
+its length ({n_words} words). Do NOT copy the donor's content.
+
+More real customer replies to similar agent messages, to show the normal range:
+{examples}
+
+Agent's last message:
+<agent>{agent}</agent>
+
+Draft reply - this is WHAT to say. Keep its meaning and every name, number, ID
+and email exactly. Leave out extras a customer would not bother to type
+(restating what the agent said, follow-up offers, long explanations):
+<draft>{draft}</draft>
+
+Write the reply in the donor's style, about {n_words} words (a little longer
+only if needed to keep the facts). Output only the reply text."""
+
+
+REWRITE_V4 = """A real customer typed this message in a chat (different
+conversation, similar moment):
+<donor>{donor}</donor>
+
+Edit the donor message as little as possible so that it becomes this customer's
+reply in the conversation below. Keep the donor's own words, phrasing, length
+({n_words} words), capitalization, punctuation and typos wherever they still
+fit; change only what must change so the message says what the draft says.
+
+Other real customer replies at similar moments, for the normal range:
+{examples}
+
+Agent's last message:
+<agent>{agent}</agent>
+
+Draft reply - this is WHAT the customer needs to say here. Keep every name,
+number, ID and email from it exactly; ignore its wording and its extras:
+<draft>{draft}</draft>
+
+If the donor already says the same thing as the draft, return the donor
+unchanged. Output only the final message."""
+
+
+def gen_donor(
+    model: str, drafts: dict[str, dict], retr: Retriever, seed: int, prompt: str
+):
+    def fn(c: dict) -> dict:
+        draft = drafts[c["context_id"]]["text"]
+        rng = random.Random(f"{seed}:{c['context_id']}")
+        ex = retr.top(c["prev_agent_text"], int(c["turn_index"]) <= 1, 6, rng)
+        donor = ex[0]["human"]
+        examples = "\n".join(f"- {e['human'][:240]!r}" for e in ex[1:])
+        out = clean(
+            vs.chat(
+                model,
+                [
+                    {
+                        "role": "user",
+                        "content": prompt.format(
+                            donor=donor[:400],
+                            examples=examples,
+                            agent=c["prev_agent_text"][:600],
+                            draft=draft[:900],
+                            n_words=max(1, len(donor.split())),
+                        ),
+                    }
+                ],
+                temperature=0.9,
+                max_tokens=256,
+            )
+        ).strip("\"' ")
+        kept = bool(out) and not (
+            _entities(out) - _entities(draft + " " + c["prev_agent_text"])
+        )
+        return {"text": out if kept else draft, "fallback": not kept, "donor": donor}
+
+    return fn
+
+
+FAITHFUL = """An agent said: <agent>{agent}</agent>
+A customer intended to reply: <intended>{draft}</intended>
+The message actually sent was: <sent>{text}</sent>
+
+Judge the sent message against the intended reply. Leaving out pleasantries,
+restatements or optional detail is fine.
+Answer with JSON: {{"same_intent": true|false, "wrong_or_new_facts": true|false}}
+- same_intent: the sent message does the same job in the conversation (same
+  answer / same request / same decision).
+- wrong_or_new_facts: it changes a name, number or ID, or adds a fact, request
+  or claim not in the intended reply."""
+
+
+def is_faithful(model: str, agent: str, draft: str, text: str) -> bool:
+    out = vs.chat(
+        model,
+        [
+            {
+                "role": "user",
+                "content": FAITHFUL.format(
+                    agent=agent[:500], draft=draft[:700], text=text[:700]
+                ),
+            }
+        ],
+        temperature=0.0,
+        max_tokens=60,
+    )
+    try:
+        j = json.loads(out[out.index("{") : out.rindex("}") + 1])
+        return bool(j["same_intent"]) and not bool(j["wrong_or_new_facts"])
+    except (ValueError, KeyError):
+        return False
+
+
+def gen_guarded(
+    model: str,
+    drafts: dict[str, dict],
+    retr: Retriever,
+    seed: int,
+    prompt: str,
+    safe: dict[str, dict],
+    tries: int = 3,
+):
+    """Donor-style rewrite + surface match, kept only if it passes the meaning
+    check; otherwise try another donor, then fall back to the safe rewrite."""
+
+    def fn(c: dict) -> dict:
+        draft = drafts[c["context_id"]]["text"]
+        for t in range(tries):
+            r = gen_donor(model, drafts, retr, seed * 100 + t, prompt)(c)
+            if r["fallback"]:
+                continue
+            text = match_surface(r["text"], r["donor"]) or r["text"]
+            if is_faithful(model, c["prev_agent_text"], draft, text):
+                return {
+                    "text": text,
+                    "fallback": False,
+                    "donor": r["donor"],
+                    "tries": t + 1,
+                }
+        fb = safe.get(c["context_id"], {}).get("text") or draft
+        return {"text": fb, "fallback": True, "donor": "", "tries": tries}
+
+    return fn
+
+
+def match_surface(text: str, donor: str) -> str:
+    """Deterministically copy the donor's surface habits (no LLM call).
+
+    Copies: first-letter case, capitalization of standalone "I", and whether the
+    message ends with terminal punctuation. Content is untouched.
+    """
+    if not text or not donor:
+        return text
+    out = text
+    d_first = next((ch for ch in donor if ch.isalpha()), "")
+    words = out.split()
+    first = words[0] if words else ""
+    plain = first.isalpha() and not first.isupper()  # skip IDs / acronyms
+    if d_first and plain and first != "I":
+        ch = out[0]
+        out = (ch.upper() if d_first.isupper() else ch.lower()) + out[1:]
+    if re.search(r"\bI\b", donor):
+        out = re.sub(r"\bi\b(?=[ '’]|$)", "I", out)
+    elif re.search(r"(?<![\w@.])i\b(?=[ '’])", donor):
+        out = re.sub(r"\bI\b(?=[ '’]|$)", "i", out)
+    d_end = donor.rstrip()[-1:]
+    if d_end in ".!":
+        if out[-1:] not in ".!?":
+            out += d_end
+    elif d_end != "?" and out[-1:] in ".":
+        out = out.rstrip(".")
+    return out
+
+
+def gen_surface(prev: dict[str, dict]):
+    def fn(c: dict) -> dict:
+        r = prev[c["context_id"]]
+        return {
+            "text": match_surface(r["text"], r.get("donor", "")) or r["text"],
+            "fallback": r.get("fallback", False),
+            "donor": r.get("donor", ""),
+        }
+
+    return fn
+
+
 # ---------------------------------------------------------------------------
 # Discriminators
 # ---------------------------------------------------------------------------
@@ -372,14 +564,46 @@ def main() -> None:
                 "\n".join(json.dumps(r) for r in seed_v0[model].values()) + "\n"
             )
         gens[(model, "v0")] = run_cached(p0, ctxs, gen_v0(model), args.workers)
-        if "v1" in args.variants:
-            have = [c for c in ctxs if c["context_id"] in gens[(model, "v0")]]
-            gens[(model, "v1")] = run_cached(
-                args.work_dir / f"{model}__v1.jsonl",
-                have,
-                gen_v1(model, gens[(model, "v0")], retr, args.seed),
-                args.workers,
-            )
+        have = [c for c in ctxs if c["context_id"] in gens[(model, "v0")]]
+        builders = {
+            "v1": lambda m: gen_v1(m, gens[(m, "v0")], retr, args.seed),
+            "v2": lambda m: gen_donor(m, gens[(m, "v0")], retr, args.seed, REWRITE_V2),
+        }
+        builders["v4raw"] = lambda m: gen_donor(
+            m, gens[(m, "v0")], retr, args.seed, REWRITE_V4
+        )
+        builders["v4"] = lambda m: gen_surface(
+            cached_jsonl(args.work_dir / f"{m}__v4raw.jsonl")
+        )
+        builders["v5"] = lambda m: gen_guarded(
+            m,
+            gens[(m, "v0")],
+            retr,
+            args.seed,
+            REWRITE_V2,
+            cached_jsonl(args.work_dir / f"{m}__v1.jsonl"),
+        )
+        builders["v3"] = lambda m: gen_surface(
+            cached_jsonl(args.work_dir / f"{m}__v2.jsonl")
+        )
+        # Floor: a real human's reply to a similar agent message (other chat).
+        builders["humanfloor"] = lambda m: (
+            lambda c: {
+                "text": clean(
+                    cached_jsonl(args.work_dir / f"{m}__v2.jsonl")[c["context_id"]][
+                        "donor"
+                    ]
+                )
+            }
+        )
+        for variant in args.variants:
+            if variant != "v0":
+                gens[(model, variant)] = run_cached(
+                    args.work_dir / f"{model}__{variant}.jsonl",
+                    have,
+                    builders[variant](model),
+                    args.workers,
+                )
 
     report: dict[str, Any] = {"rows": []}
     for (model, variant), g in gens.items():

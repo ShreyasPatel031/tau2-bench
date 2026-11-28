@@ -1,0 +1,39 @@
+{
+  "rows": [
+    {
+      "model": "gemini-2.5-flash",
+      "variant": "v3",
+      "subset": "abcd:heldout",
+      "n": 292,
+      "human_words": 8.5,
+      "sim_words": 6.4,
+      "fallback_pct": 0.3,
+      "auroc_text": 0.656,
+      "auroc_emb": 0.596,
+      "judge_acc": 0.54
+    },
+    {
+      "model": "gemini-2.5-flash",
+      "variant": "v3",
+      "subset": "abcd:tune",
+      "n": 304,
+      "human_words": 8.0,
+      "sim_words": 6.9,
+      "fallback_pct": 1.3,
+      "auroc_text": 0.692,
+      "auroc_emb": 0.618
+    },
+    {
+      "model": "gemini-2.5-flash",
+      "variant": "v3",
+      "subset": "realusersim:all",
+      "n": 395,
+      "human_words": 28.1,
+      "sim_words": 6.9,
+      "fallback_pct": 0.5,
+      "auroc_text": 0.917,
+      "auroc_emb": 0.855
+    }
+  ],
+  "spend_usd": 0.085
+}
