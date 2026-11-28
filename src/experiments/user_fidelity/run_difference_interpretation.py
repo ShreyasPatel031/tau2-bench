@@ -226,7 +226,6 @@ def verify(contexts, families, hyps, held_ids, n_ctx, n_control, rng) -> list[di
     props = "\n".join(f"- {h['id']}: {h['text']}" for h in hyps)
     jobs = []
     for cid in held_ids[:n_ctx]:
-        c = contexts[cid]
         for fam in families:
             jobs.append((cid, "human", fam))
     for cid in held_ids[n_ctx : n_ctx + n_control]:
