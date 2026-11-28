@@ -224,3 +224,7 @@ data/simulations/.credentials/
 
 # Cursor IDE
 .cursor/
+
+# user-fidelity experiments: local embedding cache and large run transcripts (archived in GCS)
+src/data/.embeddings_cache/
+src/experiments/user_fidelity/results/calibrated_ablation/runs/
