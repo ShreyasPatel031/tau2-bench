@@ -400,7 +400,7 @@ CONTROLLER_PROMPT = """You track a customer-service chat for the customer side.
 Customer's goals:
 {goals}
 
-Facts the customer has (id: name):
+Facts the customer has (id: name [kind]):
 {slots}
 
 Things the customer does NOT know: {unknown}
@@ -413,13 +413,20 @@ Agent's latest message:
 
 Return JSON:
 - "agent_act": one of greeting (opens / asks how to help), ask_info (asks the
-  customer for specific information), offer_options (lists choices), confirm
-  (asks the customer to confirm or approve), inform (gives information or a
-  result, no question), problem (reports an error, refusal or limitation),
-  wrap_up (asks if there is anything else / says goodbye), other
-- "requested": ids of the facts above the agent is asking for right now ([] if none)
-- "requested_missing": true if the agent asks for something the customer does
-  not have (not in the facts list, or listed as not known)
+  customer for specific information or a choice they must supply), offer_options
+  (lists choices), confirm (lays out an action or details and asks the customer
+  to confirm / approve, yes or no), inform (gives information or a result, no
+  question), problem (reports an error, refusal or limitation), wrap_up (asks
+  if there is anything else / says goodbye), other
+- "requested": ids of the facts above that the agent is asking the customer to
+  provide right now, including requirement facts when the agent asks what the
+  customer wants ([] if none, and [] for a plain yes/no confirmation)
+- "requested_missing": true ONLY if the agent explicitly asks for a specific
+  piece of information that is not in the facts list and is not something the
+  goals already state (for example an ID or email the customer was never
+  given). false when the agent asks what the customer wants, asks for a
+  confirmation, asks for facts that are in the list, or offers alternative
+  ways to identify the customer and the customer can satisfy at least one.
 - "n_questions": how many separate things the agent asks for in this message
 - "goal_status": {{"<goal id>": "pending"|"active"|"resolved"|"refused"}} for
   every goal, judged from the whole conversation (resolved = the agent
@@ -463,6 +470,7 @@ _ROLE_INVERSION_RE = re.compile(
 _ENTITY_RE = re.compile(
     r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|#?[A-Za-z]*\d[A-Za-z0-9_]{2,}|\d{3,}"
 )
+_ID_LIKE_RE = re.compile(r"@|#\w|\b[A-Za-z_]*\d[A-Za-z0-9_]{3,}\b|\b\d{4,}\b")
 _STOPWORDS = set(
     "the a an to of and or in on for with is are was be i you my your it this that at as by from "
     "not no yes do does did have has had want need would like can could will if then than".split()
@@ -669,7 +677,12 @@ def build_ledger(scenario: str, llm: str, llm_args: dict) -> ScenarioSlotLedger:
                 id=str(s["id"]),
                 name=str(s["name"]),
                 value=str(s["value"]),
-                kind="constraint" if s.get("kind") == "constraint" else "identity",
+                kind=(
+                    "constraint"
+                    if s.get("kind") == "constraint"
+                    and not _ID_LIKE_RE.search(str(s["value"]))
+                    else "identity"
+                ),
                 goal=s.get("goal"),
             )
             for s in cached.get("slots", [])
@@ -838,7 +851,9 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                     content=CONTROLLER_PROMPT.format(
                         goals="\n".join(f"- {g.id}: {g.summary}" for g in led.goals)
                         or "(none listed)",
-                        slots="\n".join(f"- {s.id}: {s.name}" for s in led.slots)
+                        slots="\n".join(
+                            f"- {s.id}: {s.name} [{s.kind}]" for s in led.slots
+                        )
                         or "(none)",
                         unknown="; ".join(led.unknown) or "(nothing listed)",
                         history=self._history_text(state),
@@ -963,7 +978,7 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         """The gated scenario the drafting LLM sees this turn."""
         led = state.ledger
         exposed = set(plan.expose)
-        lines = []
+        lines = ["You are the customer in this chat. You are never the agent."]
         if led.persona_notes:
             lines.append(f"About you: {led.persona_notes}")
         active = led.active_goal()

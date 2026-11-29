@@ -38,7 +38,16 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 OUT = REPO / "data" / "calibration_3domain"
-SGD_TELECOM = ("Messaging", "Media", "Music", "Services", "Alarm", "Calendar", "Payment", "Banks")
+SGD_TELECOM = (
+    "Messaging",
+    "Media",
+    "Music",
+    "Services",
+    "Alarm",
+    "Calendar",
+    "Payment",
+    "Banks",
+)
 
 
 def clean(t: str) -> str:
@@ -46,7 +55,11 @@ def clean(t: str) -> str:
 
 
 def split_of(conv_id: str) -> str:
-    return "heldout" if int(hashlib.md5(conv_id.encode()).hexdigest(), 16) % 10 == 0 else "train"
+    return (
+        "heldout"
+        if int(hashlib.md5(conv_id.encode()).hexdigest(), 16) % 10 == 0
+        else "train"
+    )
 
 
 def merge(turns: list[tuple[str, str]]) -> list[tuple[str, str]]:
@@ -67,17 +80,28 @@ def rows_from(conv_id, domain, source, lic, scenario, turns, per_conv, rng):
     users = [t for r, t in turns if r == "user"]
     persona = {
         "n_turns": len(users),
-        "starts_upper": round(sum(u[:1].isupper() for u in users) / max(1, len(users)), 2),
-        "ends_punct": round(sum(u.rstrip()[-1:] in ".!?" for u in users) / max(1, len(users)), 2),
+        "starts_upper": round(
+            sum(u[:1].isupper() for u in users) / max(1, len(users)), 2
+        ),
+        "ends_punct": round(
+            sum(u.rstrip()[-1:] in ".!?" for u in users) / max(1, len(users)), 2
+        ),
         "cap_I": round(
             sum(bool(re.search(r"\bI\b", u)) for u in users)
             / max(1, sum(bool(re.search(r"\b[iI]\b", u)) for u in users)),
             2,
         ),
         "polite": round(
-            sum(bool(re.search(r"thank|please|sorry|appreciate", u.lower())) for u in users) / max(1, len(users)), 2
+            sum(
+                bool(re.search(r"thank|please|sorry|appreciate", u.lower()))
+                for u in users
+            )
+            / max(1, len(users)),
+            2,
         ),
-        "median_words": sorted(len(u.split()) for u in users)[len(users) // 2] if users else 0,
+        "median_words": sorted(len(u.split()) for u in users)[len(users) // 2]
+        if users
+        else 0,
     }
     cands = []
     n_user = 0
@@ -94,7 +118,10 @@ def rows_from(conv_id, domain, source, lic, scenario, turns, per_conv, rng):
                     "license": lic,
                     "split": split_of(f"{source}_{conv_id}"),
                     "scenario": scenario[:1500],
-                    "history": [{"role": r, "content": t[:600]} for r, t in turns[max(0, i - 8) : i]],
+                    "history": [
+                        {"role": r, "content": t[:600]}
+                        for r, t in turns[max(0, i - 8) : i]
+                    ],
                     "agent": turns[i - 1][1][:800],
                     "human": text[:600],
                     "user_turn_index": n_user,
@@ -120,7 +147,16 @@ def load_tm2(path: Path, rng, per_conv=3):
         scen = "You want to book a flight. Details you have in mind: " + "; ".join(
             f"{k}: {v}" for k, v in list(slots.items())[:14]
         )
-        rows += rows_from(d["conversation_id"], "airline", "taskmaster2_flights", "CC-BY-4.0", scen, turns, per_conv, rng)
+        rows += rows_from(
+            d["conversation_id"],
+            "airline",
+            "taskmaster2_flights",
+            "CC-BY-4.0",
+            scen,
+            turns,
+            per_conv,
+            rng,
+        )
     return rows
 
 
@@ -141,12 +177,23 @@ def load_mwoz(pattern: str, rng, per_conv=2):
                 turns.append((role, t["utterance"]))
                 if role == "user":
                     for fr in t.get("frames", []):
-                        for k, v in (fr.get("state", {}).get("slot_values") or {}).items():
+                        for k, v in (
+                            fr.get("state", {}).get("slot_values") or {}
+                        ).items():
                             slots[k] = v[0] if v else ""
             scen = "You are arranging travel. Details you have in mind: " + "; ".join(
                 f"{k}: {v}" for k, v in list(slots.items())[:14]
             )
-            rows += rows_from(d["dialogue_id"], "airline", "multiwoz22_train", "MIT", scen, turns, per_conv, rng)
+            rows += rows_from(
+                d["dialogue_id"],
+                "airline",
+                "multiwoz22_train",
+                "MIT",
+                scen,
+                turns,
+                per_conv,
+                rng,
+            )
     return rows
 
 
@@ -156,11 +203,19 @@ def load_abcd(path: Path, rng, per_conv=1):
     rows = []
     for d in json.load(open(path))["train"]:
         turns = [
-            ("user" if s == "customer" else "agent", t) for s, t in d.get("original", []) if s != "action"
+            ("user" if s == "customer" else "agent", t)
+            for s, t in d.get("original", [])
+            if s != "action"
         ]
         rows += rows_from(
-            str(d["convo_id"]), "retail", "abcd_train", "MIT",
-            _format_abcd_scenario(d.get("scenario") or {}), turns, per_conv, rng,
+            str(d["convo_id"]),
+            "retail",
+            "abcd_train",
+            "MIT",
+            _format_abcd_scenario(d.get("scenario") or {}),
+            turns,
+            per_conv,
+            rng,
         )
     return rows
 
@@ -182,13 +237,24 @@ def load_sgd(pattern: str, rng, per_conv=2):
                 turns.append((role, t["utterance"]))
                 if role == "user":
                     for fr in t.get("frames", []):
-                        for k, v in (fr.get("state", {}).get("slot_values") or {}).items():
+                        for k, v in (
+                            fr.get("state", {}).get("slot_values") or {}
+                        ).items():
                             slots[k] = v[0] if v else ""
             scen = (
                 f"You are using an assistant for: {', '.join(d['services'])}. Details you have in mind: "
                 + "; ".join(f"{k}: {v}" for k, v in list(slots.items())[:14])
             )
-            rows += rows_from(d["dialogue_id"], "telecom", "sgd_services", "CC-BY-SA-4.0", scen, turns, per_conv, rng)
+            rows += rows_from(
+                d["dialogue_id"],
+                "telecom",
+                "sgd_services",
+                "CC-BY-SA-4.0",
+                scen,
+                turns,
+                per_conv,
+                rng,
+            )
     return rows
 
 
@@ -204,7 +270,14 @@ def load_rus(path: Path, rng, per_conv=6):
         ]
         scen = f"User goal: {r.get('user_goal') or r.get('problem_desc') or r.get('task_description', '')}"
         rows += rows_from(
-            str(r.get("test_id")), "telecom", "realusersim_technology_it", "ODC-BY", scen, turns, per_conv, rng
+            str(r.get("test_id")),
+            "telecom",
+            "realusersim_technology_it",
+            "ODC-BY",
+            scen,
+            turns,
+            per_conv,
+            rng,
         )
     return rows
 
@@ -224,7 +297,18 @@ def surface(t: str) -> dict:
 
 
 def word_bin(n: int) -> str:
-    return next(b for lim, b in ((1, "1"), (3, "2-3"), (7, "4-7"), (15, "8-15"), (30, "16-30"), (10**9, "31+")) if n <= lim)
+    return next(
+        b
+        for lim, b in (
+            (1, "1"),
+            (3, "2-3"),
+            (7, "4-7"),
+            (15, "8-15"),
+            (30, "16-30"),
+            (10**9, "31+"),
+        )
+        if n <= lim
+    )
 
 
 def main() -> None:
@@ -240,7 +324,14 @@ def main() -> None:
         "airline": load_tm2(args.corpora / "tm2" / "flights.json", rng)
         + load_mwoz(str(args.corpora / "mwoz" / "*.json"), rng),
         "retail": load_abcd(args.human_dir / "abcd" / "abcd_v1.1.json", rng),
-        "telecom": load_rus(args.human_dir / "realusersim" / "evaluation" / "test_sets" / "technology_it.jsonl", rng)
+        "telecom": load_rus(
+            args.human_dir
+            / "realusersim"
+            / "evaluation"
+            / "test_sets"
+            / "technology_it.jsonl",
+            rng,
+        )
         + load_sgd(str(args.corpora / "sgd" / "*.json"), rng),
     }
     targets = dict(kv.split("=") for kv in args.targets.split(","))
