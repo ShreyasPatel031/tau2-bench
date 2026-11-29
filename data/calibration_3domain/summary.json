@@ -1,0 +1,87 @@
+{
+  "airline": {
+    "taskmaster2_flights": 2805,
+    "multiwoz22_train": 2195
+  },
+  "airline:split": {
+    "train": 4543,
+    "heldout": 457
+  },
+  "airline:behavior": {
+    "question_back": 398,
+    "terse_ack": 1149,
+    "new_request": 980,
+    "answer_exact": 692,
+    "close": 559,
+    "over_answer": 1118,
+    "partial_or_unknown": 50,
+    "pushback": 54
+  },
+  "airline:agent_act": {
+    "inform": 1449,
+    "ask_info": 1535,
+    "offer_options": 646,
+    "confirm": 334,
+    "wrap_up": 610,
+    "greeting": 193,
+    "other": 127,
+    "problem": 106
+  },
+  "retail": {
+    "abcd_train": 6000
+  },
+  "retail:split": {
+    "train": 5413,
+    "heldout": 587
+  },
+  "retail:behavior": {
+    "new_request": 1032,
+    "close": 919,
+    "pushback": 168,
+    "terse_ack": 1356,
+    "answer_exact": 1556,
+    "partial_or_unknown": 155,
+    "question_back": 224,
+    "over_answer": 590
+  },
+  "retail:agent_act": {
+    "greeting": 1099,
+    "wrap_up": 1034,
+    "inform": 1061,
+    "ask_info": 2204,
+    "other": 163,
+    "offer_options": 154,
+    "confirm": 146,
+    "problem": 139
+  },
+  "telecom": {
+    "realusersim_technology_it": 592,
+    "sgd_services": 3408
+  },
+  "telecom:split": {
+    "train": 3619,
+    "heldout": 381
+  },
+  "telecom:behavior": {
+    "new_request": 984,
+    "terse_ack": 1016,
+    "question_back": 596,
+    "over_answer": 416,
+    "pushback": 135,
+    "partial_or_unknown": 16,
+    "answer_exact": 524,
+    "close": 313
+  },
+  "telecom:agent_act": {
+    "inform": 1861,
+    "ask_info": 704,
+    "problem": 54,
+    "greeting": 7,
+    "offer_options": 434,
+    "confirm": 655,
+    "wrap_up": 275,
+    "other": 10
+  },
+  "n_rows": 15000,
+  "n_conversations": 12634
+}
