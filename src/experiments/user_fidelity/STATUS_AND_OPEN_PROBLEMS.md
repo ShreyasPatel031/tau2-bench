@@ -1,5 +1,7 @@
 # Human-indistinguishable user simulation: status, what was tried, where it's stuck
 
+> **Next-phase execution plan & code audit (2026-11-29): see [PUBLICATION_ROADMAP_AND_AUDIT.md](PUBLICATION_ROADMAP_AND_AUDIT.md)** for the root-cause diagnosis of `v7`/`REWRITE_V6`, `Steerer`, and `CalibratedUserSimulator`, plus the `tau2-bench`-first Phases 0–4 roadmap and Checkpoint 1 gate.
+
 Written 2026-11-29 for whoever picks this up next. The repo is
 `ShreyasPatel031/tau2-bench`, branch `feature/calibrated-user-simulator`.
 Everything referenced below is committed there or in

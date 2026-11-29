@@ -1,6 +1,8 @@
 # Handoff: Calibrated & Model-Invariant User Simulation (`tau2-bench`)
 
-> **Latest status (2026-11-29): see [STATUS_AND_OPEN_PROBLEMS.md](STATUS_AND_OPEN_PROBLEMS.md)** for the indistinguishability work (closed and open models), what was tried, and where it is stuck.
+> **Latest status & publication roadmap (2026-11-29):**
+> - **[PUBLICATION_ROADMAP_AND_AUDIT.md](PUBLICATION_ROADMAP_AND_AUDIT.md)** — Full code/results audit of `21dc516`, `tau2-bench`-first architectural plan (Phases 0–4 across `airline`, `retail`, and dual-control `telecom`), anti-Goodhart human-floor criteria, and Checkpoint 1 instructions.
+> - **[STATUS_AND_OPEN_PROBLEMS.md](STATUS_AND_OPEN_PROBLEMS.md)** — Indistinguishability experiment log (closed and open models), what was tried, and where it got stuck.
 
 
 **Branch:** `feature/calibrated-user-simulator`  
