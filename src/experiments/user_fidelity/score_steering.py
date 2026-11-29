@@ -22,6 +22,53 @@ from experiments.user_fidelity.run_indistinguishability import clean
 from experiments.user_fidelity.run_tau_usi_eval import stats
 
 
+CONSIST = """A simulated customer is role-playing this scenario:
+<scenario>{scenario}</scenario>
+
+The support agent just said: <agent>{agent}</agent>
+The customer replied: <reply>{reply}</reply>
+
+Does the reply state any fact (name, number, ID, address, order detail,
+situation) that contradicts the scenario or is invented beyond it? Leaving
+details out, being vague, or saying "I don't know" is fine.
+Return JSON: {{"wrong_or_invented_fact": true|false}}"""
+
+
+def consistency_rate(rows, inp) -> float:
+    from concurrent.futures import ThreadPoolExecutor
+
+    from experiments.user_fidelity import vertex_simple as vs
+
+    def one(r):
+        sys_msg = inp[r["context_id"]]["messages"][0]["content"]
+        scen = sys_msg.split("<scenario>")[-1].split("</scenario>")[0][-2000:]
+        out = vs.chat(
+            "gemini-2.5-flash",
+            [
+                {
+                    "role": "user",
+                    "content": CONSIST.format(
+                        scenario=scen, agent=r["agent"][:600], reply=r["sim"][:600]
+                    ),
+                }
+            ],
+            temperature=0.0,
+            max_tokens=40,
+        )
+        try:
+            return bool(
+                json.loads(out[out.index("{") : out.rindex("}") + 1])[
+                    "wrong_or_invented_fact"
+                ]
+            )
+        except (ValueError, KeyError):
+            return None
+
+    with ThreadPoolExecutor(32) as pool:
+        res = [x for x in pool.map(one, rows) if x is not None]
+    return round(100 * sum(res) / max(1, len(res)), 1)
+
+
 def cv_acc(rows, fn, k=5, seed=0) -> float:
     idx = list(range(len(rows)))
     random.Random(seed).shuffle(idx)
@@ -42,6 +89,7 @@ def main() -> None:
     ap.add_argument("--set", default="abcd_tune")
     ap.add_argument("--limit", type=int, default=150)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--consistency", action="store_true")
     args = ap.parse_args()
     inp = {json.loads(x)["id"]: json.loads(x) for x in open(args.inputs) if x.strip()}
     results = {}
@@ -75,6 +123,7 @@ def main() -> None:
                 ),
                 3,
             ),
+            "wrong_fact_pct": consistency_rate(rows, inp) if args.consistency else None,
             "sim_stats": stats([r["sim"] for r in rows]),
         }
         results[p.stem] = res

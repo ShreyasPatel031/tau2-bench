@@ -224,5 +224,102 @@
    "tauusi_eval"
   ],
   "batch_size": 8
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L12_a0.2",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 16,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    12
+   ],
+   "alpha": 0.2
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L12_a0.3",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 16,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    12
+   ],
+   "alpha": 0.3
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L16_a0.3",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 16,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    16
+   ],
+   "alpha": 0.3
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L20_a0.2",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 16,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    20
+   ],
+   "alpha": 0.2
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L20_a0.3",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 16,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    20
+   ],
+   "alpha": 0.3
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L16+24_a0.15",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 16,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    16,
+    24
+   ],
+   "alpha": 0.15
+  }
  }
 ]
