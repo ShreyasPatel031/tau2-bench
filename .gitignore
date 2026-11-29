@@ -232,3 +232,4 @@ src/experiments/user_fidelity/results/calibrated_ablation/runs/
 # TAU-USI-derived text (CC-BY-NC, no redistribution without terms): keep out of git; aggregates only
 src/experiments/user_fidelity/results/tau_usi_eval/generations/
 src/experiments/user_fidelity/results/tau_usi_eval/pairs_*.jsonl
+src/experiments/user_fidelity/results/v7_behavior/generations/
