@@ -63,15 +63,21 @@ def train_eval(model_name, tr_texts, tr_y, te_texts, epochs, lr, bs, max_len, se
         opt, max_lr=lr, total_steps=steps, pct_start=0.1
     )
     model.train()
-    for _ in range(epochs):
+    for ep in range(epochs):
+        losses = []
         for enc, y in batches(tr_texts, tr_y, True):
             with torch.autocast("cuda", enabled=False):
                 loss = model(**enc, labels=y).loss
+            losses.append(float(loss))
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
             sched.step()
             opt.zero_grad()
+        print(
+            f"  epoch {ep} mean loss {np.nanmean(losses):.4f} nan={int(np.isnan(losses).sum())}",
+            flush=True,
+        )
     model.eval()
     probs = []
     with torch.no_grad():
@@ -81,7 +87,12 @@ def train_eval(model_name, tr_texts, tr_y, te_texts, epochs, lr, bs, max_len, se
             probs.extend(torch.softmax(logits, -1)[:, 1].cpu().tolist())
     del model
     torch.cuda.empty_cache()
-    return np.array(probs)
+    probs = np.array(probs)
+    if np.isnan(probs).any():
+        print(
+            f"  WARNING {int(np.isnan(probs).sum())} NaN probs; set to 0.5", flush=True
+        )
+    return np.nan_to_num(probs, nan=0.5)
 
 
 def run_variant(rows, args):
@@ -146,7 +157,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", type=Path, required=True)
     ap.add_argument("--variants", nargs="+", required=True)
-    ap.add_argument("--model", default="microsoft/deberta-v3-base")
+    ap.add_argument("--model", default="FacebookAI/roberta-base")
     ap.add_argument("--epochs", type=int, default=4)
     ap.add_argument("--lr", type=float, default=3e-5)
     ap.add_argument("--bs", type=int, default=16)
