@@ -1,48 +1,69 @@
-"""Calibrated, model-invariant half-duplex user simulator.
+"""Human-calibrated half-duplex user simulator for tau2 (all three domains).
 
-`CalibratedUserSimulator` keeps the stock `UserSimulator` contract (same prompt,
-same scenario, same tools, same control tokens) and adds three optional layers
-that target the state-conditional Human-vs-Sim gaps measured in
-`src/experiments/user_fidelity/`:
+`CalibratedUserSimulator` keeps the stock `UserSimulator` contract (same
+guideline scaffold, tools, and control tokens) and adds two independent layers,
+which together form the 2x2 (Behavior x Style) design:
 
-1. **Dialogue-State Controller** (`controller`): classifies the latest agent
-   turn (opening, single/multi question, confirmation, tool result, agent error
-   or refusal, floor grant) and injects a short, ephemeral turn directive into
-   the scenario-aware generation. Directives are never stored in the history.
-2. **Scenario-Blind Realizer** (`realizer`): rewrites the scenario-aware draft
-   into human surface style *without* seeing the scenario, so style priors can
-   not leak unrevealed scenario details. Tool calls and control tokens bypass
-   the realizer untouched.
-3. **Best-of-k Anchor Reranker** (`rerank_k`): proposes `k` candidates and
-   keeps the one closest to delexicalized human anchor turns (and farthest from
-   default-simulator anchors) under any configured embedding model. Guards
-   reject candidates that drop or invent entities, change control tokens, or
-   slip into the assistant role; the draft is the fallback.
+**Behavior: `ScenarioSlotLedger`** (`ledger=True`)
+  The scenario is parsed once per conversation into goals, identity/lookup
+  slots, constraints, unknowns and conditional rules. Each turn a small
+  controller call reads the agent's message (act, which slots it asked for,
+  goal status) and *code* decides what the user does and which slots the
+  drafting LLM is allowed to see:
+    * opening: only the opening problem (no IDs unless over-answer is sampled)
+    * multi-question pacing: all requested slots with probability
+      `multi_q_full_rate`, otherwise a strict subset (the rest are held until
+      re-asked)
+    * asked for something the scenario does not provide -> partial/unknown
+    * all goals resolved (or refused after one pushback) -> close, no
+      checklist hunting
+  Slots that are not exposed are simply absent from the prompt (information
+  gating instead of prompt pleading). Per-turn state lives in the system
+  prompt; no message is appended after the flipped history, so user tool
+  calling (telecom) is untouched.
 
-Configuration is passed through `--user-llm-args` under the `calibration` key,
-e.g. `--user-llm-args '{"calibration": {"preset": "A"}}'`, or through the
-`TAU2_CALIBRATED_USER_CONFIG` environment variable (JSON). Presets:
+**Style: `ConversationPersona`** (`persona=True`)
+  One real customer conversation is sampled per simulated conversation from the
+  matching domain of the permissive 3-domain calibration bank
+  (`data/calibration_3domain`, 0% TAU-USI). Its capitalization, terminal
+  punctuation, I/i and warmth are held for the whole conversation. Drafts are
+  re-realized with phrasing exemplars retrieved by `(domain, agent act,
+  scheduled behavior)` and behavior-specific length bounds, then checked:
+  every exposed slot value used by the draft must survive, hidden slot values
+  and new identifiers must not appear.
 
-* ``A``: controller + realizer, ``k=1``
-* ``B``: no controller, no realizer, ``k`` sampled full drafts reranked
-* ``C``: controller + realizer, ``k`` realizations reranked (default)
-* ``controller_only``: controller alone (cheapest; one LLM call per turn)
+Tool calls bypass realization. After a user tool result (telecom) the reply is
+a short first-person status report (`tool_observation`).
+
+Presets (`--user-llm-args '{"calibration": {"preset": "full"}}'` or the
+`TAU2_CALIBRATED_USER_CONFIG` env var):
+  off     stock behavior (identical prompt and single call)
+  style   persona realization only        ("human-adjacent" control arm)
+  ledger  slot-ledger behavior only       (unstyled behavior arm)
+  full    ledger + persona                (default)
 """
 
 from __future__ import annotations
 
+import gzip
+import hashlib
 import json
 import os
+import random
 import re
 import threading
-from dataclasses import asdict, dataclass, field
+from collections import Counter, defaultdict
+from dataclasses import asdict, dataclass
 from functools import lru_cache
-from typing import Any, Literal, Optional, Sequence
+from pathlib import Path
+from typing import Any, Optional
 
 from loguru import logger
+from pydantic import BaseModel, Field
 
 from tau2.data_model.message import (
     AssistantMessage,
+    Message,
     MultiToolMessage,
     SystemMessage,
     ToolCall,
@@ -51,55 +72,91 @@ from tau2.data_model.message import (
 )
 from tau2.data_model.persona import PersonaConfig
 from tau2.environment.tool import Tool
-from tau2.user.user_simulator import UserSimulator
+from tau2.user.user_simulator import UserSimulator, build_user_system_prompt
 from tau2.user.user_simulator_base import (
     OUT_OF_SCOPE,
     STOP,
     TRANSFER,
     UserState,
     ValidUserInputMessage,
+    is_valid_user_history_message,
 )
 from tau2.utils.llm_utils import generate
+from tau2.utils.utils import DATA_DIR
 
 CONFIG_ENV_VAR = "TAU2_CALIBRATED_USER_CONFIG"
 CONTROL_TOKENS = (STOP, TRANSFER, OUT_OF_SCOPE)
+BANK_PATH = DATA_DIR / "calibration_3domain" / "bank.jsonl.gz"
 
-DialogueStateLabel = Literal[
-    "opening",
-    "tool_result",
-    "agent_error",
-    "floor_grant",
-    "confirmation",
-    "multi_question",
-    "single_question",
-    "statement",
-]
+AGENT_ACTS = (
+    "greeting",
+    "ask_info",
+    "offer_options",
+    "confirm",
+    "inform",
+    "problem",
+    "wrap_up",
+    "other",
+)
+
+BEHAVIORS: dict[str, str] = {
+    "opening": "Say what you need in one natural message, naming the concrete thing it is about. Do not give IDs, account details or secondary requirements yet.",
+    "answer_exact": "Answer exactly what the agent asked, using only the details listed under 'You can share now'. Nothing more.",
+    "over_answer": "Answer what was asked and also add one related detail from 'You can share now' in the same message.",
+    "partial_or_unknown": "You cannot fully answer: give only what is listed under 'You can share now' (if anything) and say plainly that you don't have / don't know / don't remember the rest.",
+    "lookup_friction": "Say you need a moment to find that (you don't have it in front of you). Do not give it yet.",
+    "question_back": "Ask the agent one question about what they just said, the options, or what happens next.",
+    "pushback": "Push back once: say you disagree or are not satisfied, or ask them to check again.",
+    "terse_ack": "Reply with a very short acknowledgement, yes/no, or a one-word choice.",
+    "new_request": "Bring up your next goal (see 'What you want now').",
+    "close": "Everything you needed has been dealt with. End the conversation now, briefly, the way your guidelines say to end it.",
+    "tool_observation": "You just did something on your device. Tell the agent in your own words, briefly and casually, what you now see. Do not paste the raw result.",
+}
+
+# Fallback P(behavior | agent act) if the calibration bank is unavailable.
+_FALLBACK_BEHAVIOR = {
+    "ask_info": {
+        "answer_exact": 6,
+        "over_answer": 2,
+        "terse_ack": 1,
+        "question_back": 1,
+    },
+    "offer_options": {"terse_ack": 5, "answer_exact": 3, "question_back": 2},
+    "confirm": {"terse_ack": 7, "answer_exact": 2, "question_back": 1},
+    "inform": {"terse_ack": 5, "new_request": 3, "question_back": 2},
+    "problem": {"pushback": 3, "question_back": 3, "terse_ack": 3, "new_request": 1},
+    "wrap_up": {"close": 6, "new_request": 4},
+    "greeting": {"opening": 1},
+    "other": {"terse_ack": 5, "answer_exact": 3, "question_back": 2},
+}
+
 
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
 
 PRESETS: dict[str, dict[str, Any]] = {
-    "A": {"controller": True, "realizer": True, "rerank_k": 1},
-    "B": {"controller": False, "realizer": False, "rerank_k": 4},
-    "C": {"controller": True, "realizer": True, "rerank_k": 4},
-    "controller_only": {"controller": True, "realizer": False, "rerank_k": 1},
-    "off": {"controller": False, "realizer": False, "rerank_k": 1},
+    "off": {"ledger": False, "persona": False},
+    "style": {"ledger": False, "persona": True},
+    "ledger": {"ledger": True, "persona": False},
+    "full": {"ledger": True, "persona": True},
 }
 
 
 @dataclass
 class CalibrationConfig:
-    """Knobs for the three calibration layers."""
-
-    preset: str = "C"
-    controller: bool = True
-    realizer: bool = True
-    rerank_k: int = 4
-    embedding_model: str = "local/char-ngram-256"
-    realizer_llm: Optional[str] = None
-    realizer_temperature: float = 0.9
-    anchor_top_n: int = 5
+    preset: str = "full"
+    ledger: bool = True
+    persona: bool = True
+    # Probability of answering all k>=2 questions asked at once. Human rate; an
+    # aggregate statistic only (no text), configurable.
+    multi_q_full_rate: float = 0.63
+    # Probability of one "let me find it" turn before giving a long code.
+    lookup_friction: float = 0.08
+    # Cap on how often an opening volunteers one identity slot.
+    opening_over_answer_rate: float = 0.09
+    realize_tries: int = 2
+    seed: int = 0
     record_trace: bool = True
 
     @classmethod
@@ -122,171 +179,303 @@ class CalibrationConfig:
         unknown = set(values) - set(cls.__dataclass_fields__)
         if unknown:
             raise ValueError(f"Unknown calibration options: {sorted(unknown)}")
-        cfg = cls(**values)
-        cfg.rerank_k = max(1, int(cfg.rerank_k))
-        return cfg
+        return cls(**values)
 
 
 # ---------------------------------------------------------------------------
-# Layer 1: Dialogue-State Controller
+# State
 # ---------------------------------------------------------------------------
 
-_FLOOR_GRANT_RE = re.compile(
-    r"\b(anything else|is there (anything|something) else|something else i can"
-    r"|else (can|may) i (help|assist)|other (questions|requests|concerns)"
-    r"|help you with (anything|something) (else|more)|all set\?)",
-    re.I,
-)
-_ERROR_RE = re.compile(
-    r"\b(unable to|not able to|i can(no|')t|cannot|could not|couldn't|not allowed"
-    r"|not eligible|against (our )?policy|unfortunately|i'?m sorry, but|error"
-    r"|not found|doesn't (exist|match)|does not (exist|match)|failed)\b",
-    re.I,
-)
-_CONFIRM_RE = re.compile(
-    r"\b(confirm|shall i|should i|do you want me to|would you like me to|proceed"
-    r"|is that (correct|right|ok)|are you sure|yes or no|go ahead)\b",
-    re.I,
-)
-_TOOL_ERROR_RE = re.compile(r"\b(error|exception|invalid|not found|failed)\b", re.I)
+
+class LedgerSlot(BaseModel):
+    id: str
+    name: str
+    value: str
+    kind: str = "identity"  # identity | constraint
+    goal: Optional[str] = None
+    revealed: bool = False
+    held: bool = False
+    friction_done: bool = False
+
+
+class LedgerGoal(BaseModel):
+    id: str
+    summary: str
+    status: str = "pending"  # pending | active | resolved | refused
+    pushed_back: bool = False
+
+
+class ScenarioSlotLedger(BaseModel):
+    domain: str = "retail"
+    opening_problem: str = ""
+    persona_notes: str = ""
+    goals: list[LedgerGoal] = Field(default_factory=list)
+    slots: list[LedgerSlot] = Field(default_factory=list)
+    unknown: list[str] = Field(default_factory=list)
+    rules: list[str] = Field(default_factory=list)
+
+    def slot(self, sid: str) -> Optional[LedgerSlot]:
+        return next((s for s in self.slots if s.id == sid), None)
+
+    def active_goal(self) -> Optional[LedgerGoal]:
+        for g in self.goals:
+            if g.status == "active":
+                return g
+        return next((g for g in self.goals if g.status == "pending"), None)
+
+    def all_done(self) -> bool:
+        return bool(self.goals) and all(
+            g.status in ("resolved", "refused") for g in self.goals
+        )
+
+
+class ConversationPersona(BaseModel):
+    source_conv: str = ""
+    starts_upper: float = 0.7
+    ends_punct: float = 0.35
+    cap_I: float = 0.85
+    polite: float = 0.2
+    median_words: int = 7
+
+
+class CalibratedUserState(UserState):
+    ledger: Optional[ScenarioSlotLedger] = None
+    # Style-only arm: scenario parsed only to guard slot retention (no gating).
+    guard: Optional[ScenarioSlotLedger] = None
+    persona: Optional[ConversationPersona] = None
+    turn: int = 0
+    seed: int = 0
+
+
+class TurnPlan(BaseModel):
+    agent_act: str = "other"
+    behavior: str = "answer_exact"
+    expose: list[str] = Field(default_factory=list)
+    n_requested: int = 0
+    note: str = ""
+
+
+# ---------------------------------------------------------------------------
+# Calibration bank (permissive corpora only)
+# ---------------------------------------------------------------------------
+
+
+class CalibrationBank:
+    """Train split of `data/calibration_3domain` indexed for the simulator."""
+
+    def __init__(self, path: Path = BANK_PATH):
+        self.rows: list[dict] = []
+        self.cells: dict[tuple[str, str, str], list[int]] = defaultdict(list)
+        self.by_domain_behavior: dict[tuple[str, str], list[int]] = defaultdict(list)
+        self.behavior_counts: dict[tuple[str, str], Counter] = defaultdict(Counter)
+        self.personas: dict[str, list[dict]] = defaultdict(list)
+        if not path.exists():
+            logger.warning(f"Calibration bank not found at {path}; using fallbacks")
+            return
+        seen_conv: set[str] = set()
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            for line in f:
+                r = json.loads(line)
+                if r.get("split") != "train":
+                    continue
+                i = len(self.rows)
+                row = {
+                    "domain": r["domain"],
+                    "act": r.get("agent_act", "other"),
+                    "behavior": r.get("behavior", "answer_exact"),
+                    "agent": r["agent"][:240],
+                    "human": r["human"],
+                    "words": len(r["human"].split()),
+                }
+                self.rows.append(row)
+                self.cells[(row["domain"], row["act"], row["behavior"])].append(i)
+                self.by_domain_behavior[(row["domain"], row["behavior"])].append(i)
+                self.behavior_counts[(row["domain"], row["act"])][row["behavior"]] += 1
+                p = r.get("persona") or {}
+                if r["conv_id"] not in seen_conv and p.get("n_turns", 0) >= 3:
+                    seen_conv.add(r["conv_id"])
+                    self.personas[r["domain"]].append(
+                        {"source_conv": r["conv_id"], **p}
+                    )
+
+    def behavior_dist(self, domain: str, act: str) -> dict[str, int]:
+        c = self.behavior_counts.get((domain, act))
+        if c and sum(c.values()) >= 20:
+            return dict(c)
+        return dict(_FALLBACK_BEHAVIOR.get(act, _FALLBACK_BEHAVIOR["other"]))
+
+    def sample_persona(self, domain: str, rng: random.Random) -> ConversationPersona:
+        pool = self.personas.get(domain) or [
+            p for v in self.personas.values() for p in v
+        ]
+        if not pool:
+            return ConversationPersona()
+        p = rng.choice(pool)
+        return ConversationPersona(
+            source_conv=p["source_conv"],
+            starts_upper=p.get("starts_upper", 0.7),
+            ends_punct=p.get("ends_punct", 0.35),
+            cap_I=p.get("cap_I", 0.85),
+            polite=p.get("polite", 0.2),
+            median_words=int(p.get("median_words", 7)),
+        )
+
+    def exemplars(
+        self,
+        domain: str,
+        act: str,
+        behavior: str,
+        agent_text: str,
+        k: int,
+        rng: random.Random,
+    ) -> list[dict]:
+        idx = self.cells.get((domain, act, behavior)) or self.by_domain_behavior.get(
+            (domain, behavior), []
+        )
+        if not idx:
+            return []
+        q = set(re.findall(r"[a-z']+", agent_text.lower()))
+        scored = []
+        for i in idx if len(idx) <= 400 else rng.sample(idx, 400):
+            t = set(re.findall(r"[a-z']+", self.rows[i]["agent"].lower()))
+            scored.append((len(q & t) / (len(q | t) or 1), i))
+        scored.sort(reverse=True)
+        top = [i for _, i in scored[: k * 3]]
+        return [self.rows[i] for i in rng.sample(top, min(k, len(top)))]
+
+    def length_bounds(self, domain: str, behavior: str) -> tuple[int, int]:
+        idx = self.by_domain_behavior.get((domain, behavior), [])
+        if len(idx) < 20:
+            return (1, 30)
+        w = sorted(self.rows[i]["words"] for i in idx)
+        return (max(1, w[int(0.1 * len(w))]), max(3, w[int(0.9 * len(w))]))
+
+
+_BANK: Optional[CalibrationBank] = None
+_BANK_LOCK = threading.Lock()
+
+
+def get_bank() -> CalibrationBank:
+    global _BANK
+    with _BANK_LOCK:
+        if _BANK is None:
+            _BANK = CalibrationBank()
+        return _BANK
+
+
+# ---------------------------------------------------------------------------
+# Prompts
+# ---------------------------------------------------------------------------
+
+LEDGER_PROMPT = """Turn a customer role-play scenario into a structured ledger.
+
+<scenario>
+{scenario}
+</scenario>
+
+Return JSON with these keys:
+- "domain": "airline", "retail" or "telecom" (best guess)
+- "opening_problem": one sentence in second person saying what the customer
+  wants first, naming the concrete thing (e.g. "You want to change your flight
+  from BOS to SFO"). No names, IDs, emails or secondary requirements.
+- "persona_notes": personality or manner notes from the scenario ("" if none)
+- "goals": ordered list of {{"id": "g1", "summary": "..."}}, one per distinct
+  thing the customer wants done or wants to find out
+- "slots": list of {{"id": "s1", "name": "...", "value": "...", "kind":
+  "identity"|"constraint", "goal": "g1"|null}}
+  * identity: facts the agent may ask for to look things up or verify the
+    customer (name, user id, email, zip, address, phone, order / reservation /
+    confirmation numbers, payment method)
+  * constraint: requirements or preferences attached to a goal (dates, cabin,
+    item options, limits, what to do if X is not possible)
+  Copy every value exactly as written in the scenario. One fact per slot.
+- "unknown": list of things the scenario says the customer does not know or
+  does not remember
+- "rules": list of conditional behavior instructions ("If the agent says X,
+  do Y", things to insist on, when to ask for a transfer, when to stop)
+Every fact in the scenario must end up in exactly one of these fields."""
+
+CONTROLLER_PROMPT = """You track a customer-service chat for the customer side.
+
+Customer's goals:
+{goals}
+
+Facts the customer has (id: name):
+{slots}
+
+Things the customer does NOT know: {unknown}
+
+Recent conversation (most recent last):
+{history}
+
+Agent's latest message:
+<agent>{agent}</agent>
+
+Return JSON:
+- "agent_act": one of greeting (opens / asks how to help), ask_info (asks the
+  customer for specific information), offer_options (lists choices), confirm
+  (asks the customer to confirm or approve), inform (gives information or a
+  result, no question), problem (reports an error, refusal or limitation),
+  wrap_up (asks if there is anything else / says goodbye), other
+- "requested": ids of the facts above the agent is asking for right now ([] if none)
+- "requested_missing": true if the agent asks for something the customer does
+  not have (not in the facts list, or listed as not known)
+- "n_questions": how many separate things the agent asks for in this message
+- "goal_status": {{"<goal id>": "pending"|"active"|"resolved"|"refused"}} for
+  every goal, judged from the whole conversation (resolved = the agent
+  completed it or answered it; refused = the agent said it cannot be done)"""
+
+REALIZE_PROMPT = """Rewrite a customer's chat message so it reads the way this
+particular real customer types. You only see the agent's last message and the
+draft.
+
+How this customer writes: {persona}
+
+Real customers replying at similar moments (phrasing reference only, do not
+copy their content):
+{examples}
+
+Agent's last message:
+<agent>{agent}</agent>
+
+Draft (this is WHAT to say; keep its meaning, keep it {behavior_hint}, and keep
+every name, number, ID, email and specific requirement exactly):
+<draft>{draft}</draft>
+
+Write the message in {lo}-{hi} words. Output only the message."""
+
+_BEHAVIOR_HINT = {
+    "question_back": "a question",
+    "pushback": "a disagreement or complaint",
+    "partial_or_unknown": "an admission that you don't have or know something",
+    "lookup_friction": "a request for a moment to find something",
+    "terse_ack": "very short",
+    "close": "a brief ending",
+    "tool_observation": "a casual first-person report of what you see",
+}
+
 _ROLE_INVERSION_RE = re.compile(
     r"\b(how (can|may) i (help|assist) you|is there anything else i can"
     r"|let me know if you need (any(thing)? )?(further|more|other) (help|assistance)"
     r"|i'?m here to help|happy to assist you)\b",
     re.I,
 )
-
-_DIRECTIVES: dict[str, str] = {
-    "opening": (
-        "This is your first message. Say what you need in one or two short "
-        "sentences, the way a real customer starts a chat. Do not list every "
-        "detail from your instructions up front; give details when asked."
-    ),
-    "tool_result": (
-        "You just saw the result of an action you took. Tell the agent what you "
-        "see in your own words, briefly. Do not paste the raw output."
-    ),
-    "agent_error": (
-        "The agent hit a problem or refused. React like a real person: keep it "
-        "short, and either ask what your options are, push back once if your "
-        "instructions support it, or move to your next goal. Do not invent new "
-        "facts to get around the problem."
-    ),
-    "floor_grant": (
-        "The agent is offering to wrap up. If everything your instructions ask "
-        "for has been handled (or cannot be), end the conversation now as your "
-        "instructions describe. Do not invent extra requests, re-verify details "
-        "already confirmed, or ask for summaries. If a goal is still open, raise "
-        "only that goal."
-    ),
-    "confirmation": (
-        "The agent wants a yes/no or a confirmation. Answer it directly and "
-        "briefly, consistent with your instructions. Do not restate details the "
-        "agent already has."
-    ),
-    "multi_question": (
-        "The agent asked several things at once. Answer the ones you can from "
-        "your instructions, briefly; real customers often answer only the main "
-        "ones. Never make up information you were not given."
-    ),
-    "single_question": (
-        "Answer only what the agent asked, briefly. Do not volunteer other "
-        "details from your instructions until they are needed."
-    ),
-    "statement": (
-        "Reply briefly and naturally. Only say something changed if a result you "
-        "actually observed shows it."
-    ),
-}
-
-_ALWAYS_DIRECTIVE = (
-    "You are the customer, not the agent: never offer help or speak like a "
-    "support representative."
+_ENTITY_RE = re.compile(
+    r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|#?[A-Za-z]*\d[A-Za-z0-9_]{2,}|\d{3,}"
+)
+_STOPWORDS = set(
+    "the a an to of and or in on for with is are was be i you my your it this that at as by from "
+    "not no yes do does did have has had want need would like can could will if then than".split()
 )
 
 
-@dataclass
-class TurnDirective:
-    state: DialogueStateLabel
-    text: str
-    num_agent_questions: int = 0
-
-
-def _count_questions(text: str) -> int:
-    return len(re.findall(r"\?", text or ""))
-
-
-def classify_dialogue_state(messages: Sequence[Any]) -> DialogueStateLabel:
-    """Classify the conversation state from the latest non-user message."""
-    has_user_turn = any(isinstance(m, UserMessage) for m in messages)
-    if not has_user_turn:
-        return "opening"
-    last = messages[-1] if messages else None
-    if isinstance(last, ToolMessage):
-        return "tool_result"
-    if not isinstance(last, AssistantMessage) or not last.content:
-        return "statement"
-    text = last.content
-    if _FLOOR_GRANT_RE.search(text):
-        return "floor_grant"
-    if _ERROR_RE.search(text):
-        return "agent_error"
-    n_q = _count_questions(text)
-    if _CONFIRM_RE.search(text) and n_q <= 1:
-        return "confirmation"
-    if n_q >= 2:
-        return "multi_question"
-    if n_q == 1:
-        return "single_question"
-    return "statement"
-
-
-def build_turn_directive(messages: Sequence[Any]) -> TurnDirective:
-    state = classify_dialogue_state(messages)
-    last = messages[-1] if messages else None
-    n_q = (
-        _count_questions(last.content)
-        if isinstance(last, AssistantMessage) and last.content
-        else 0
-    )
-    text = f"{_DIRECTIVES[state]} {_ALWAYS_DIRECTIVE}"
-    if state == "tool_result" and isinstance(last, ToolMessage):
-        if _TOOL_ERROR_RE.search(last.content or ""):
-            text += " The action seems to have failed; say so plainly."
-    return TurnDirective(state=state, text=text, num_agent_questions=n_q)
-
-
-# ---------------------------------------------------------------------------
-# Layer 2: Scenario-Blind Realizer
-# ---------------------------------------------------------------------------
-
-REALIZER_SYSTEM_PROMPT = """
-You rewrite a customer's chat message so it reads like a real person typed it
-to a customer-service chat. You do not know anything about the customer beyond
-the draft.
-
-Rules:
-- Keep the meaning, every fact, name, number, ID, email, date and amount exactly
-  as written in the draft. Do not add any new fact, request, or detail.
-- Keep the same intent: if the draft answers, answer; if it asks, ask.
-- Real customers usually type short messages (often under 15 words), often skip
-  greetings and sign-offs, rarely say "thank you" on every turn, rarely use em
-  dashes, sometimes start in lowercase or skip final punctuation.
-- Never sound like a support agent and never offer help.
-- Write the way people chat, in casual sentences, not as notes, labels
-  ("user ID: ...") or bullet points.
-- Vary the wording between versions.
-
-Return only JSON: {{"variants": ["...", "..."]}} with exactly {k} variant(s).
-""".strip()
-
-REALIZER_USER_TEMPLATE = """
-Agent's last message:
-<agent>{agent}</agent>
-
-Customer draft reply:
-<draft>{draft}</draft>
-""".strip()
+def _json_obj(text: Optional[str]) -> dict:
+    if not text:
+        return {}
+    try:
+        return json.loads(text[text.index("{") : text.rindex("}") + 1])
+    except (ValueError, json.JSONDecodeError):
+        return {}
 
 
 def split_control_tokens(text: str) -> tuple[str, list[str]]:
@@ -297,135 +486,210 @@ def split_control_tokens(text: str) -> tuple[str, list[str]]:
     return re.sub(r"\s+", " ", body).strip(), tokens
 
 
-def _parse_variants(raw: Optional[str], k: int) -> list[str]:
-    if not raw:
-        return []
-    m = re.search(r"\{.*\}", raw, re.S)
-    if m:
-        try:
-            data = json.loads(m.group(0))
-            variants = data.get("variants") if isinstance(data, dict) else None
-            if isinstance(variants, list):
-                return [str(v).strip() for v in variants if str(v).strip()][:k]
-        except json.JSONDecodeError:
-            pass
-    return []
+def _norm(s: str) -> str:
+    return re.sub(r"[^a-z0-9@._]+", " ", s.lower()).strip()
 
 
-# ---------------------------------------------------------------------------
-# Guards
-# ---------------------------------------------------------------------------
+def value_in_text(value: str, text: str) -> bool:
+    """True if a slot value is (semantically) present in text.
 
-_ENTITY_RE = re.compile(
-    r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"  # emails
-    r"|#?[A-Z0-9]*\d[A-Z0-9]{2,}"  # IDs / codes / numbers with letters
-    r"|\$?\d[\d,]*(?:\.\d+)?"  # numbers / amounts
-)
+    Exact normalized containment, or every significant token of the value
+    (digits, or words of 4+ letters that are not stopwords) present.
+    """
+    v, t = _norm(value), _norm(text)
+    if not v:
+        return False
+    if v in t:
+        return True
+    toks = [
+        w
+        for w in v.split()
+        if (any(c.isdigit() for c in w) or len(w) >= 4) and w not in _STOPWORDS
+    ]
+    if not toks:
+        return False
+    tset = set(t.split())
+    return all(w in tset for w in toks)
 
 
 def extract_entities(text: str) -> set[str]:
-    out: set[str] = set()
-    for tok in _ENTITY_RE.findall(text or ""):
-        norm = tok.lower().lstrip("#$").replace(",", "").rstrip(".")
-        if norm:
-            out.add(norm)
-    return out
+    return {m.lower().lstrip("#").rstrip(".") for m in _ENTITY_RE.findall(text or "")}
 
 
 def check_candidate(
     candidate: str,
-    draft_body: str,
+    draft: str,
+    ledger: Optional[ScenarioSlotLedger],
+    exposed: set[str],
     context_text: str,
+    gated: bool = True,
 ) -> Optional[str]:
-    """Return a rejection reason, or `None` if the candidate is acceptable."""
+    """Return a rejection reason, or None if the realization is acceptable.
+
+    Semantic slot retention: every ledger slot (identity or constraint) whose
+    value the draft uses must still be present. Hidden slot values and
+    identifiers that appear in neither the draft nor the conversation are
+    rejected.
+    """
     if not candidate.strip():
         return "empty"
     if any(t in candidate for t in CONTROL_TOKENS):
         return "control_token_in_body"
     if _ROLE_INVERSION_RE.search(candidate):
         return "role_inversion"
-    draft_ents = extract_entities(draft_body)
-    cand_ents = extract_entities(candidate)
-    if draft_ents - cand_ents:
+    if ledger is not None:
+        for s in ledger.slots:
+            in_draft = value_in_text(s.value, draft)
+            if in_draft and not value_in_text(s.value, candidate):
+                return f"dropped_slot:{s.id}"
+            if (
+                gated
+                and not in_draft
+                and s.id not in exposed
+                and not s.revealed
+                and s.kind == "identity"
+                and value_in_text(s.value, candidate)
+            ):
+                return f"leaked_slot:{s.id}"
+    d_ents = extract_entities(draft)
+    c_ents = extract_entities(candidate)
+    if d_ents - c_ents:
         return "dropped_entity"
-    allowed = draft_ents | extract_entities(context_text)
-    if cand_ents - allowed:
+    if c_ents - d_ents - extract_entities(context_text):
         return "invented_entity"
     return None
 
 
+def slot_retention(
+    draft: str, final: str, ledger: Optional[ScenarioSlotLedger]
+) -> tuple[int, int]:
+    """(#slot values used by the draft that survive in final, #used by draft)."""
+    if ledger is None:
+        return (0, 0)
+    used = [s for s in ledger.slots if value_in_text(s.value, draft)]
+    return (sum(value_in_text(s.value, final) for s in used), len(used))
+
+
+def apply_persona_surface(
+    text: str, persona: ConversationPersona, rng: random.Random
+) -> str:
+    """Deterministic surface habits held for the whole conversation."""
+    if not text:
+        return text
+
+    def lock(p: float) -> bool:
+        p = 0.0 if p < 0.2 else 1.0 if p > 0.8 else p
+        return rng.random() < p
+
+    out = text
+    first = out.split()[0] if out.split() else ""
+    if first.isalpha() and not (first.isupper() and len(first) > 1) and first != "I":
+        out = (out[0].upper() if lock(persona.starts_upper) else out[0].lower()) + out[
+            1:
+        ]
+    if lock(persona.cap_I):
+        out = re.sub(r"\bi\b(?=[ '’]|$)", "I", out)
+    else:
+        out = re.sub(r"\bI\b(?=[ '’]|$)", "i", out)
+    if out[-1:] in ".":
+        if not lock(persona.ends_punct):
+            out = out.rstrip(".")
+    elif out[-1:] not in ".!?" and lock(persona.ends_punct):
+        out += "."
+    return out
+
+
+def describe_persona(p: ConversationPersona) -> str:
+    bits = [
+        "usually starts messages with a capital letter"
+        if p.starts_upper > 0.6
+        else "usually starts messages in lowercase",
+        "ends messages with punctuation"
+        if p.ends_punct > 0.6
+        else "usually leaves off the final period",
+        "writes 'I' capitalized" if p.cap_I > 0.6 else "writes 'i' in lowercase",
+        "is polite and says thanks"
+        if p.polite > 0.4
+        else "is matter-of-fact and rarely adds pleasantries",
+        f"typical message is about {max(1, p.median_words)} words",
+    ]
+    return "; ".join(bits) + "."
+
+
 # ---------------------------------------------------------------------------
-# Layer 3: Best-of-k Anchor Reranker
+# Ledger construction (cached per scenario text)
 # ---------------------------------------------------------------------------
 
-
-@lru_cache(maxsize=1)
-def _load_anchor_texts() -> tuple[tuple[str, ...], tuple[str, ...]]:
-    """Return `(human_anchor_pairs, sim_anchor_pairs)` from the shipped bundle.
-
-    `anchors_128` holds 64 human turns (ABCD train + RealUserSim non-test
-    profiles) followed by 64 default-simulator turns; `reference_turn_pairs`
-    adds more license-clean human pairs. No TAU-USI text is used.
-    """
-    from tau2.metrics.user_fidelity import REFERENCE_FILE_PATH
-
-    with open(REFERENCE_FILE_PATH, "r", encoding="utf-8") as f:
-        bundle = json.load(f)
-    anchors = list(bundle.get("anchors_128", []))
-    half = len(anchors) // 2
-    human = anchors[:half]
-    for pairs in bundle.get("reference_turn_pairs", {}).values():
-        human.extend(pairs)
-    return tuple(human), tuple(anchors[half:])
+_LEDGER_CACHE: dict[str, dict] = {}
+_LEDGER_LOCK = threading.Lock()
 
 
-class AnchorReranker:
-    """Score candidate turns by human-anchor density in any embedding space."""
-
-    def __init__(self, embedding_model: str, top_n: int = 5):
-        from tau2.metrics.user_fidelity import EmbeddingProvider
-
-        self.provider = EmbeddingProvider(embedding_model)
-        self.top_n = top_n
-        self._lock = threading.Lock()
-        human, sim = _load_anchor_texts()
-        self._human = self.provider.embed(list(human))
-        self._sim = self.provider.embed(list(sim))
-
-    @staticmethod
-    def format_pair(agent_text: str, user_text: str) -> str:
-        from tau2.metrics.user_fidelity import delexicalize_text
-
-        agent = delexicalize_text(agent_text) or "<START>"
-        return f"Agent: {agent}\nUser: {delexicalize_text(user_text)}"
-
-    def _density(self, vecs, bank) -> list[float]:
-        import numpy as np
-
-        sims = vecs @ bank.T
-        n = min(self.top_n, bank.shape[0])
-        return np.sort(sims, axis=1)[:, -n:].mean(axis=1).tolist()
-
-    def score(self, agent_text: str, candidates: Sequence[str]) -> list[float]:
-        pairs = [self.format_pair(agent_text, c) for c in candidates]
-        with self._lock:
-            vecs = self.provider.embed(pairs)
-        human = self._density(vecs, self._human)
-        sim = self._density(vecs, self._sim)
-        return [h - s for h, s in zip(human, sim)]
+def _guess_domain(text: str) -> str:
+    m = re.search(r"Domain:\s*(\w+)", text or "")
+    if m and m.group(1).lower() in ("airline", "retail", "telecom"):
+        return m.group(1).lower()
+    low = (text or "").lower()
+    if any(w in low for w in ("flight", "reservation", "airline", "cabin")):
+        return "airline"
+    if any(
+        w in low
+        for w in ("mobile data", "roaming", "sim card", "mms", "phone plan", "apn")
+    ):
+        return "telecom"
+    return "retail"
 
 
-_RERANKERS: dict[tuple[str, int], AnchorReranker] = {}
-_RERANKERS_LOCK = threading.Lock()
-
-
-def get_reranker(embedding_model: str, top_n: int) -> AnchorReranker:
-    """One shared reranker per embedding model (anchors are embedded once)."""
-    key = (embedding_model, top_n)
-    with _RERANKERS_LOCK:
-        if key not in _RERANKERS:
-            _RERANKERS[key] = AnchorReranker(embedding_model, top_n=top_n)
-        return _RERANKERS[key]
+def build_ledger(scenario: str, llm: str, llm_args: dict) -> ScenarioSlotLedger:
+    key = hashlib.md5((llm + "\n" + (scenario or "")).encode()).hexdigest()
+    with _LEDGER_LOCK:
+        cached = _LEDGER_CACHE.get(key)
+    if cached is None:
+        args = {k: v for k, v in llm_args.items() if k not in ("temperature",)}
+        reply = generate(
+            model=llm,
+            messages=[
+                UserMessage(
+                    role="user", content=LEDGER_PROMPT.format(scenario=scenario)
+                )
+            ],
+            call_name="calibrated_user_ledger",
+            temperature=0.0,
+            **args,
+        )
+        cached = _json_obj(reply.content)
+        with _LEDGER_LOCK:
+            _LEDGER_CACHE[key] = cached
+    try:
+        goals = [
+            LedgerGoal(id=str(g["id"]), summary=str(g["summary"]))
+            for g in cached.get("goals", [])
+        ]
+        slots = [
+            LedgerSlot(
+                id=str(s["id"]),
+                name=str(s["name"]),
+                value=str(s["value"]),
+                kind="constraint" if s.get("kind") == "constraint" else "identity",
+                goal=s.get("goal"),
+            )
+            for s in cached.get("slots", [])
+            if str(s.get("value", "")).strip()
+        ]
+        dom = cached.get("domain")
+        return ScenarioSlotLedger(
+            domain=dom
+            if dom in ("airline", "retail", "telecom")
+            else _guess_domain(scenario),
+            opening_problem=str(cached.get("opening_problem", "")),
+            persona_notes=str(cached.get("persona_notes", "")),
+            goals=goals,
+            slots=slots,
+            unknown=[str(u) for u in cached.get("unknown", [])],
+            rules=[str(r) for r in cached.get("rules", [])],
+        )
+    except (KeyError, TypeError, ValueError) as e:
+        logger.warning(f"Ledger parse failed ({e}); falling back to ungated scenario")
+        return ScenarioSlotLedger(domain=_guess_domain(scenario))
 
 
 # ---------------------------------------------------------------------------
@@ -435,14 +699,18 @@ def get_reranker(embedding_model: str, top_n: int) -> AnchorReranker:
 
 @dataclass
 class TurnTrace:
-    state: Optional[str] = None
-    directive: Optional[str] = None
+    turn: int = 0
+    agent_act: Optional[str] = None
+    behavior: Optional[str] = None
+    exposed: Optional[list] = None
+    n_requested: int = 0
     draft: Optional[str] = None
-    candidates: list[str] = field(default_factory=list)
-    rejected: dict[str, str] = field(default_factory=dict)
-    scores: list[float] = field(default_factory=list)
-    chosen: Optional[str] = None
-    fallback_to_draft: bool = False
+    final: Optional[str] = None
+    realized: bool = False
+    reject_reasons: Optional[list] = None
+    slots_used: int = 0
+    slots_kept: int = 0
+    persona: Optional[str] = None
 
 
 def _sum_cost(*costs: Optional[float]) -> Optional[float]:
@@ -450,8 +718,8 @@ def _sum_cost(*costs: Optional[float]) -> Optional[float]:
     return sum(vals) if vals else None
 
 
-class CalibratedUserSimulator(UserSimulator[UserState]):
-    """`UserSimulator` with state control, blind realization and anchor reranking."""
+class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
+    """`UserSimulator` with slot-ledger behavior gating and a persistent persona."""
 
     def __init__(
         self,
@@ -479,17 +747,49 @@ class CalibratedUserSimulator(UserSimulator[UserState]):
             persona_config=persona_config,
             global_guidelines_override=global_guidelines_override,
         )
-        self._reranker: Optional[AnchorReranker] = None
 
-    # -- helpers -----------------------------------------------------------
+    # -- state ---------------------------------------------------------------
 
-    @property
-    def reranker(self) -> AnchorReranker:
-        if self._reranker is None:
-            self._reranker = get_reranker(
-                self.calibration.embedding_model, self.calibration.anchor_top_n
+    def get_init_state(
+        self, message_history: Optional[list[Message]] = None
+    ) -> CalibratedUserState:
+        message_history = list(message_history or [])
+        assert all(is_valid_user_history_message(m) for m in message_history), (
+            "Invalid user message history. User messages must be of type UserMessage, AssistantMessage, or ToolMessage to User."
+        )
+        cfg = self.calibration
+        seed = cfg.seed + int(self.llm_args.get("seed") or 0)
+        conv_seed = int(
+            hashlib.md5(f"{seed}:{self.instructions}".encode()).hexdigest()[:8], 16
+        )
+        state = CalibratedUserState(
+            system_messages=[SystemMessage(role="system", content=self.system_prompt)],
+            messages=message_history,
+            seed=conv_seed,
+        )
+        rng = random.Random(conv_seed)
+        domain = _guess_domain(self.instructions or "")
+        if cfg.ledger:
+            state.ledger = build_ledger(
+                self.instructions or "", self.llm, self.llm_args
             )
-        return self._reranker
+            domain = state.ledger.domain
+            # Teacher-forced histories: mark what earlier user turns already gave.
+            prior = " ".join(
+                m.content or "" for m in message_history if isinstance(m, UserMessage)
+            )
+            for s in state.ledger.slots:
+                if prior and value_in_text(s.value, prior):
+                    s.revealed = True
+        if cfg.persona:
+            if state.ledger is None:
+                state.guard = build_ledger(
+                    self.instructions or "", self.llm, self.llm_args
+                )
+                domain = state.guard.domain
+            state.persona = get_bank().sample_persona(domain, rng)
+        state.turn = sum(isinstance(m, UserMessage) for m in message_history)
+        return state
 
     @staticmethod
     def _ingest(message: ValidUserInputMessage, state: UserState) -> None:
@@ -510,154 +810,394 @@ class CalibratedUserSimulator(UserSimulator[UserState]):
         return ""
 
     @staticmethod
-    def _context_text(state: UserState, instructions: Optional[str]) -> str:
-        parts = [instructions or ""]
-        parts.extend(getattr(m, "content", None) or "" for m in state.messages)
-        return "\n".join(parts)
+    def _history_text(state: UserState, n: int = 8) -> str:
+        lines = []
+        for m in state.messages[-n:]:
+            if isinstance(m, UserMessage) and m.content:
+                lines.append(f"Customer: {m.content[:300]}")
+            elif isinstance(m, AssistantMessage) and m.content:
+                lines.append(f"Agent: {m.content[:300]}")
+            elif isinstance(m, ToolMessage):
+                lines.append(f"(customer's device shows: {(m.content or '')[:200]})")
+        return "\n".join(lines) or "(start of conversation)"
 
-    def _planner_messages(
-        self, state: UserState, directive: Optional[TurnDirective]
-    ) -> list:
-        messages = state.system_messages + state.flip_roles()
-        if directive is not None:
-            messages = messages + [
-                SystemMessage(
-                    role="system",
-                    content=f"<turn_guidance>{directive.text}</turn_guidance>",
-                )
-            ]
-        return messages
+    def _llm(self, messages: list, call_name: str, **overrides) -> AssistantMessage:
+        args = {**self.llm_args, **overrides}
+        return generate(model=self.llm, messages=messages, call_name=call_name, **args)
 
-    def _plan(self, state: UserState, directive, **extra) -> AssistantMessage:
-        return generate(
-            model=self.llm,
-            messages=self._planner_messages(state, directive),
-            tools=self.tools,
-            call_name="calibrated_user_planner",
-            **{**self.llm_args, **extra},
-        )
+    # -- behavior layer ------------------------------------------------------
 
-    def _realize(self, agent_text: str, draft_body: str, k: int):
-        llm = self.calibration.realizer_llm or self.llm
-        args = {
-            key: v for key, v in self.llm_args.items() if key not in {"temperature"}
-        }
-        args["temperature"] = self.calibration.realizer_temperature
-        reply = generate(
-            model=llm,
-            messages=[
-                SystemMessage(
-                    role="system", content=REALIZER_SYSTEM_PROMPT.format(k=k)
-                ),
+    def _control(
+        self, state: CalibratedUserState, agent_text: str
+    ) -> tuple[dict, Optional[float]]:
+        led = state.ledger
+        reply = self._llm(
+            [
                 UserMessage(
                     role="user",
-                    content=REALIZER_USER_TEMPLATE.format(
-                        agent=agent_text or "(conversation start)", draft=draft_body
+                    content=CONTROLLER_PROMPT.format(
+                        goals="\n".join(f"- {g.id}: {g.summary}" for g in led.goals)
+                        or "(none listed)",
+                        slots="\n".join(f"- {s.id}: {s.name}" for s in led.slots)
+                        or "(none)",
+                        unknown="; ".join(led.unknown) or "(nothing listed)",
+                        history=self._history_text(state),
+                        agent=agent_text[:1500],
                     ),
-                ),
+                )
             ],
-            call_name="calibrated_user_realizer",
-            **args,
+            "calibrated_user_controller",
+            temperature=0.0,
         )
-        return _parse_variants(reply.content, k), reply
+        return _json_obj(reply.content), reply.cost
 
-    def _select(
+    def _plan(
+        self, state: CalibratedUserState, ctrl: dict, rng: random.Random
+    ) -> TurnPlan:
+        cfg, led = self.calibration, state.ledger
+        last = state.messages[-1] if state.messages else None
+        act = ctrl.get("agent_act") if ctrl.get("agent_act") in AGENT_ACTS else "other"
+        for gid, st in (ctrl.get("goal_status") or {}).items():
+            g = next((g for g in led.goals if g.id == gid), None)
+            if g and st in ("pending", "active", "resolved", "refused"):
+                g.status = st
+
+        if isinstance(last, ToolMessage):
+            return TurnPlan(agent_act="tool_result", behavior="tool_observation")
+
+        if state.turn == 0 and not any(
+            isinstance(m, UserMessage) for m in state.messages
+        ):
+            plan = TurnPlan(agent_act="greeting", behavior="opening")
+            ident = [s for s in led.slots if s.kind == "identity"]
+            if ident and rng.random() < cfg.opening_over_answer_rate:
+                plan.behavior, plan.expose = "over_answer", [rng.choice(ident).id]
+            g = led.active_goal()
+            if g:
+                g.status = "active"
+            return plan
+
+        requested = [s for s in (led.slot(i) for i in ctrl.get("requested") or []) if s]
+        missing = bool(ctrl.get("requested_missing"))
+        plan = TurnPlan(agent_act=act, n_requested=len(requested) + int(missing))
+
+        if requested or missing:
+            # Slots held from an earlier multi-question turn come out when re-asked.
+            if len(requested) >= 2 and not any(s.held for s in requested):
+                if rng.random() >= cfg.multi_q_full_rate:
+                    keep = rng.randint(1, len(requested) - 1)
+                    rng.shuffle(requested)
+                    for s in requested[keep:]:
+                        s.held = True
+                    requested = requested[:keep]
+                    plan.note = "partial_multi_question"
+            long_code = [
+                s
+                for s in requested
+                if not s.friction_done
+                and not s.revealed
+                and len(re.sub(r"\W", "", s.value)) >= 8
+                and any(c.isdigit() for c in s.value)
+            ]
+            if long_code and rng.random() < cfg.lookup_friction:
+                long_code[0].friction_done = True
+                plan.behavior = "lookup_friction"
+                return plan
+            plan.expose = [s.id for s in requested]
+            if missing:
+                plan.behavior = "partial_or_unknown"
+                if not requested:
+                    fallback = [
+                        s for s in led.slots if s.kind == "identity" and not s.revealed
+                    ]
+                    if fallback:
+                        plan.expose = [fallback[0].id]
+            else:
+                plan.behavior = (
+                    "over_answer"
+                    if plan.note == "" and rng.random() < 0.1
+                    else "answer_exact"
+                )
+            for s in requested:
+                s.held = False
+            return plan
+
+        # No information requested: sample what a person does at this moment.
+        dist = dict(get_bank().behavior_dist(led.domain, act))
+        pending = [g for g in led.goals if g.status in ("pending", "active")]
+        nxt = next((g for g in led.goals if g.status == "pending"), None)
+        refused = [g for g in led.goals if g.status == "refused" and not g.pushed_back]
+        for b in (
+            "opening",
+            "partial_or_unknown",
+            "lookup_friction",
+            "tool_observation",
+            "over_answer",
+            "answer_exact",
+        ):
+            dist.pop(b, None)
+        if act == "ask_info":
+            dist = {"answer_exact": 6, "question_back": 1, "terse_ack": 1}
+        if not nxt:
+            dist.pop("new_request", None)
+        if not refused:
+            dist.pop("pushback", None)
+        if pending:
+            dist.pop("close", None)
+        if led.all_done() or (not led.goals and act == "wrap_up"):
+            plan.behavior = "pushback" if refused and rng.random() < 0.5 else "close"
+        elif act == "wrap_up" and nxt:
+            plan.behavior = "new_request"
+        elif not dist:
+            plan.behavior = "terse_ack"
+        else:
+            plan.behavior = rng.choices(list(dist), weights=list(dist.values()))[0]
+        if plan.behavior == "pushback":
+            for g in refused:
+                g.pushed_back = True
+        if plan.behavior == "new_request" and nxt:
+            nxt.status = "active"
+        return plan
+
+    def _scenario_view(self, state: CalibratedUserState, plan: TurnPlan) -> str:
+        """The gated scenario the drafting LLM sees this turn."""
+        led = state.ledger
+        exposed = set(plan.expose)
+        lines = []
+        if led.persona_notes:
+            lines.append(f"About you: {led.persona_notes}")
+        active = led.active_goal()
+        if plan.behavior == "opening" or not led.goals:
+            lines.append(f"What you want now: {led.opening_problem}")
+        elif active:
+            lines.append(f"What you want now: {active.summary}")
+        done = [g.summary for g in led.goals if g.status == "resolved"]
+        if done:
+            lines.append("Already dealt with: " + "; ".join(done))
+        later = [g for g in led.goals if g.status == "pending" and g is not active]
+        if later and plan.behavior != "opening":
+            lines.append(f"You also have {len(later)} more thing(s) to bring up later.")
+        cons = [
+            s
+            for s in led.slots
+            if s.kind == "constraint"
+            and plan.behavior != "opening"
+            and (active is None or s.goal in (None, active.id))
+        ]
+        if cons:
+            lines.append(
+                "Your requirements for this (bring one up only when the agent asks or proposes something that conflicts with it):\n"
+                + "\n".join(f"\t- {s.name}: {s.value}" for s in cons)
+            )
+        told = [s for s in led.slots if s.revealed and s.id not in exposed]
+        if told:
+            lines.append(
+                "You already told the agent:\n"
+                + "\n".join(f"\t- {s.name}: {s.value}" for s in told)
+            )
+        share = [s for s in led.slots if s.id in exposed]
+        lines.append(
+            "You can share now:\n"
+            + (
+                "\n".join(f"\t- {s.name}: {s.value}" for s in share)
+                if share
+                else "\t(nothing new)"
+            )
+        )
+        if led.unknown:
+            lines.append("You do not know / remember: " + "; ".join(led.unknown))
+        if led.rules:
+            lines.append(
+                "Rules you follow:\n" + "\n".join(f"\t- {r}" for r in led.rules)
+            )
+        lines.append(
+            "Any other detail about yourself is not in front of you right now; if asked for it, say you would have to check."
+        )
+        lines.append(f"\nTHIS TURN: {BEHAVIORS[plan.behavior]}")
+        return "\n".join(lines)
+
+    def _draft_system_prompt(
+        self, state: CalibratedUserState, plan: Optional[TurnPlan]
+    ) -> str:
+        if (
+            plan is None
+            or state.ledger is None
+            or not (state.ledger.goals or state.ledger.slots)
+        ):
+            return self.system_prompt  # ungated (style-only arm or ledger fallback)
+        return build_user_system_prompt(
+            self._scenario_view(state, plan),
+            persona_config=self.persona_config,
+            mode=self.simulation_mode,
+            guidelines=self.global_simulation_guidelines,
+        )
+
+    # -- style layer ---------------------------------------------------------
+
+    def _realize(
         self,
+        state: CalibratedUserState,
+        plan: Optional[TurnPlan],
         agent_text: str,
         draft_body: str,
-        candidates: list[str],
-        context: str,
+        rng: random.Random,
         trace: TurnTrace,
-    ) -> str:
-        valid: list[str] = []
-        for c in candidates:
-            reason = check_candidate(c, draft_body, context)
-            if reason:
-                trace.rejected[c] = reason
-            else:
-                valid.append(c)
-        if not valid:
-            trace.fallback_to_draft = True
-            return draft_body
-        if len(valid) == 1:
-            return valid[0]
-        try:
-            scores = self.reranker.score(agent_text, valid)
-        except Exception as e:  # embedding backend unavailable: keep first valid
-            logger.warning(f"Anchor reranker unavailable ({e}); using first candidate")
-            return valid[0]
-        trace.scores = scores
-        return valid[max(range(len(valid)), key=lambda i: scores[i])]
+    ) -> tuple[str, list[Optional[float]]]:
+        persona, bank = state.persona, get_bank()
+        led_any = state.ledger or state.guard
+        domain = led_any.domain if led_any else _guess_domain(self.instructions or "")
+        behavior = plan.behavior if plan else "answer_exact"
+        act = plan.agent_act if plan else "other"
+        lo, hi = bank.length_bounds(
+            domain,
+            behavior
+            if behavior
+            in ("question_back", "pushback", "partial_or_unknown", "terse_ack", "close")
+            else "answer_exact",
+        )
+        n_draft = len(draft_body.split())
+        hi = (
+            max(hi, min(n_draft, hi * 2))
+            if behavior in ("answer_exact", "over_answer", "opening", "new_request")
+            else hi
+        )
+        exposed = set(plan.expose) if plan else set()
+        context = (
+            (self.instructions or "")
+            + " "
+            + " ".join(getattr(m, "content", None) or "" for m in state.messages)
+        )
+        costs: list[Optional[float]] = []
+        reasons: list[str] = []
+        for _ in range(self.calibration.realize_tries):
+            ex = bank.exemplars(
+                domain,
+                act,
+                behavior if behavior in BEHAVIORS else "answer_exact",
+                agent_text,
+                5,
+                rng,
+            )
+            examples = "\n".join(f"- {e['human'][:200]!r}" for e in ex) or "- (none)"
+            reply = self._llm(
+                [
+                    UserMessage(
+                        role="user",
+                        content=REALIZE_PROMPT.format(
+                            persona=describe_persona(persona),
+                            examples=examples,
+                            agent=agent_text[:600] or "(conversation start)",
+                            draft=draft_body[:900],
+                            behavior_hint=_BEHAVIOR_HINT.get(
+                                behavior, "the same kind of reply"
+                            ),
+                            lo=lo,
+                            hi=max(lo + 1, hi),
+                        ),
+                    )
+                ],
+                "calibrated_user_realizer",
+                temperature=0.9,
+            )
+            costs.append(reply.cost)
+            cand = re.sub(r"\s+", " ", (reply.content or "")).strip().strip("\"'")
+            reason = check_candidate(
+                cand,
+                draft_body,
+                state.ledger or state.guard,
+                exposed,
+                context,
+                gated=state.ledger is not None,
+            )
+            if reason is None and behavior == "question_back" and "?" not in cand:
+                reason = "lost_question"
+            if reason is None and len(cand.split()) > 2 * max(hi, n_draft) + 4:
+                reason = "too_long"
+            if reason is None:
+                trace.realized = True
+                trace.reject_reasons = reasons or None
+                return apply_persona_surface(cand, persona, rng), costs
+            reasons.append(reason)
+        trace.reject_reasons = reasons
+        return apply_persona_surface(draft_body, persona, rng), costs
 
     # -- main entry ----------------------------------------------------------
 
     def _generate_next_message(
-        self, message: ValidUserInputMessage, state: UserState
+        self, message: ValidUserInputMessage, state: CalibratedUserState
     ) -> UserMessage:
         if isinstance(message, AssistantMessage) and message.is_audio:
             raise ValueError("CalibratedUserSimulator is text-only.")
         self._ingest(message, state)
         cfg = self.calibration
-        trace = TurnTrace()
+        if not (cfg.ledger or cfg.persona):
+            return self._stock_turn(state)
 
-        directive = build_turn_directive(state.messages) if cfg.controller else None
-        if directive is not None:
-            trace.state, trace.directive = directive.state, directive.text
-
+        rng = random.Random(f"{state.seed}:{state.turn}")
+        trace = TurnTrace(turn=state.turn)
         agent_text = self._last_agent_text(state)
-        context = self._context_text(state, self.instructions)
         costs: list[Optional[float]] = []
 
-        if not cfg.realizer and cfg.rerank_k > 1:
-            # Preset B: sample k full drafts; rerank text-only ones.
-            drafts = [self._plan(state, directive) for _ in range(cfg.rerank_k)]
-            costs.extend(d.cost for d in drafts)
-            tool_drafts = [d for d in drafts if d.tool_calls]
-            text_drafts = [d for d in drafts if not d.tool_calls and d.content]
-            if tool_drafts or not text_drafts:
-                planned = (tool_drafts or drafts)[0]
-            else:
-                bodies = [split_control_tokens(d.content)[0] for d in text_drafts]
-                trace.candidates = bodies
-                valid_idx = [
-                    i
-                    for i, b in enumerate(bodies)
-                    if not _ROLE_INVERSION_RE.search(b) and b
-                ]
-                pick = valid_idx[0] if valid_idx else 0
-                if len(valid_idx) > 1:
-                    try:
-                        scores = self.reranker.score(
-                            agent_text, [bodies[i] for i in valid_idx]
-                        )
-                        trace.scores = scores
-                        pick = valid_idx[
-                            max(range(len(scores)), key=scores.__getitem__)
-                        ]
-                    except Exception as e:
-                        logger.warning(f"Anchor reranker unavailable ({e})")
-                planned = text_drafts[pick]
-            content = planned.content
-            trace.draft = content
-        else:
-            planned = self._plan(state, directive)
-            costs.append(planned.cost)
-            content = planned.content
-            trace.draft = content
-            if cfg.realizer and not planned.tool_calls and content:
-                body, tokens = split_control_tokens(content)
-                if body:
-                    variants, reply = self._realize(agent_text, body, cfg.rerank_k)
-                    costs.append(reply.cost)
-                    trace.candidates = variants
-                    chosen = self._select(agent_text, body, variants, context, trace)
-                    content = " ".join([chosen, *tokens]).strip()
+        plan: Optional[TurnPlan] = None
+        if (
+            cfg.ledger
+            and state.ledger is not None
+            and (state.ledger.goals or state.ledger.slots)
+        ):
+            ctrl: dict = {}
+            first = state.turn == 0 and not any(
+                isinstance(m, UserMessage) for m in state.messages
+            )
+            if not first and not isinstance(state.messages[-1], ToolMessage):
+                ctrl, c = self._control(state, agent_text)
+                costs.append(c)
+            plan = self._plan(state, ctrl, rng)
+            trace.agent_act, trace.behavior = plan.agent_act, plan.behavior
+            trace.exposed, trace.n_requested = list(plan.expose), plan.n_requested
+        elif isinstance(state.messages[-1], ToolMessage):
+            plan = TurnPlan(agent_act="tool_result", behavior="tool_observation")
+            trace.behavior = plan.behavior
 
-        trace.chosen = content
+        # Per-turn state goes in the system prompt; nothing follows the history.
+        sys_msg = SystemMessage(
+            role="system", content=self._draft_system_prompt(state, plan)
+        )
+        planned = generate(
+            model=self.llm,
+            messages=[sys_msg] + state.flip_roles(),
+            tools=self.tools,
+            call_name="calibrated_user_draft",
+            **self.llm_args,
+        )
+        costs.append(planned.cost)
+        content = planned.content
+        trace.draft = content
+
+        if state.ledger is not None and plan is not None and content:
+            for s in state.ledger.slots:
+                if value_in_text(s.value, content):
+                    s.revealed = True
+
+        if (
+            cfg.persona
+            and state.persona is not None
+            and not planned.tool_calls
+            and content
+        ):
+            body, tokens = split_control_tokens(content)
+            if body:
+                final, rcosts = self._realize(state, plan, agent_text, body, rng, trace)
+                costs.extend(rcosts)
+                kept, used = slot_retention(body, final, state.ledger or state.guard)
+                trace.slots_used, trace.slots_kept = used, kept
+                content = " ".join([final, *tokens]).strip()
+            trace.persona = state.persona.source_conv
+
+        trace.final = content
+        state.turn += 1
         raw = dict(planned.raw_data or {}) if planned.raw_data else {}
         if cfg.record_trace:
-            raw["calibrated_user"] = {"config": asdict(cfg), "turn": asdict(trace)}
-
+            raw["calibrated_user"] = {"preset": cfg.preset, "turn": asdict(trace)}
         user_message = UserMessage(
             role="user",
             content=content,
@@ -673,3 +1213,39 @@ class CalibratedUserSimulator(UserSimulator[UserState]):
                 for tc in planned.tool_calls
             ]
         return user_message
+
+    def _stock_turn(self, state: CalibratedUserState) -> UserMessage:
+        """Preset `off`: byte-identical prompt and call to `UserSimulator`."""
+        reply = generate(
+            model=self.llm,
+            messages=state.system_messages + state.flip_roles(),
+            tools=self.tools,
+            call_name="user_simulator_response",
+            **self.llm_args,
+        )
+        msg = UserMessage(
+            role="user",
+            content=reply.content,
+            cost=reply.cost,
+            usage=reply.usage,
+            raw_data=reply.raw_data,
+        )
+        if reply.tool_calls is not None:
+            msg.tool_calls = [
+                ToolCall(
+                    id=tc.id, name=tc.name, arguments=tc.arguments, requestor="user"
+                )
+                for tc in reply.tool_calls
+            ]
+        return msg
+
+
+@lru_cache(maxsize=1)
+def bank_summary() -> dict:
+    """Small summary of the loaded calibration bank (for diagnostics)."""
+    b = get_bank()
+    return {
+        "rows": len(b.rows),
+        "personas": {d: len(v) for d, v in b.personas.items()},
+        "cells": len(b.cells),
+    }

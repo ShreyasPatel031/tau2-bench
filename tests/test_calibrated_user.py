@@ -3,291 +3,419 @@
 from __future__ import annotations
 
 import json
+import random
 
 import pytest
 
 import tau2.user.user_simulator_calibrated as cal
-from tau2.data_model.message import AssistantMessage, ToolCall, ToolMessage, UserMessage
+from tau2.data_model.message import (
+    AssistantMessage,
+    SystemMessage,
+    ToolCall,
+    ToolMessage,
+    UserMessage,
+)
 from tau2.registry import registry
 from tau2.user.user_simulator_calibrated import (
     CalibratedUserSimulator,
     CalibrationConfig,
-    build_turn_directive,
+    ConversationPersona,
+    LedgerSlot,
+    ScenarioSlotLedger,
+    apply_persona_surface,
     check_candidate,
-    classify_dialogue_state,
+    slot_retention,
     split_control_tokens,
+    value_in_text,
 )
 
-SCENARIO = "You are Jane, order #W2378156, zip 19122. Return the blue shirt."
+SCENARIO = (
+    "Instructions:\n\tDomain: airline\n\tReason for call:\n\t\tYou want to change your "
+    "flight to a window seat in economy with travel insurance.\n\tKnown info:\n\t\tYou are "
+    "Anya Garcia. Your user id is anya_garcia_5901.\n\tUnknown info:\n\t\tYou do not know "
+    "your reservation number."
+)
+LEDGER = {
+    "domain": "airline",
+    "opening_problem": "You want to change the seat on your flight.",
+    "persona_notes": "",
+    "goals": [
+        {
+            "id": "g1",
+            "summary": "change to a window seat in economy with travel insurance",
+        }
+    ],
+    "slots": [
+        {
+            "id": "s1",
+            "name": "name",
+            "value": "Anya Garcia",
+            "kind": "identity",
+            "goal": None,
+        },
+        {
+            "id": "s2",
+            "name": "user id",
+            "value": "anya_garcia_5901",
+            "kind": "identity",
+            "goal": None,
+        },
+        {
+            "id": "s3",
+            "name": "seat",
+            "value": "window seat",
+            "kind": "constraint",
+            "goal": "g1",
+        },
+        {
+            "id": "s4",
+            "name": "insurance",
+            "value": "travel insurance",
+            "kind": "constraint",
+            "goal": "g1",
+        },
+    ],
+    "unknown": ["reservation number"],
+    "rules": [],
+}
 
 
 class FakeLLM:
-    """Records calls and replays scripted replies by call_name."""
+    """Replays scripted replies by call_name and records every call."""
 
-    def __init__(self, planner_replies, realizer_replies=()):
-        self.planner = list(planner_replies)
-        self.realizer = list(realizer_replies)
+    def __init__(self, **scripts):
+        self.scripts = {k: list(v) for k, v in scripts.items()}
         self.calls: list[dict] = []
 
     def __call__(self, model, messages, tools=None, call_name=None, **kwargs):
         self.calls.append(
-            {"call_name": call_name, "messages": messages, "kwargs": kwargs}
+            {"call_name": call_name, "messages": messages, "tools": tools}
         )
-        queue = (
-            self.planner if call_name == "calibrated_user_planner" else self.realizer
-        )
-        reply = queue.pop(0)
+        reply = self.scripts[call_name].pop(0)
         if isinstance(reply, AssistantMessage):
             return reply
+        if isinstance(reply, dict):
+            reply = json.dumps(reply)
         return AssistantMessage(role="assistant", content=reply, cost=0.001)
+
+    def names(self):
+        return [c["call_name"] for c in self.calls]
 
 
 @pytest.fixture
 def fake(monkeypatch):
-    def install(planner, realizer=()):
-        f = FakeLLM(planner, realizer)
+    cal._LEDGER_CACHE.clear()
+
+    def install(**scripts):
+        f = FakeLLM(**scripts)
         monkeypatch.setattr(cal, "generate", f)
         return f
 
     return install
 
 
-def _user(**calibration) -> CalibratedUserSimulator:
-    return CalibratedUserSimulator(
-        llm="fake-model",
-        instructions=SCENARIO,
-        calibration={"embedding_model": "local/char-ngram-256", **calibration},
-    )
-
-
-def _agent(text: str) -> AssistantMessage:
+def _agent(text):
     return AssistantMessage(role="assistant", content=text)
 
 
-# -- controller ---------------------------------------------------------------
+def _sim(**calibration):
+    return CalibratedUserSimulator(
+        llm="fake", instructions=SCENARIO, calibration=calibration
+    )
 
 
-@pytest.mark.parametrize(
-    "history,expected",
-    [
-        ([_agent("Hi! How can I help?")], "opening"),
-        (
-            [
-                _agent("Hi"),
-                UserMessage(role="user", content="return"),
-                _agent("Done. Anything else I can help with?"),
-            ],
-            "floor_grant",
-        ),
-        (
-            [
-                _agent("Hi"),
-                UserMessage(role="user", content="x"),
-                _agent("Unfortunately I cannot refund that."),
-            ],
-            "agent_error",
-        ),
-        (
-            [
-                _agent("Hi"),
-                UserMessage(role="user", content="x"),
-                _agent("Shall I proceed with the return?"),
-            ],
-            "confirmation",
-        ),
-        (
-            [
-                _agent("Hi"),
-                UserMessage(role="user", content="x"),
-                _agent("What is your name? And your zip?"),
-            ],
-            "multi_question",
-        ),
-        (
-            [
-                _agent("Hi"),
-                UserMessage(role="user", content="x"),
-                _agent("What is your zip code?"),
-            ],
-            "single_question",
-        ),
-        (
-            [
-                _agent("Hi"),
-                UserMessage(role="user", content="x"),
-                ToolMessage(id="t", role="tool", content="ok", requestor="user"),
-            ],
-            "tool_result",
-        ),
-    ],
-)
-def test_classify_dialogue_state(history, expected):
-    assert classify_dialogue_state(history) == expected
+# -- pure helpers ---------------------------------------------------------------
 
 
-def test_tool_error_directive_mentions_failure():
-    history = [
-        _agent("Hi"),
-        UserMessage(role="user", content="x"),
-        ToolMessage(id="t", role="tool", content="Error: invalid", requestor="user"),
-    ]
-    assert "failed" in build_turn_directive(history).text
+def test_value_in_text_semantic():
+    assert value_in_text("travel insurance", "and i want Travel Insurance too")
+    assert value_in_text("anya_garcia_5901", "it's anya_garcia_5901")
+    assert not value_in_text("window seat", "an aisle seat please")
 
 
-# -- guards -----------------------------------------------------------------------
-
-
-def test_guard_rejects_dropped_and_invented_entities():
-    draft = "my order is #W2378156 and zip 19122"
-    assert check_candidate("order W2378156 zip 19122", draft, SCENARIO) is None
-    assert check_candidate("order W2378156", draft, SCENARIO) == "dropped_entity"
+def test_check_candidate_semantic_slots():
+    led = ScenarioSlotLedger(**LEDGER)
+    draft = "I'd like a window seat and travel insurance please"
     assert (
-        check_candidate("order W2378156 zip 19122, phone 5551234", draft, SCENARIO)
-        == "invented_entity"
+        check_candidate("window seat + travel insurance pls", draft, led, set(), "")
+        is None
+    )
+    # non-numeric constraints are guarded (the old regex-only guard missed these)
+    assert (
+        check_candidate("a window seat pls", draft, led, set(), "") == "dropped_slot:s4"
+    )
+    # hidden identity slot must not appear
+    assert (
+        check_candidate(
+            "window seat, travel insurance, id anya_garcia_5901", draft, led, set(), ""
+        )
+        == "leaked_slot:s2"
     )
     assert (
-        check_candidate("how can I help you today", "ok", SCENARIO) == "role_inversion"
+        check_candidate("how can I help you", "ok", led, set(), "") == "role_inversion"
     )
-    assert check_candidate("ok ###STOP###", "ok", SCENARIO) == "control_token_in_body"
+    assert slot_retention(draft, "window seat only", led) == (1, 2)
 
 
 def test_split_control_tokens():
-    assert split_control_tokens("thanks, bye ###STOP###") == (
-        "thanks, bye",
-        ["###STOP###"],
+    assert split_control_tokens("ok bye ###STOP###") == ("ok bye", ["###STOP###"])
+
+
+def test_persona_surface_is_locked():
+    p = ConversationPersona(starts_upper=0.0, ends_punct=0.0, cap_I=0.0)
+    out = apply_persona_surface("Yes I think that works.", p, random.Random(0))
+    assert out == "yes i think that works"
+    p = ConversationPersona(starts_upper=1.0, ends_punct=1.0, cap_I=1.0)
+    assert (
+        apply_persona_surface("yes i think so", p, random.Random(0))
+        == "Yes I think so."
     )
 
 
-# -- config -----------------------------------------------------------------------
-
-
-def test_config_presets_and_env(monkeypatch):
-    assert CalibrationConfig.resolve({"preset": "A"}).rerank_k == 1
-    assert CalibrationConfig.resolve({"preset": "B"}).realizer is False
-    monkeypatch.setenv(cal.CONFIG_ENV_VAR, json.dumps({"preset": "controller_only"}))
-    cfg = CalibrationConfig.resolve()
-    assert cfg.controller and not cfg.realizer
+def test_config_presets():
+    assert CalibrationConfig.resolve({"preset": "off"}).ledger is False
+    c = CalibrationConfig.resolve({"preset": "style"})
+    assert c.persona and not c.ledger
+    c = CalibrationConfig.resolve({"preset": "ledger"})
+    assert c.ledger and not c.persona
     with pytest.raises(ValueError):
         CalibrationConfig.resolve({"preset": "nope"})
     with pytest.raises(ValueError):
         CalibrationConfig.resolve({"bogus": 1})
 
 
-def test_calibration_popped_from_llm_args():
-    user = CalibratedUserSimulator(
-        llm="fake",
-        instructions=SCENARIO,
-        llm_args={"temperature": 0, "calibration": {"preset": "A"}},
-    )
-    assert "calibration" not in user.llm_args
-    assert user.calibration.preset == "A"
-
-
-def test_registered():
+def test_registered_and_llm_args_popped():
     assert (
         registry.get_user_constructor("calibrated_user_simulator")
         is CalibratedUserSimulator
     )
+    u = CalibratedUserSimulator(
+        llm="fake",
+        instructions=SCENARIO,
+        llm_args={"temperature": 0, "calibration": {"preset": "off"}},
+    )
+    assert "calibration" not in u.llm_args and u.calibration.preset == "off"
 
 
-# -- end-to-end turn behavior ------------------------------------------------------
+# -- preset off == stock ------------------------------------------------------------
 
 
-def test_preset_c_realizes_and_keeps_stop_token(fake):
+def test_off_is_stock_single_call(fake):
+    f = fake(user_simulator_response=["Hi, I need to change my seat."])
+    u = _sim(preset="off")
+    state = u.get_init_state()
+    msg, state = u.generate_next_message(_agent("Hi! How can I help?"), state)
+    assert msg.content == "Hi, I need to change my seat."
+    assert f.names() == ["user_simulator_response"]
+    msgs = f.calls[0]["messages"]
+    assert msgs[0].content == u.system_prompt and len(msgs) == 2
+
+
+# -- ledger behavior --------------------------------------------------------------------
+
+
+def test_opening_hides_identity_and_constraints(fake):
     f = fake(
-        planner=["Thank you so much for your help — that is everything! ###STOP###"],
-        realizer=[
-            json.dumps(
-                {
-                    "variants": [
-                        "thanks thats all",
-                        "ok great thanks",
-                        "how can I help you",
-                    ]
-                }
-            )
+        calibrated_user_ledger=[LEDGER],
+        calibrated_user_draft=["hi i need to change my seat"],
+    )
+    u = _sim(preset="ledger", opening_over_answer_rate=0.0)
+    state = u.get_init_state()
+    msg, state = u.generate_next_message(_agent("Hi! How can I help?"), state)
+    draft_call = f.calls[-1]
+    sys_prompt = draft_call["messages"][0].content
+    assert "change the seat on your flight" in sys_prompt
+    assert "anya_garcia_5901" not in sys_prompt and "travel insurance" not in sys_prompt
+    # per-turn state lives in the system prompt; nothing is appended after history
+    assert isinstance(draft_call["messages"][0], SystemMessage)
+    assert not any(isinstance(m, SystemMessage) for m in draft_call["messages"][1:])
+    assert msg.raw_data["calibrated_user"]["turn"]["behavior"] == "opening"
+
+
+def test_requested_slot_is_exposed_and_unknown_schedules_partial(fake):
+    ctrl1 = {
+        "agent_act": "ask_info",
+        "requested": ["s2"],
+        "requested_missing": False,
+        "n_questions": 1,
+        "goal_status": {"g1": "active"},
+    }
+    ctrl2 = {
+        "agent_act": "ask_info",
+        "requested": [],
+        "requested_missing": True,
+        "n_questions": 1,
+        "goal_status": {"g1": "active"},
+    }
+    f = fake(
+        calibrated_user_ledger=[LEDGER],
+        calibrated_user_controller=[ctrl1, ctrl2],
+        calibrated_user_draft=[
+            "hi i need to change my seat",
+            "anya_garcia_5901",
+            "i dont have it, name is Anya Garcia",
         ],
     )
-    user = _user(preset="C", rerank_k=3)
-    state = user.get_init_state()
-    msg, state = user.generate_next_message(
-        _agent("Done! Anything else I can help with?"), state
+    u = _sim(preset="ledger", opening_over_answer_rate=0.0, lookup_friction=0.0)
+    state = u.get_init_state()
+    _, state = u.generate_next_message(_agent("Hi! How can I help?"), state)
+    msg, state = u.generate_next_message(_agent("Can I have your user id?"), state)
+    sys_prompt = f.calls[-1]["messages"][0].content
+    assert "anya_garcia_5901" in sys_prompt.split("You can share now:")[1]
+    assert state.ledger.slot("s2").revealed
+    msg, state = u.generate_next_message(_agent("And your reservation number?"), state)
+    t = msg.raw_data["calibrated_user"]["turn"]
+    assert t["behavior"] == "partial_or_unknown"
+    assert t["exposed"] == ["s1"]  # at most one natural fallback
+
+
+def test_multi_question_pacing_holds_some_slots(fake):
+    ctrl = {
+        "agent_act": "ask_info",
+        "requested": ["s1", "s2"],
+        "requested_missing": False,
+        "n_questions": 2,
+        "goal_status": {"g1": "active"},
+    }
+    fake(
+        calibrated_user_ledger=[LEDGER],
+        calibrated_user_controller=[ctrl, ctrl],
+        calibrated_user_draft=["hi", "one of them", "the other"],
     )
-    assert msg.content.endswith("###STOP###")
-    assert "—" not in msg.content
-    assert user.is_stop(msg)
-    trace = msg.raw_data["calibrated_user"]["turn"]
-    assert trace["state"] == "opening" or trace["state"] == "floor_grant"
-    assert trace["rejected"] == {"how can I help you": "role_inversion"}
-    # Directive was sent to the planner but not stored in history.
-    planner_msgs = f.calls[0]["messages"]
-    assert "turn_guidance" in planner_msgs[-1].content
-    assert all("turn_guidance" not in (m.content or "") for m in state.messages)
-    # Realizer never sees the scenario.
-    realizer_text = " ".join(m.content for m in f.calls[1]["messages"])
-    assert "Jane" not in realizer_text and "blue shirt" not in realizer_text
+    u = _sim(
+        preset="ledger",
+        multi_q_full_rate=0.0,
+        opening_over_answer_rate=0.0,
+        lookup_friction=0.0,
+    )
+    state = u.get_init_state()
+    _, state = u.generate_next_message(_agent("Hi!"), state)
+    msg, state = u.generate_next_message(_agent("Name and user id?"), state)
+    first = msg.raw_data["calibrated_user"]["turn"]["exposed"]
+    assert len(first) == 1
+    assert sum(s.held for s in state.ledger.slots) == 1
+    msg, state = u.generate_next_message(
+        _agent("I still need both: name and user id?"), state
+    )
+    assert set(msg.raw_data["calibrated_user"]["turn"]["exposed"]) == {"s1", "s2"}
 
 
-def test_tool_calls_bypass_realizer(fake):
+def test_all_goals_resolved_closes_without_checklist(fake):
+    ctrl = {
+        "agent_act": "wrap_up",
+        "requested": [],
+        "requested_missing": False,
+        "n_questions": 0,
+        "goal_status": {"g1": "resolved"},
+    }
+    fake(
+        calibrated_user_ledger=[LEDGER],
+        calibrated_user_controller=[ctrl],
+        calibrated_user_draft=["hi", "thanks, bye ###STOP###"],
+    )
+    u = _sim(preset="ledger")
+    state = u.get_init_state()
+    _, state = u.generate_next_message(_agent("Hi!"), state)
+    msg, _ = u.generate_next_message(_agent("Done. Anything else?"), state)
+    assert msg.raw_data["calibrated_user"]["turn"]["behavior"] == "close"
+    assert u.is_stop(msg)
+
+
+# -- telecom tool path --------------------------------------------------------------------
+
+
+def test_tool_calls_bypass_realizer_and_tool_result_is_verbalized(fake):
     tool_reply = AssistantMessage(
         role="assistant",
         content=None,
         tool_calls=[ToolCall(id="c1", name="check_status_bar", arguments={})],
     )
-    f = fake(planner=[tool_reply])
-    user = _user(preset="C")
-    msg, _ = user.generate_next_message(
-        _agent("Please check your status bar."), user.get_init_state()
-    )
-    assert msg.tool_calls[0].requestor == "user"
-    assert [c["call_name"] for c in f.calls] == ["calibrated_user_planner"]
-
-
-def test_realizer_falls_back_to_draft_when_all_rejected(fake):
-    fake(
-        planner=["my zip is 19122"],
-        realizer=[json.dumps({"variants": ["zip is 90210", "no idea"]})],
-    )
-    user = _user(preset="A")
-    msg, _ = user.generate_next_message(
-        _agent("What is your zip code?"), user.get_init_state()
-    )
-    assert msg.content == "my zip is 19122"
-    assert msg.raw_data["calibrated_user"]["turn"]["fallback_to_draft"] is True
-
-
-def test_unparseable_realizer_output_falls_back(fake):
-    fake(planner=["yes please go ahead"], realizer=["not json at all"])
-    user = _user(preset="A")
-    msg, _ = user.generate_next_message(
-        _agent("Shall I proceed?"), user.get_init_state()
-    )
-    assert msg.content == "yes please go ahead"
-
-
-def test_preset_b_reranks_k_drafts(fake):
+    ctrl = {
+        "agent_act": "ask_info",
+        "requested": [],
+        "requested_missing": False,
+        "n_questions": 1,
+        "goal_status": {"g1": "active"},
+    }
     f = fake(
-        planner=[
-            "Hello! How can I help you today?",
-            "hi i want to return a shirt",
-            "Hi, I'd like to return an item.",
-        ]
+        calibrated_user_ledger=[LEDGER],
+        calibrated_user_controller=[ctrl],
+        calibrated_user_draft=[
+            "hi my data is not working",
+            tool_reply,
+            "it says airplane mode is on",
+        ],
+        calibrated_user_realizer=[
+            "hi my data isnt working",
+            "says airplane mode is on",
+        ],
     )
-    user = _user(preset="B", rerank_k=3)
-    msg, _ = user.generate_next_message(
-        _agent("Hi! How can I help?"), user.get_init_state()
+    u = _sim(preset="full", opening_over_answer_rate=0.0)
+    state = u.get_init_state()
+    _, state = u.generate_next_message(_agent("Hi!"), state)
+    msg, state = u.generate_next_message(_agent("Please check your status bar."), state)
+    assert msg.tool_calls[0].requestor == "user"
+    assert (
+        f.names().count("calibrated_user_realizer") == 1
+    )  # only the opening was realized
+    obs = ToolMessage(
+        id="c1", role="tool", content="Airplane mode: ON", requestor="user"
     )
-    assert msg.content != "Hello! How can I help you today?"
-    assert len(f.calls) == 3
-    assert len(msg.raw_data["calibrated_user"]["turn"]["scores"]) == 2
+    msg, state = u.generate_next_message(obs, state)
+    t = msg.raw_data["calibrated_user"]["turn"]
+    assert t["behavior"] == "tool_observation"
+    assert "calibrated_user_controller" not in f.names()[-2:]
 
 
-def test_off_preset_matches_single_call(fake):
-    f = fake(planner=["Hi, I need to return a shirt."])
-    user = _user(preset="off")
-    msg, _ = user.generate_next_message(
-        _agent("Hi! How can I help?"), user.get_init_state()
+# -- style layer -----------------------------------------------------------------------------
+
+
+def test_style_only_keeps_stock_prompt_and_guards_slots(fake):
+    f = fake(
+        calibrated_user_ledger=[LEDGER],
+        calibrated_user_draft=[
+            "I would like a window seat and travel insurance, please."
+        ],
+        calibrated_user_realizer=[
+            "window seat pls",
+            "window seat and travel insurance pls",
+        ],
     )
-    assert msg.content == "Hi, I need to return a shirt."
-    assert len(f.calls) == 1
-    assert all("turn_guidance" not in (m.content or "") for m in f.calls[0]["messages"])
+    u = _sim(preset="style")
+    state = u.get_init_state()
+    assert state.ledger is None and state.guard is not None
+    assert state.persona is not None
+    msg, _ = u.generate_next_message(_agent("What would you like?"), state)
+    assert f.calls[1]["messages"][0].content == u.system_prompt
+    assert "travel insurance" in msg.content.lower()
+
+
+def test_teacher_forced_history_marks_revealed_slots(fake):
+    fake(calibrated_user_ledger=[LEDGER])
+    u = _sim(preset="ledger")
+    hist = [
+        _agent("Hi!"),
+        UserMessage(role="user", content="hi, im Anya Garcia"),
+        _agent("Thanks Anya."),
+    ]
+    state = u.get_init_state(message_history=hist[:-1])
+    assert state.ledger.slot("s1").revealed and not state.ledger.slot("s2").revealed
+    assert state.turn == 1
+
+
+def test_realizer_rejects_then_falls_back_to_draft(fake):
+    fake(
+        calibrated_user_ledger=[LEDGER],
+        calibrated_user_draft=["my user id is anya_garcia_5901"],
+        calibrated_user_realizer=["its anya", "id is 99999"],
+    )
+    u = _sim(preset="style", realize_tries=2)
+    state = u.get_init_state()
+    msg, _ = u.generate_next_message(_agent("User id?"), state)
+    assert "anya_garcia_5901" in msg.content
+    assert msg.raw_data["calibrated_user"]["turn"]["realized"] is False
+
+
+def test_slot_model_roundtrip():
+    s = LedgerSlot(id="s1", name="n", value="v")
+    assert s.kind == "identity" and not s.revealed
