@@ -17,11 +17,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import time
-from pathlib import Path
-
 import subprocess
 import sys
+import time
+from pathlib import Path
 
 try:  # the VM image ships jinja2 3.0.x; chat templates need >= 3.1
     import jinja2

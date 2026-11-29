@@ -21,7 +21,6 @@ from experiments.user_fidelity.run_detectors_v2 import pair_emb, pair_text
 from experiments.user_fidelity.run_indistinguishability import clean
 from experiments.user_fidelity.run_tau_usi_eval import stats
 
-
 CONSIST = """A simulated customer is role-playing this scenario:
 <scenario>{scenario}</scenario>
 
