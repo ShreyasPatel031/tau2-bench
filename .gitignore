@@ -233,3 +233,4 @@ src/experiments/user_fidelity/results/calibrated_ablation/runs/
 src/experiments/user_fidelity/results/tau_usi_eval/generations/
 src/experiments/user_fidelity/results/tau_usi_eval/pairs_*.jsonl
 src/experiments/user_fidelity/results/v7_behavior/generations/
+src/experiments/user_fidelity/results/v8_enforced/generations/
