@@ -155,6 +155,9 @@ class CalibrationConfig:
     lookup_friction: float = 0.08
     # Cap on how often an opening volunteers one identity slot.
     opening_over_answer_rate: float = 0.09
+    # Open-weight models served by gpu/qwen_server.py: decode-only activation
+    # steering toward the scheduled behavior (0 = off).
+    steer_alpha: float = 0.0
     realize_tries: int = 2
     seed: int = 0
     record_trace: bool = True
@@ -460,6 +463,8 @@ _BEHAVIOR_HINT = {
     "close": "a brief ending",
     "tool_observation": "a casual first-person report of what you see",
 }
+
+_STEER_ALIAS = {"lookup_friction": "partial_or_unknown"}
 
 _ROLE_INVERSION_RE = re.compile(
     r"\b(how (can|may) i (help|assist) you|is there anything else i can"
@@ -1177,12 +1182,21 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         sys_msg = SystemMessage(
             role="system", content=self._draft_system_prompt(state, plan)
         )
+        draft_args = dict(self.llm_args)
+        if cfg.steer_alpha and plan is not None:
+            draft_args["extra_body"] = {
+                **(draft_args.get("extra_body") or {}),
+                "steer": {
+                    "behavior": _STEER_ALIAS.get(plan.behavior, plan.behavior),
+                    "alpha": cfg.steer_alpha,
+                },
+            }
         planned = generate(
             model=self.llm,
             messages=[sys_msg] + state.flip_roles(),
             tools=self.tools,
             call_name="calibrated_user_draft",
-            **self.llm_args,
+            **draft_args,
         )
         costs.append(planned.cost)
         content = planned.content

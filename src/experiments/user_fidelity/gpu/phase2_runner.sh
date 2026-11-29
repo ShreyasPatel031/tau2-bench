@@ -1,0 +1,27 @@
+#!/bin/bash
+# VM startup script: set up the repo (py3.12 via uv) next to the GPU python,
+# then run whatever is in gs://.../phase2/jobs.sh each time it changes.
+G=gs://usersim-trace-store-347838016394/tau2_calibrated_user/phase2
+W=/opt/p2; mkdir -p $W/out; cd $W
+exec > >(tee -a $W/run.log) 2>&1
+echo "=== boot $(date -u) ==="
+export HOME=/root HF_HOME=/opt/hf PATH=/root/.local/bin:$PATH
+until nvidia-smi >/dev/null; do sleep 10; done
+gcloud config set project project-amer-scs-sandbox --quiet
+PY=/usr/bin/python3
+$PY -m pip install -q -U "transformers>=4.57" accelerate bitsandbytes sentencepiece protobuf "jinja2>=3.1" 2>&1 | tail -1
+rm -rf /usr/local/lib/python3*/dist-packages/torchaudio*
+command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
+( while true; do gsutil -q cp $W/run.log $G/run.log; gsutil -q -m rsync -r $W/out $G/out 2>/dev/null; sleep 45; done ) &
+LAST=""
+while true; do
+  gsutil -q cp $G/jobs.sh $W/jobs.sh 2>/dev/null
+  CUR=$(md5sum $W/jobs.sh 2>/dev/null | cut -d' ' -f1)
+  if [ -n "$CUR" ] && [ "$CUR" != "$LAST" ]; then
+    echo "=== jobs $(date -u) $CUR ==="
+    bash $W/jobs.sh; echo "=== jobs exit $? $(date -u) ==="
+    LAST=$CUR
+    gsutil -q cp $W/run.log $G/run.log; gsutil -q -m rsync -r $W/out $G/out
+  fi
+  sleep 30
+done

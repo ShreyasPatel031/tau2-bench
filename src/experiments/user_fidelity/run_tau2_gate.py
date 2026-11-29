@@ -49,7 +49,15 @@ def tag(model: str) -> str:
 
 
 def run_arm(
-    arm: str, tasks, user_llm: str, agent_llm: str, work: Path, conc: int, seed: int
+    arm: str,
+    tasks,
+    user_llm: str,
+    agent_llm: str,
+    work: Path,
+    conc: int,
+    seed: int,
+    llm_extra=None,
+    cal_extra=None,
 ) -> list[Path]:
     from tau2.data_model.semantic_communication import (
         CommunicateScorer,
@@ -61,11 +69,14 @@ def run_arm(
     paths = []
     for dom, ids in tasks.items():
         save = work / f"gate_{arm}_{dom}_{tag(user_llm)}__agent_{tag(agent_llm)}.json"
-        user_args: dict[str, Any] = {"temperature": 0.0}
+        user_args: dict[str, Any] = {"temperature": 0.0, **(llm_extra or {})}
         user = "user_simulator"
         if arm != "stock":
             user = "calibrated_user_simulator"
-            user_args["calibration"] = {"preset": arm}
+            user_args["calibration"] = {
+                "preset": arm.split("+")[0],
+                **(cal_extra or {}),
+            }
         cfg = TextRunConfig(
             domain=dom,
             task_ids=ids,
@@ -184,6 +195,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=300)
     ap.add_argument("--budget-cap-usd", type=float, default=40.0)
     ap.add_argument("--summarize-only", action="store_true")
+    ap.add_argument("--user-llm-args", default="{}")
+    ap.add_argument("--calibration", default="{}")
     args = ap.parse_args()
 
     os.environ["TAU2_VBRIDGE_MAX_USD"] = str(args.budget_cap_usd)
@@ -226,6 +239,8 @@ def main() -> None:
                 work,
                 args.max_concurrency,
                 args.seed,
+                json.loads(args.user_llm_args),
+                json.loads(args.calibration),
             )
         report["arms"][arm] = summarize(paths)
         report["spend"] = get_vbridge_spend_summary().get("total_usd")

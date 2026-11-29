@@ -120,7 +120,8 @@ def bank_contexts(per_domain: int = 200, seed: int = 9) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 
-def make_generator(arm: str, llm: str):
+def make_generator(arm: str, llm: str, llm_extra=None, cal_extra=None):
+    llm_extra, cal_extra = dict(llm_extra or {}), dict(cal_extra or {})
     from tau2.data_model.message import AssistantMessage, UserMessage
     from tau2.user.user_simulator import UserSimulator
     from tau2.user.user_simulator_calibrated import CalibratedUserSimulator
@@ -145,14 +146,16 @@ def make_generator(arm: str, llm: str):
         seed = int(hashlib.md5(c["id"].encode()).hexdigest()[:6], 16)
         if arm == "stock":
             sim = UserSimulator(
-                llm=llm, instructions=c["instructions"], llm_args={"temperature": 0.7}
+                llm=llm,
+                instructions=c["instructions"],
+                llm_args={"temperature": 0.7, **llm_extra},
             )
         else:
             sim = CalibratedUserSimulator(
                 llm=llm,
                 instructions=c["instructions"],
-                llm_args={"temperature": 0.7},
-                calibration={"preset": arm, "seed": seed},
+                llm_args={"temperature": 0.7, **llm_extra},
+                calibration={"preset": arm.split("+")[0], "seed": seed, **cal_extra},
             )
         state = sim.get_init_state(message_history=prior)
         msg, _ = sim.generate_next_message(last, state)
@@ -430,6 +433,9 @@ def main() -> None:
     ap.add_argument("--no-behavior", action="store_true")
     ap.add_argument("--dev", action="store_true", help="calib half only, split by task")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--user-llm-args", default="{}", help="JSON merged into llm_args")
+    ap.add_argument("--calibration", default="{}", help="JSON merged into calibration")
+    ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--budget-cap-usd", type=float, default=60.0)
     args = ap.parse_args()
     import os
@@ -452,7 +458,12 @@ def main() -> None:
             h = int(hashlib.md5(("dev:" + c["cluster"]).encode()).hexdigest(), 16)
             c["split"] = "heldout" if h % 2 else "tune"
     ctxs = [c for c in ctxs if c["human"] and c["split"] in args.splits]
-    name = args.ruler + ("_dev" if args.dev else "") + (f"_{args.tag}" if args.tag else "")
+    if args.limit:
+        random.Random(3).shuffle(ctxs)
+        ctxs = ctxs[: args.limit]
+    name = (
+        args.ruler + ("_dev" if args.dev else "") + (f"_{args.tag}" if args.tag else "")
+    )
     gdir = OUT / "generations" / name
     print(
         f"[data] {args.ruler}: {Counter(c['split'] for c in ctxs)} contexts", flush=True
@@ -520,7 +531,12 @@ def main() -> None:
         gen = run_cached(
             gdir / f"{tagm}__{arm}.jsonl",
             ctxs,
-            make_generator(arm, args.user_llm),
+            make_generator(
+                arm,
+                args.user_llm,
+                json.loads(args.user_llm_args),
+                json.loads(args.calibration),
+            ),
             args.workers,
         )
         rows = pair_rows(ctxs, gen)
