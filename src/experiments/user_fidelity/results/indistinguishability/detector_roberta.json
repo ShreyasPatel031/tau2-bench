@@ -1,0 +1,44 @@
+{
+  "v0": {
+    "model": "FacebookAI/roberta-base",
+    "single_auroc": 0.909,
+    "pair_accuracy": 0.93,
+    "pair_auroc": 0.976,
+    "n_contexts": 596
+  },
+  "v6": {
+    "model": "FacebookAI/roberta-base",
+    "single_auroc": 0.511,
+    "pair_accuracy": 0.522,
+    "pair_auroc": 0.503,
+    "n_contexts": 596
+  },
+  "humanfloor": {
+    "model": "FacebookAI/roberta-base",
+    "single_auroc": 0.5,
+    "pair_accuracy": 0.497,
+    "pair_auroc": 0.503,
+    "n_contexts": 596
+  },
+  "v1": {
+    "model": "FacebookAI/roberta-base",
+    "single_auroc": 0.87,
+    "pair_accuracy": 0.803,
+    "pair_auroc": 0.887,
+    "n_contexts": 595
+  },
+  "v2": {
+    "model": "FacebookAI/roberta-base",
+    "single_auroc": 0.725,
+    "pair_accuracy": 0.626,
+    "pair_auroc": 0.589,
+    "n_contexts": 596
+  },
+  "v5": {
+    "model": "FacebookAI/roberta-base",
+    "single_auroc": 0.515,
+    "pair_accuracy": 0.515,
+    "pair_auroc": 0.506,
+    "n_contexts": 596
+  }
+}
