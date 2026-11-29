@@ -276,14 +276,36 @@ def main() -> None:
             ),
             args.workers,
         )
+        final_q = run_cached(
+            gdir / f"{name}_v7q.jsonl",
+            have,
+            gen_guarded(
+                MODEL,
+                drafts,
+                Retriever(bank),
+                args.seed,
+                REWRITE_V6,
+                {},
+                tries=4,
+                length_gate=True,
+                keep_questions=True,
+            ),
+            args.workers,
+        )
         sampled = Counter(d.get("behavior") for d in drafts.values())
+        prev = json.loads((OUT / "v7_results.json").read_text()).get(name, {})
         report[name] = {
-            "v7draft": score(ctxs, drafts, key, train_val),
-            "v7": score(ctxs, final, key, train_val),
+            "v7draft": prev.get("v7draft") or score(ctxs, drafts, key, train_val),
+            "v7": prev.get("v7") or score(ctxs, final, key, train_val),
+            "v7q": score(ctxs, final_q, key, train_val),
             "sampled_behaviors": dict(sampled),
         }
         print(
             f"[score] {name}: draft {json.dumps({k: v for k, v in report[name]['v7draft'].items() if 'stats' not in k})}",
+            flush=True,
+        )
+        print(
+            f"[score] {name}: v7q   {json.dumps({k: v for k, v in report[name]['v7q'].items() if 'stats' not in k})}",
             flush=True,
         )
         print(
