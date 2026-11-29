@@ -71,7 +71,7 @@ def run_arm(
         save = work / f"gate_{arm}_{dom}_{tag(user_llm)}__agent_{tag(agent_llm)}.json"
         user_args: dict[str, Any] = {"temperature": 0.0, **(llm_extra or {})}
         user = "user_simulator"
-        if arm != "stock":
+        if arm.split("+")[0] != "stock":
             user = "calibrated_user_simulator"
             user_args["calibration"] = {
                 "preset": arm.split("+")[0],
