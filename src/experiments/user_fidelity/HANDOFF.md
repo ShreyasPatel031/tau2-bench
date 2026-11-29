@@ -1,5 +1,8 @@
 # Handoff: Calibrated & Model-Invariant User Simulation (`tau2-bench`)
 
+> **Latest status (2026-11-29): see [STATUS_AND_OPEN_PROBLEMS.md](STATUS_AND_OPEN_PROBLEMS.md)** for the indistinguishability work (closed and open models), what was tried, and where it is stuck.
+
+
 **Branch:** `feature/calibrated-user-simulator`  
 **GCS Archive:** `gs://usersim-trace-store-347838016394/tau2_calibrated_user/`  
 **Verification:** `UV_FROZEN=1 make check-all` + `pytest tests/test_cli_output.py tests/test_user_fidelity.py` (`12/12` passed)
