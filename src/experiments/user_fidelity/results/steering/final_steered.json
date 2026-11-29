@@ -1,0 +1,55 @@
+{
+  "q_steerbest_eval": {
+    "abcd_heldout": {
+      "n": 266,
+      "pair_text_acc": 0.801,
+      "pair_emb_acc": 0.763,
+      "judge_fewshot_acc": 0.493,
+      "wrong_fact_pct": 3.0,
+      "sim_stats": {
+        "words_mean": 10.1,
+        "words_median": 5.0,
+        "starts_upper": 0.78,
+        "ends_punct": 0.35,
+        "has_q": 0.11,
+        "upper_ratio": 0.059,
+        "polite": 0.18
+      }
+    },
+    "tauusi_eval_cv": {
+      "n": 851,
+      "pair_text_acc": 0.81,
+      "pair_emb_acc": 0.677,
+      "wrong_fact_pct": 7.4,
+      "sim_stats": {
+        "words_mean": 10.8,
+        "words_median": 8.0,
+        "starts_upper": 0.73,
+        "ends_punct": 0.44,
+        "has_q": 0.1,
+        "upper_ratio": 0.051,
+        "polite": 0.15
+      }
+    }
+  },
+  "_human_stats": {
+    "abcd_heldout": {
+      "words_mean": 8.5,
+      "words_median": 5.0,
+      "starts_upper": 0.66,
+      "ends_punct": 0.32,
+      "has_q": 0.13,
+      "upper_ratio": 0.063,
+      "polite": 0.22
+    },
+    "tauusi_eval": {
+      "words_mean": 10.3,
+      "words_median": 7.0,
+      "starts_upper": 0.62,
+      "ends_punct": 0.33,
+      "has_q": 0.12,
+      "upper_ratio": 0.058,
+      "polite": 0.15
+    }
+  }
+}
