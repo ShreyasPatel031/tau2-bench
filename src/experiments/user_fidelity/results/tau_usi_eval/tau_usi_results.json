@@ -1,0 +1,175 @@
+{
+  "n_contexts": 1970,
+  "halves": {
+    "eval": 1050,
+    "calib": 920
+  },
+  "calibration_target_histogram": {
+    "(0, False, False, False)": 0.1293,
+    "(0, False, True, False)": 0.0054,
+    "(0, False, True, True)": 0.0011,
+    "(0, True, False, False)": 0.0326,
+    "(0, True, True, False)": 0.0065,
+    "(1, False, False, False)": 0.0467,
+    "(1, False, True, False)": 0.0033,
+    "(1, True, False, False)": 0.0435,
+    "(1, True, True, False)": 0.0076,
+    "(1, True, True, True)": 0.0022,
+    "(2, False, False, False)": 0.0598,
+    "(2, False, True, False)": 0.0087,
+    "(2, False, True, True)": 0.0109,
+    "(2, True, False, False)": 0.0598,
+    "(2, True, True, False)": 0.0207,
+    "(2, True, True, True)": 0.0054,
+    "(3, False, False, False)": 0.0457,
+    "(3, False, False, True)": 0.0011,
+    "(3, False, True, False)": 0.0076,
+    "(3, False, True, True)": 0.013,
+    "(3, True, False, False)": 0.1022,
+    "(3, True, False, True)": 0.0043,
+    "(3, True, True, False)": 0.0935,
+    "(3, True, True, True)": 0.037,
+    "(4, False, False, False)": 0.0152,
+    "(4, False, False, True)": 0.0022,
+    "(4, False, True, False)": 0.0141,
+    "(4, False, True, True)": 0.0022,
+    "(4, True, False, False)": 0.0478,
+    "(4, True, False, True)": 0.0022,
+    "(4, True, True, False)": 0.0707,
+    "(4, True, True, True)": 0.0511,
+    "(5, False, False, False)": 0.0011,
+    "(5, False, True, False)": 0.0043,
+    "(5, False, True, True)": 0.0022,
+    "(5, True, False, False)": 0.0043,
+    "(5, True, False, True)": 0.0011,
+    "(5, True, True, False)": 0.0228,
+    "(5, True, True, True)": 0.0109
+  },
+  "aggregate_stats_calib_half": {
+    "human": {
+      "words_mean": 11.0,
+      "words_median": 9.0,
+      "starts_upper": 0.63,
+      "ends_punct": 0.4,
+      "has_q": 0.15,
+      "upper_ratio": 0.05,
+      "polite": 0.16
+    },
+    "floor": {
+      "words_mean": 10.4,
+      "words_median": 9.0,
+      "starts_upper": 0.66,
+      "ends_punct": 0.43,
+      "has_q": 0.09,
+      "upper_ratio": 0.051,
+      "polite": 0.1
+    },
+    "v0": {
+      "words_mean": 19.7,
+      "words_median": 16.0,
+      "starts_upper": 0.91,
+      "ends_punct": 0.89,
+      "has_q": 0.18,
+      "upper_ratio": 0.059,
+      "polite": 0.2
+    },
+    "v6": {
+      "words_mean": 11.7,
+      "words_median": 8.0,
+      "starts_upper": 0.67,
+      "ends_punct": 0.34,
+      "has_q": 0.07,
+      "upper_ratio": 0.047,
+      "polite": 0.17
+    },
+    "v6cal": {
+      "words_mean": 12.4,
+      "words_median": 10.0,
+      "starts_upper": 0.64,
+      "ends_punct": 0.38,
+      "has_q": 0.09,
+      "upper_ratio": 0.046,
+      "polite": 0.17
+    }
+  },
+  "variants": {
+    "floor": {
+      "n_train": 901,
+      "n_test": 1027,
+      "pair_text_acc": 0.558,
+      "pair_emb_acc": 0.585,
+      "stats_eval_sim": {
+        "words_mean": 10.0,
+        "words_median": 9.0,
+        "starts_upper": 0.64,
+        "ends_punct": 0.37,
+        "has_q": 0.07,
+        "upper_ratio": 0.058,
+        "polite": 0.24
+      },
+      "fallback_pct": 0.0,
+      "judge_fewshot_acc": 0.54
+    },
+    "v0": {
+      "n_train": 775,
+      "n_test": 895,
+      "pair_text_acc": 0.899,
+      "pair_emb_acc": 0.81,
+      "stats_eval_sim": {
+        "words_mean": 19.3,
+        "words_median": 16.0,
+        "starts_upper": 0.92,
+        "ends_punct": 0.87,
+        "has_q": 0.14,
+        "upper_ratio": 0.057,
+        "polite": 0.21
+      },
+      "fallback_pct": 0.0,
+      "judge_fewshot_acc": 0.747
+    },
+    "v6": {
+      "n_train": 852,
+      "n_test": 988,
+      "pair_text_acc": 0.755,
+      "pair_emb_acc": 0.662,
+      "stats_eval_sim": {
+        "words_mean": 10.9,
+        "words_median": 8.0,
+        "starts_upper": 0.68,
+        "ends_punct": 0.32,
+        "has_q": 0.07,
+        "upper_ratio": 0.052,
+        "polite": 0.16
+      },
+      "fallback_pct": 7.8,
+      "judge_fewshot_acc": 0.52
+    },
+    "v6cal": {
+      "n_train": 853,
+      "n_test": 985,
+      "pair_text_acc": 0.749,
+      "pair_emb_acc": 0.647,
+      "stats_eval_sim": {
+        "words_mean": 12.0,
+        "words_median": 10.0,
+        "starts_upper": 0.66,
+        "ends_punct": 0.35,
+        "has_q": 0.08,
+        "upper_ratio": 0.05,
+        "polite": 0.17
+      },
+      "fallback_pct": 6.6,
+      "judge_fewshot_acc": 0.52
+    }
+  },
+  "aggregate_stats_eval_human": {
+    "words_mean": 10.3,
+    "words_median": 7.0,
+    "starts_upper": 0.62,
+    "ends_punct": 0.33,
+    "has_q": 0.12,
+    "upper_ratio": 0.058,
+    "polite": 0.15
+  },
+  "spend_usd": 10.523
+}
