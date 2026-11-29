@@ -1,0 +1,27 @@
+{
+  "q_steer_L16+24_a0.15": {
+    "n": 133,
+    "empty_or_stop_pct": 11.3,
+    "pair_text_acc_cv": 0.805,
+    "pair_emb_acc_cv": 0.481,
+    "wrong_fact_pct": 10.5,
+    "sim_stats": {
+      "words_mean": 9.0,
+      "words_median": 5.0,
+      "starts_upper": 0.65,
+      "ends_punct": 0.11,
+      "has_q": 0.05,
+      "upper_ratio": 0.058,
+      "polite": 0.1
+    }
+  },
+  "_human_stats": {
+    "words_mean": 8.4,
+    "words_median": 6.0,
+    "starts_upper": 0.63,
+    "ends_punct": 0.34,
+    "has_q": 0.15,
+    "upper_ratio": 0.06,
+    "polite": 0.18
+  }
+}

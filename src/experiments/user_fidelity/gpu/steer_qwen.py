@@ -29,7 +29,9 @@ try:  # the VM image ships jinja2 3.0.x; chat templates need >= 3.1
     if tuple(int(x) for x in jinja2.__version__.split(".")[:2]) < (3, 1):
         raise ImportError
 except ImportError:
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "jinja2>=3.1"], check=True)
+    subprocess.run(
+        [sys.executable, "-m", "pip", "install", "-q", "-U", "jinja2>=3.1"], check=True
+    )
     import os
 
     os.execv(sys.executable, [sys.executable] + sys.argv)  # restart with new jinja2
