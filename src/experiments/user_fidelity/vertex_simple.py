@@ -118,7 +118,9 @@ def chat(
         return ""
 
 
-def claude(prompt: str, *, max_tokens: int = 16, temperature: float = 0.0) -> str:
+def claude(
+    prompt: str, *, max_tokens: int = 16, temperature: float = 0.0, prefill: str = ""
+) -> str:
     _, proj = _auth()
     url = (
         f"https://{CLAUDE['loc']}-aiplatform.googleapis.com/v1/projects/{proj}"
@@ -130,7 +132,8 @@ def claude(prompt: str, *, max_tokens: int = 16, temperature: float = 0.0) -> st
             "anthropic_version": "vertex-2023-10-16",
             "max_tokens": max_tokens,
             "temperature": temperature,
-            "messages": [{"role": "user", "content": prompt}],
+            "messages": [{"role": "user", "content": prompt}]
+            + ([{"role": "assistant", "content": prefill}] if prefill else []),
         },
     )
     try:

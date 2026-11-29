@@ -1,0 +1,44 @@
+{
+  "humanfloor": {
+    "n_train": 304,
+    "n_test": 292,
+    "pair_text_acc": 0.527,
+    "pair_emb_acc": 0.483,
+    "judge_fewshot_acc": 0.547
+  },
+  "v0": {
+    "n_train": 304,
+    "n_test": 292,
+    "pair_text_acc": 0.921,
+    "pair_emb_acc": 0.887,
+    "judge_fewshot_acc": 0.847
+  },
+  "v1": {
+    "n_train": 304,
+    "n_test": 291,
+    "pair_text_acc": 0.873,
+    "pair_emb_acc": 0.732,
+    "judge_fewshot_acc": NaN
+  },
+  "v2": {
+    "n_train": 304,
+    "n_test": 292,
+    "pair_text_acc": 0.74,
+    "pair_emb_acc": 0.61,
+    "judge_fewshot_acc": NaN
+  },
+  "v5": {
+    "n_train": 304,
+    "n_test": 292,
+    "pair_text_acc": 0.685,
+    "pair_emb_acc": 0.582,
+    "judge_fewshot_acc": 0.48
+  },
+  "v6": {
+    "n_train": 304,
+    "n_test": 292,
+    "pair_text_acc": 0.692,
+    "pair_emb_acc": 0.568,
+    "judge_fewshot_acc": 0.54
+  }
+}
