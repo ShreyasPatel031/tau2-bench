@@ -1,0 +1,228 @@
+[
+ {
+  "type": "gen",
+  "name": "q_v0_train",
+  "sets": [
+   "abcd_train"
+  ],
+  "limit": 1500,
+  "batch_size": 24
+ },
+ {
+  "type": "vectors",
+  "name": "vec_abcd",
+  "gen": "q_v0_train",
+  "set": "abcd_train"
+ },
+ {
+  "type": "gen",
+  "name": "q_v0_eval",
+  "sets": [
+   "abcd_tune",
+   "abcd_heldout",
+   "tauusi_eval"
+  ],
+  "batch_size": 24
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L16_a0.05",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 24,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    16
+   ],
+   "alpha": 0.05
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L16_a0.1",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 24,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    16
+   ],
+   "alpha": 0.1
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L16_a0.2",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 24,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    16
+   ],
+   "alpha": 0.2
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L24_a0.05",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 24,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    24
+   ],
+   "alpha": 0.05
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L24_a0.1",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 24,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    24
+   ],
+   "alpha": 0.1
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L24_a0.2",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 24,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    24
+   ],
+   "alpha": 0.2
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L32_a0.05",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 24,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    32
+   ],
+   "alpha": 0.05
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L32_a0.1",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 24,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    32
+   ],
+   "alpha": 0.1
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L32_a0.2",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 24,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    32
+   ],
+   "alpha": 0.2
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L40_a0.05",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 24,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    40
+   ],
+   "alpha": 0.05
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L40_a0.1",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 24,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    40
+   ],
+   "alpha": 0.1
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_steer_L40_a0.2",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 24,
+  "steer": {
+   "vectors": "vec_abcd.pt",
+   "layers": [
+    40
+   ],
+   "alpha": 0.2
+  }
+ },
+ {
+  "type": "gen",
+  "name": "q_v0_tune150",
+  "sets": [
+   "abcd_tune"
+  ],
+  "limit": 150,
+  "batch_size": 24
+ }
+]

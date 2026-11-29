@@ -20,6 +20,20 @@ import json
 import time
 from pathlib import Path
 
+import subprocess
+import sys
+
+try:  # the VM image ships jinja2 3.0.x; chat templates need >= 3.1
+    import jinja2
+
+    if tuple(int(x) for x in jinja2.__version__.split(".")[:2]) < (3, 1):
+        raise ImportError
+except ImportError:
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "jinja2>=3.1"], check=True)
+    import os
+
+    os.execv(sys.executable, [sys.executable] + sys.argv)  # restart with new jinja2
+
 import torch
 from transformers import AutoTokenizer, BitsAndBytesConfig
 

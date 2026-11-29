@@ -370,6 +370,7 @@ def gen_guarded(
     safe: dict[str, dict],
     tries: int = 3,
     length_gate: bool = False,
+    keep_questions: bool = False,
 ):
     """Donor-style rewrite + surface match, kept only if it passes the meaning
     check; otherwise try another donor, then fall back to the safe rewrite."""
@@ -383,6 +384,8 @@ def gen_guarded(
             text = match_surface(r["text"], r["donor"]) or r["text"]
             n_d, n_t = len(r["donor"].split()), len(text.split())
             if length_gate and not (0.6 * n_d - 1 <= n_t <= 1.6 * n_d + 2):
+                continue
+            if keep_questions and "?" in draft and "?" not in text:
                 continue
             if is_faithful(model, c["prev_agent_text"], draft, text):
                 return {

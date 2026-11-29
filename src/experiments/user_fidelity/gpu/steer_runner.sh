@@ -7,7 +7,7 @@ until nvidia-smi >/dev/null; do sleep 10; done
 PY=$(command -v python3)
 $PY -m pip uninstall -y -q torchaudio torchvision || true
 rm -rf /usr/local/lib/python3*/dist-packages/torchaudio* /opt/conda/lib/python3*/site-packages/torchaudio*
-$PY -m pip install -q -U "transformers>=4.57" accelerate bitsandbytes sentencepiece protobuf
+$PY -m pip install -q -U "transformers>=4.57" accelerate bitsandbytes sentencepiece protobuf "jinja2>=3.1"
 export HF_HOME=/opt/hf
 ( while true; do gsutil -q cp $W/run.log $G/run.log; gsutil -q -m rsync -r $W/out $G/out; sleep 60; done ) &
 LAST=""
