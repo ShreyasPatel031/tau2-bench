@@ -84,7 +84,6 @@ def main() -> None:
     human = label_all(
         [(c["prev_agent_text"], clean(c["human_turn_text"])) for c in ctxs]
     )
-    h_tab = table(human)
     # human-vs-human floor: split conversations in two halves, 50 times
     rng = random.Random(0)
     convs = sorted({c["conv_id"] for c in ctxs})
