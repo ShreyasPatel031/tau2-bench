@@ -177,13 +177,37 @@
         "polite": 0.22
       }
     },
+    "v7q": {
+      "n_test": 275,
+      "pair_text_acc": 0.651,
+      "pair_emb_acc": 0.589,
+      "judge_fewshot_acc": 0.487,
+      "sim_stats": {
+        "words_mean": 8.4,
+        "words_median": 6.0,
+        "starts_upper": 0.68,
+        "ends_punct": 0.35,
+        "has_q": 0.16,
+        "upper_ratio": 0.049,
+        "polite": 0.17
+      },
+      "human_stats": {
+        "words_mean": 8.9,
+        "words_median": 6.0,
+        "starts_upper": 0.67,
+        "ends_punct": 0.34,
+        "has_q": 0.14,
+        "upper_ratio": 0.062,
+        "polite": 0.23
+      }
+    },
     "sampled_behaviors": {
-      "question_back": 24,
-      "over_answer": 61,
-      "terse_ack": 120,
-      "new_request": 93,
-      "answer_exact": 167,
-      "close": 79,
+      "question_back": 25,
+      "over_answer": 62,
+      "terse_ack": 127,
+      "new_request": 94,
+      "answer_exact": 168,
+      "close": 82,
       "partial_or_unknown": 13,
       "pushback": 21
     }
@@ -237,16 +261,40 @@
         "polite": 0.14
       }
     },
+    "v7q": {
+      "n_test": 994,
+      "pair_text_acc": 0.751,
+      "pair_emb_acc": 0.627,
+      "judge_fewshot_acc": 0.58,
+      "sim_stats": {
+        "words_mean": 12.5,
+        "words_median": 9.0,
+        "starts_upper": 0.7,
+        "ends_punct": 0.4,
+        "has_q": 0.19,
+        "upper_ratio": 0.049,
+        "polite": 0.19
+      },
+      "human_stats": {
+        "words_mean": 10.2,
+        "words_median": 8.0,
+        "starts_upper": 0.63,
+        "ends_punct": 0.33,
+        "has_q": 0.11,
+        "upper_ratio": 0.058,
+        "polite": 0.14
+      }
+    },
     "sampled_behaviors": {
-      "answer_exact": 352,
-      "terse_ack": 367,
-      "new_request": 386,
+      "answer_exact": 355,
+      "terse_ack": 374,
+      "new_request": 392,
       "partial_or_unknown": 284,
-      "over_answer": 255,
-      "pushback": 136,
-      "question_back": 78,
-      "close": 12
+      "over_answer": 257,
+      "pushback": 141,
+      "question_back": 80,
+      "close": 16
     }
   },
-  "spend_usd": 9.184
+  "spend_usd": 4.278
 }
