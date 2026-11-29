@@ -16,22 +16,12 @@
  },
  {
   "type": "gen",
-  "name": "q_v0_eval",
-  "sets": [
-   "abcd_tune",
-   "abcd_heldout",
-   "tauusi_eval"
-  ],
-  "batch_size": 24
- },
- {
-  "type": "gen",
   "name": "q_steer_L16_a0.05",
   "sets": [
    "abcd_tune"
   ],
   "limit": 150,
-  "batch_size": 24,
+  "batch_size": 16,
   "steer": {
    "vectors": "vec_abcd.pt",
    "layers": [
@@ -47,7 +37,7 @@
    "abcd_tune"
   ],
   "limit": 150,
-  "batch_size": 24,
+  "batch_size": 16,
   "steer": {
    "vectors": "vec_abcd.pt",
    "layers": [
@@ -63,7 +53,7 @@
    "abcd_tune"
   ],
   "limit": 150,
-  "batch_size": 24,
+  "batch_size": 16,
   "steer": {
    "vectors": "vec_abcd.pt",
    "layers": [
@@ -79,7 +69,7 @@
    "abcd_tune"
   ],
   "limit": 150,
-  "batch_size": 24,
+  "batch_size": 16,
   "steer": {
    "vectors": "vec_abcd.pt",
    "layers": [
@@ -95,7 +85,7 @@
    "abcd_tune"
   ],
   "limit": 150,
-  "batch_size": 24,
+  "batch_size": 16,
   "steer": {
    "vectors": "vec_abcd.pt",
    "layers": [
@@ -111,7 +101,7 @@
    "abcd_tune"
   ],
   "limit": 150,
-  "batch_size": 24,
+  "batch_size": 16,
   "steer": {
    "vectors": "vec_abcd.pt",
    "layers": [
@@ -127,7 +117,7 @@
    "abcd_tune"
   ],
   "limit": 150,
-  "batch_size": 24,
+  "batch_size": 16,
   "steer": {
    "vectors": "vec_abcd.pt",
    "layers": [
@@ -143,7 +133,7 @@
    "abcd_tune"
   ],
   "limit": 150,
-  "batch_size": 24,
+  "batch_size": 16,
   "steer": {
    "vectors": "vec_abcd.pt",
    "layers": [
@@ -159,7 +149,7 @@
    "abcd_tune"
   ],
   "limit": 150,
-  "batch_size": 24,
+  "batch_size": 16,
   "steer": {
    "vectors": "vec_abcd.pt",
    "layers": [
@@ -175,7 +165,7 @@
    "abcd_tune"
   ],
   "limit": 150,
-  "batch_size": 24,
+  "batch_size": 16,
   "steer": {
    "vectors": "vec_abcd.pt",
    "layers": [
@@ -191,7 +181,7 @@
    "abcd_tune"
   ],
   "limit": 150,
-  "batch_size": 24,
+  "batch_size": 16,
   "steer": {
    "vectors": "vec_abcd.pt",
    "layers": [
@@ -207,7 +197,7 @@
    "abcd_tune"
   ],
   "limit": 150,
-  "batch_size": 24,
+  "batch_size": 16,
   "steer": {
    "vectors": "vec_abcd.pt",
    "layers": [
@@ -223,6 +213,16 @@
    "abcd_tune"
   ],
   "limit": 150,
-  "batch_size": 24
+  "batch_size": 16
+ },
+ {
+  "type": "gen",
+  "name": "q_v0_eval",
+  "sets": [
+   "abcd_tune",
+   "abcd_heldout",
+   "tauusi_eval"
+  ],
+  "batch_size": 8
  }
 ]

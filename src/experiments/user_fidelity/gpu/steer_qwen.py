@@ -252,6 +252,7 @@ def main():
             job, rows, tok, model, layers, args.out_dir
         )
         marker.write_text("ok")
+        torch.cuda.empty_cache()
 
 
 if __name__ == "__main__":
