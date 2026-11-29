@@ -65,7 +65,7 @@ def train_eval(model_name, tr_texts, tr_y, te_texts, epochs, lr, bs, max_len, se
     model.train()
     for _ in range(epochs):
         for enc, y in batches(tr_texts, tr_y, True):
-            with torch.autocast("cuda", dtype=torch.float16):
+            with torch.autocast("cuda", enabled=False):
                 loss = model(**enc, labels=y).loss
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -76,7 +76,7 @@ def train_eval(model_name, tr_texts, tr_y, te_texts, epochs, lr, bs, max_len, se
     probs = []
     with torch.no_grad():
         for enc, _ in batches(te_texts, None, False):
-            with torch.autocast("cuda", dtype=torch.float16):
+            with torch.autocast("cuda", enabled=False):
                 logits = model(**enc).logits.float()
             probs.extend(torch.softmax(logits, -1)[:, 1].cpu().tolist())
     del model
