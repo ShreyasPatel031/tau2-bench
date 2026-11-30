@@ -575,3 +575,31 @@ def test_ledger_call_is_not_truncated_by_a_short_chat_token_limit(fake):
     u.get_init_state()
     led_call = next(c for c in f.calls if c["call_name"] == "calibrated_user_ledger")
     assert led_call["kwargs"]["max_tokens"] >= 1500
+
+
+def test_lora_preset_is_one_call_and_masks_lookup_ids_only_on_the_opening(fake):
+    scen = (
+        "Reason for call:\n\tYou want to cancel reservation EHGLP3.\n"
+        "Known info:\n\tYou are mia_li_3668, email mia@example.com, "
+        "reservation EHGLP3, order #W1234567.\n"
+        "Task instructions:\n\tBe brief."
+    )
+    masked = cal.mask_lookup_ids(scen)
+    assert "mia_li_3668" not in masked and "mia@example.com" not in masked
+    assert "#W1234567" not in masked
+    assert "cancel reservation EHGLP3" in masked  # reason for call is untouched
+    assert "Be brief." in masked
+
+    f = fake(user_simulator_response=["hi i need to cancel a flight", "its EHGLP3"])
+    u = CalibratedUserSimulator(
+        llm="fake",
+        instructions=scen,
+        calibration={"preset": "lora", "opening_over_answer_rate": 0.0},
+    )
+    state = u.get_init_state()
+    msg, state = u.generate_next_message(_agent("Hi!"), state)
+    assert f.names() == ["user_simulator_response"]
+    assert "mia_li_3668" not in f.calls[0]["messages"][0].content
+    msg, state = u.generate_next_message(_agent("Reservation code?"), state)
+    assert f.names() == ["user_simulator_response"] * 2
+    assert "mia_li_3668" in f.calls[1]["messages"][0].content

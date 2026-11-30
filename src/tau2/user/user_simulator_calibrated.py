@@ -140,6 +140,9 @@ PRESETS: dict[str, dict[str, Any]] = {
     "style": {"ledger": False, "persona": True},
     "ledger": {"ledger": True, "persona": False},
     "full": {"ledger": True, "persona": True},
+    # Single-pass preset for a fine-tuned open model: one LLM call per turn and
+    # no auxiliary calls; only a deterministic opening-turn lookup-ID mask.
+    "lora": {"ledger": False, "persona": False, "lookup_mask": True},
 }
 
 
@@ -153,6 +156,8 @@ class CalibrationConfig:
     multi_q_full_rate: float = 0.63
     # Probability of one "let me find it" turn before giving a long code.
     lookup_friction: float = 0.08
+    # Hide lookup identifiers in "Known info" on the opening turn (no LLM call).
+    lookup_mask: bool = False
     # Cap on how often an opening volunteers one identity slot.
     opening_over_answer_rate: float = 0.09
     # Open-weight models served by gpu/qwen_server.py: decode-only activation
@@ -541,6 +546,37 @@ _ROLE_INVERSION_RE = re.compile(
 _ENTITY_RE = re.compile(
     r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|#?[A-Za-z]*\d[A-Za-z0-9_]{2,}|\d{3,}"
 )
+_LOOKUP_ID_RES = (
+    re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),  # email
+    re.compile(r"\(?\b\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}\b"),  # phone
+    re.compile(r"#\w{3,}"),  # #order ids
+    re.compile(r"\b[a-z]+(?:_[a-z]+)+_\d{2,}\b"),  # user ids like mia_li_3668
+    re.compile(r"\b(?=[A-Z0-9]{6}\b)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{6}\b"),  # 6-char codes
+    re.compile(r"\b\d{7,}\b"),  # long numeric ids
+)
+LOOKUP_MASK_TEXT = "(not in front of you yet)"
+
+
+def mask_lookup_ids(scenario: str) -> str:
+    """Hide lookup identifiers in the scenario's "Known info" section.
+
+    Used only for the opening turn of the single-pass preset: people state why
+    they are calling before they read out IDs. Pure Python, no LLM call. If the
+    scenario has no "Known info" section the text is returned unchanged.
+    """
+    m = re.search(r"(?im)^\s*Known info\s*:", scenario or "")
+    if not m:
+        return scenario
+    end = re.search(
+        r"(?im)^\s*(Unknown info|Task instructions)\s*:", scenario[m.end() :]
+    )
+    stop = m.end() + end.start() if end else len(scenario)
+    body = scenario[m.end() : stop]
+    for rx in _LOOKUP_ID_RES:
+        body = rx.sub(LOOKUP_MASK_TEXT, body)
+    return scenario[: m.end()] + body + scenario[stop:]
+
+
 _ID_LIKE_RE = re.compile(r"@|#\w|\b[A-Za-z_]*\d[A-Za-z0-9_]{3,}\b|\b\d{4,}\b")
 _STOPWORDS = set(
     "the a an to of and or in on for with is are was be i you my your it this that at as by from "
@@ -1541,9 +1577,26 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
 
     def _stock_turn(self, state: CalibratedUserState) -> UserMessage:
         """Preset `off`: byte-identical prompt and call to `UserSimulator`."""
+        system_messages = state.system_messages
+        cfg = self.calibration
+        opening = not any(isinstance(m, UserMessage) for m in state.messages)
+        if cfg.lookup_mask and opening:
+            rng = random.Random(state.seed)
+            if rng.random() >= cfg.opening_over_answer_rate:
+                system_messages = [
+                    SystemMessage(
+                        role="system",
+                        content=build_user_system_prompt(
+                            mask_lookup_ids(self.instructions or ""),
+                            persona_config=self.persona_config,
+                            mode=self.simulation_mode,
+                            guidelines=self.global_simulation_guidelines,
+                        ),
+                    )
+                ]
         reply = generate(
             model=self.llm,
-            messages=state.system_messages + state.flip_roles(),
+            messages=system_messages + state.flip_roles(),
             tools=self.tools,
             call_name="user_simulator_response",
             **self.llm_args,

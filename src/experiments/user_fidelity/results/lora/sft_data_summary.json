@@ -1,0 +1,18 @@
+{
+  "sft": {
+    "abcd": 13500,
+    "telecom_report": 350,
+    "transfer": 60,
+    "stop": 740,
+    "telecom_call": 350
+  },
+  "sft_total": 15000,
+  "sft_openings": 2025,
+  "sft_upsampled_share": 0.247,
+  "dpo_r1": 5000,
+  "dpo_r2": 4000,
+  "dev": 200,
+  "abcd_train_conversations_used": 6217,
+  "sources": "ABCD v1.1 train (MIT); tau2 telecom user-tool schemas and outputs",
+  "excluded": "TAU-USI, MultiWOZ, Taskmaster, tau2 task scenarios, bank held-out ABCD conversations"
+}
