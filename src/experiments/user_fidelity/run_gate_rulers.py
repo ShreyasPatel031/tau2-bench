@@ -179,13 +179,28 @@ def make_generator(arm: str, llm: str, llm_extra=None, cal_extra=None):
     return fn
 
 
-def run_cached(path: Path, ctxs: list[dict], fn, workers: int) -> dict[str, dict]:
+def run_cached(
+    path: Path, ctxs: list[dict], fn, workers: int, shard: str = ""
+) -> dict[str, dict]:
+    """Generate with a resumable cache.
+
+    One process tops out on client-side CPU, so large runs use several
+    `--shard k/n --gen-only` processes; each writes its own `.shardK.jsonl`
+    file and every reader merges all of them.
+    """
     done: dict[str, dict] = {}
-    if path.exists():
-        for line in open(path):
-            r = json.loads(line)
+    for src in [path, *sorted(path.parent.glob(path.stem + ".shard*.jsonl"))]:
+        if not src.exists():
+            continue
+        for line in open(src):
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError:
+                continue
             if r.get("text") is not None and not r.get("error"):
                 done[r["id"]] = r
+    if shard:
+        path = path.with_name(f"{path.stem}.shard{shard.split('/')[0]}.jsonl")
     todo = [c for c in ctxs if c["id"] not in done]
     path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -594,6 +609,7 @@ def main() -> None:
                     json.loads(args.calibration),
                 ),
                 args.workers,
+                args.shard,
             )
             print(f"[gen-only] {arm}: {len(gen)}/{len(ctxs)}", flush=True)
         return
