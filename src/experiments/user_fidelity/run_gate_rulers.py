@@ -436,6 +436,8 @@ def main() -> None:
     ap.add_argument("--user-llm-args", default="{}", help="JSON merged into llm_args")
     ap.add_argument("--calibration", default="{}", help="JSON merged into calibration")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--gen-only", action="store_true", help="generate, do not score")
+    ap.add_argument("--shard", default="", help="k/n: only contexts with hash%n==k")
     ap.add_argument("--budget-cap-usd", type=float, default=60.0)
     args = ap.parse_args()
     import os
@@ -461,6 +463,11 @@ def main() -> None:
     if args.limit:
         random.Random(3).shuffle(ctxs)
         ctxs = ctxs[: args.limit]
+    if args.shard:
+        k, n = (int(x) for x in args.shard.split("/"))
+        ctxs = [
+            c for c in ctxs if int(hashlib.md5(c["id"].encode()).hexdigest(), 16) % n == k
+        ]
     name = (
         args.ruler + ("_dev" if args.dev else "") + (f"_{args.tag}" if args.tag else "")
     )
@@ -518,6 +525,21 @@ def main() -> None:
             "floor_cond_tv_p95": round(float(np.percentile(fl, 95)), 3),
         }
 
+    if args.gen_only:
+        for arm in args.arms:
+            gen = run_cached(
+                gdir / f"{tagm}__{arm}.jsonl",
+                ctxs,
+                make_generator(
+                    arm,
+                    args.user_llm,
+                    json.loads(args.user_llm_args),
+                    json.loads(args.calibration),
+                ),
+                args.workers,
+            )
+            print(f"[gen-only] {arm}: {len(gen)}/{len(ctxs)}", flush=True)
+        return
     fgen = floor_generation(ctxs)
     report["arms"]["humanfloor"] = detect(pair_rows(ctxs, fgen))
     print(
