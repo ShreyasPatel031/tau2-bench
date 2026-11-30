@@ -27,10 +27,12 @@ What it does not support:
 4. **Wording is not human.** A text classifier separates the simulator from
    humans 84% of the time on TAU-USI (floor 57%); a RoBERTa detector trained on
    5.4k pairs reaches 65% on TAU-USI and 85% on the 3-domain set.
-5. **Per-task outcomes are not closer to human outcomes.** With every agent
-   tested, agreement with the human majority outcome is no higher, and for the
-   stronger agents lower, under the calibrated user than under stock. None of
-   these agents is the one the humans used (GPT-5.2).
+5. **Per-task agreement with human outcomes is not established.** With the
+   corrected task join, correlation with human pass rates rises under the
+   calibrated user for four of five agents (all five on airline), but no single
+   difference is significant at one trial per task, and agreement with the
+   human majority outcome does not improve. None of these agents is the one the
+   humans used (GPT-5.2).
 6. **Scheduled behavior is followed only 71% of the time on TAU-USI** (target
    85%); 87% on the 3-domain set.
 
@@ -100,20 +102,44 @@ Ranking under stock: Sonnet, DeepSeek, Haiku, Pro, Flash. Under the calibrated
 user: Sonnet, Haiku, DeepSeek, Pro, Flash. The Haiku / DeepSeek swap is within
 the confidence intervals.
 
-Agreement with the TAU-USI human outcome on the same task (humans: 63.4% pass
-with a GPT-5.2 agent; ceiling = one annotator against the other two):
+Agreement with the TAU-USI human outcome on the same task (humans: 64.0% pass
+with a GPT-5.2 agent; ceiling = one annotator against the other two: agreement
+0.738, correlation 0.474).
 
-| Agent | Agree with human majority, stock | full | Correlation with human pass rate, stock | full |
+Correction, 30 Nov: an earlier version of this table joined TAU-USI tasks to
+tau2 tasks by raw task number. TAU-USI uses tau-bench v1 numbering, and only 96
+of 164 tasks (1 of 50 airline) share a number with tau2. All numbers below use
+the bijective scenario join (`tau_usi_join.py`), which the scripts now assert.
+The earlier conclusion that the calibrated user lowers agreement with humans
+was an artefact of that bug and is withdrawn.
+
+| Agent | r all, stock | r all, full | r airline, stock | r airline, full | r retail, stock | r retail, full | Agree, stock | Agree, full |
+|---|---|---|---|---|---|---|---|---|
+| Claude Sonnet 4.6 | 0.24 | 0.26 | 0.23 | 0.33 | 0.22 | 0.22 | 0.69 | 0.69 |
+| DeepSeek V4.1 Flash | 0.26 | 0.27 | 0.35 | 0.39 | 0.22 | 0.23 | 0.69 | 0.67 |
+| Gemini 2.5 Pro | 0.32 | 0.26 | 0.30 | 0.45 | 0.34 | 0.23 | 0.67 | 0.62 |
+| Claude Haiku 4.5 | 0.17 | 0.24 | 0.22 | 0.39 | 0.12 | 0.16 | 0.62 | 0.64 |
+| Gemini 2.5 Flash | 0.16 | 0.22 | 0.29 | 0.30 | 0.12 | 0.22 | 0.60 | 0.57 |
+
+Correlation (r) is Pearson between the arm's pass (0/1) and the human pass rate
+per task. On airline (50 tasks) all five agents correlate better with humans
+under the calibrated user; on retail (114 tasks) two improve, two are flat and
+one falls. Over all 164 tasks four of five improve. Agreement with the human
+majority rises for one agent, is unchanged for one and falls for three. With
+one trial per task the 95% interval on r is about +/-0.15 (wider per domain),
+so none of these differences is individually significant; the consistent
+airline direction is the main signal.
+
+2x2 on the Gemini 2.5 Flash agent (style x behavior):
+
+| User arm | Pass^1 | r with human pass rate [95% CI] | Agree with human majority | ECE (5 bins) |
 |---|---|---|---|---|
-| human ceiling | 0.738 | | 0.479 | |
-| Claude Sonnet 4.6 | 0.646 | 0.561 | 0.146 | 0.017 |
-| DeepSeek V4.1 Flash | 0.640 | 0.610 | 0.189 | 0.158 |
-| Gemini 2.5 Pro | 0.598 | 0.518 | 0.183 | 0.015 |
-| Claude Haiku 4.5 | 0.537 | 0.561 | 0.012 | 0.072 |
-| Gemini 2.5 Flash | 0.537 | 0.494 | 0.054 | 0.094 |
+| stock | 0.555 | 0.16 [0.008, 0.305] | 0.60 | 0.21 |
+| style | 0.512 | 0.16 [0.026, 0.303] | 0.56 | 0.25 |
+| ledger | 0.421 | 0.17 [0.019, 0.319] | 0.56 | 0.30 |
+| full | 0.476 | 0.22 [0.08, 0.364] | 0.57 | 0.33 |
 
-The calibrated user makes tasks harder, but not on the tasks where humans
-failed. One known cause, fixed in v6, was the simulated user accepting an
+One known cause of lost tasks, fixed in v6, was the simulated user accepting an
 offered hand-off with its request open (Pass^1 0.396 before the fix, 0.476
 after, Gemini Flash agent). After the fix the user still says about half as
 much per conversation as the stock user.
