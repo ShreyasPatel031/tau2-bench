@@ -20,9 +20,9 @@ for r in rows:
     p = L.template(tok, r["messages"], r.get("tools"))
     print("KIND", r["kind"], "| PROMPT_TAIL", repr(p[-90:]), "| TARGET", repr(L.target_text(tok, r)), flush=True)
 PY
-date -u
+date -u; export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 /usr/bin/python3 lora_train.py sft --data data/sft.jsonl --out /opt/p3/smoke_sft --limit 240 2>&1 | grep -E "\[|Error|Traceback|trainable" | cut -c1-250
 /usr/bin/python3 lora_train.py gen --data data/dev.jsonl --out /opt/p3/out/smoke_gen.jsonl --adapter /opt/p3/smoke_sft --limit 24 2>&1 | grep -E "\[|Error|Traceback" | cut -c1-200
 nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader
-date -u
-echo P3_SMOKE_DONE
+date -u; export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+echo P3_SMOKE2_DONE

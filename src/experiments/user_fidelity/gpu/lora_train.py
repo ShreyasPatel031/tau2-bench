@@ -130,7 +130,10 @@ def make_lora(model, four_bit, r, alpha):
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 
     if four_bit:
-        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=False)
+        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+    # A 27B model does not fit backward activations in 40 GB without this.
+    model.gradient_checkpointing_enable()
+    model.config.use_cache = False
     tm = lora_targets(model)
     log("[lora] target modules:", tm)
     cfg = LoraConfig(
@@ -183,8 +186,15 @@ def cmd_sft(a):
             skipped += 1
             continue
         ids, labels = enc
-        loss = model(input_ids=ids.cuda(), labels=labels.cuda()).loss
-        (loss / a.accum).backward()
+        try:
+            loss = model(input_ids=ids.cuda(), labels=labels.cuda()).loss
+            (loss / a.accum).backward()
+        except torch.OutOfMemoryError:
+            skipped += 1
+            opt.zero_grad()
+            torch.cuda.empty_cache()
+            log(f"[sft] OOM on row {i} ({ids.shape[1]} tokens), skipped")
+            continue
         losses.append(float(loss))
         ntok += ids.shape[1]
         if (i + 1) % a.accum == 0:
@@ -309,6 +319,8 @@ def cmd_sample(a):
 def cmd_dpo(a):
     tok, model, _ = load_base()
     model = load_adapter(model, a.adapter_in, trainable=True)
+    model.gradient_checkpointing_enable()
+    model.config.use_cache = False
     ctx = {r["id"]: r for r in load_rows(a.data)}
     pairs = [p for p in load_rows(a.pairs, a.limit) if p["id"] in ctx]
     random.Random(a.seed).shuffle(pairs)
@@ -342,11 +354,17 @@ def cmd_dpo(a):
     losses, wins = [], []
     opt.zero_grad()
     for i, ((pos, neg), (rp, rn)) in enumerate(zip(enc, refs)):
-        lp, _ = seq_logp(model, *pos)
-        ln, _ = seq_logp(model, *neg)
-        margin = (lp - rp) - (ln - rn)
-        loss = -torch.nn.functional.logsigmoid(a.beta * margin)
-        (loss / a.accum).backward()
+        try:
+            lp, _ = seq_logp(model, *pos)
+            ln, _ = seq_logp(model, *neg)
+            margin = (lp - rp) - (ln - rn)
+            loss = -torch.nn.functional.logsigmoid(a.beta * margin)
+            (loss / a.accum).backward()
+        except torch.OutOfMemoryError:
+            opt.zero_grad()
+            torch.cuda.empty_cache()
+            log(f"[dpo] OOM on pair {i}, skipped")
+            continue
         losses.append(float(loss))
         wins.append(float(margin > 0))
         if (i + 1) % a.accum == 0:

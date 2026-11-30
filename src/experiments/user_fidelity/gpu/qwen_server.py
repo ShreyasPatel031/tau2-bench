@@ -45,6 +45,10 @@ from transformers import AutoTokenizer, BitsAndBytesConfig
 
 MODEL = "Qwen/Qwen3.8-27B"
 TOOL_RE = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.S)
+XML_TOOL_RE = re.compile(
+    r"<tool_call>\s*<function=([^>\s]+)>(.*?)</function>\s*</tool_call>", re.S
+)
+XML_PARAM_RE = re.compile(r"<parameter=([^>\s]+)>(.*?)</parameter>", re.S)
 
 
 def load_model(adapter: str | None = None):
@@ -230,6 +234,28 @@ class Engine:
                 text = text.split("</think>", 1)[1]
             text = text.replace("<think>", "").strip()
             calls = []
+            # Qwen3.8's template writes tool calls as
+            # <tool_call><function=name><parameter=k>v</parameter></function></tool_call>
+            for m in XML_TOOL_RE.finditer(text):
+                args = {}
+                for pm in XML_PARAM_RE.finditer(m.group(2)):
+                    v = pm.group(2).strip()
+                    try:
+                        v = json.loads(v)
+                    except (json.JSONDecodeError, ValueError):
+                        pass
+                    args[pm.group(1)] = v
+                calls.append(
+                    {
+                        "id": "call_" + uuid.uuid4().hex[:12],
+                        "type": "function",
+                        "function": {
+                            "name": m.group(1).strip(),
+                            "arguments": json.dumps(args),
+                        },
+                    }
+                )
+            text = XML_TOOL_RE.sub("", text)
             for m in TOOL_RE.finditer(text):
                 try:
                     d = json.loads(m.group(1))
