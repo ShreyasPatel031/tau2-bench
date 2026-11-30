@@ -7,9 +7,12 @@ using the VM's GCP service account without modifying `uv.lock` (`UV_FROZEN=1`).
 
 from __future__ import annotations
 
+import itertools
 import json
 import os
+import random
 import subprocess
+import threading
 import time
 import uuid
 from typing import Any, Optional
@@ -43,6 +46,72 @@ _MODEL_PRICING_PER_M: dict[str, tuple[float, float]] = {
     "claude-sonnet-4-5": (3.00, 15.00),
     "gpt-oss-120b-maas": (0.09, 0.36),
 }
+
+_THROTTLED = [0]
+_RR = itertools.count(random.randrange(1000))
+
+
+def _openapi_base(project: str, short_model: str) -> str:
+    """Vertex OpenAI-compatible base URL.
+
+    `TAU2_VBRIDGE_LOCATIONS` (comma list, Gemini only) spreads calls round-robin
+    over regions, since each region has its own throughput quota.
+    """
+    locs = [
+        x.strip()
+        for x in os.environ.get("TAU2_VBRIDGE_LOCATIONS", "").split(",")
+        if x.strip()
+    ]
+    loc = "global"
+    if locs and "gemini" in short_model and "/" not in short_model:
+        loc = locs[next(_RR) % len(locs)]
+    host = (
+        "aiplatform.googleapis.com"
+        if loc == "global"
+        else f"{loc}-aiplatform.googleapis.com"
+    )
+    return (
+        f"https://{host}/v1beta1/projects/{project}/locations/{loc}/endpoints/openapi"
+    )
+
+
+def get_vbridge_throttle_count() -> int:
+    return _THROTTLED[0]
+
+
+_CLIENTS: dict[tuple[str, str], Any] = {}
+_CLIENT_LOCK = threading.Lock()
+
+
+def _shared_client(base: str, token: str) -> Any:
+    """One pooled OpenAI client per (endpoint, token).
+
+    LiteLLM otherwise builds a fresh HTTP client and TLS context on every call,
+    which is CPU work under the GIL and caps a process near 13 calls/s.
+    """
+    key = (base, token)
+    c = _CLIENTS.get(key)
+    if c is None:
+        with _CLIENT_LOCK:
+            c = _CLIENTS.get(key)
+            if c is None:
+                import openai
+
+                c = openai.OpenAI(
+                    api_key=token,
+                    base_url=base,
+                    max_retries=0,
+                    http_client=httpx.Client(
+                        timeout=180.0,
+                        limits=httpx.Limits(
+                            max_connections=2000, max_keepalive_connections=500
+                        ),
+                    ),
+                )
+                if len(_CLIENTS) > 200:
+                    _CLIENTS.clear()
+                _CLIENTS[key] = c
+    return c
 
 
 def record_vbridge_spend(
@@ -264,10 +333,7 @@ class VertexADCBridge(CustomLLM):
             if "/" in short_model
             else f"openai/google/{short_model}"
         )
-        base = (
-            f"https://aiplatform.googleapis.com/v1beta1/projects/{project}"
-            "/locations/global/endpoints/openapi"
-        )
+        base = _openapi_base(project, short_model)
         clean_messages: list[dict[str, Any]] = []
         for m in messages:
             cm = dict(m)
@@ -334,13 +400,22 @@ class VertexADCBridge(CustomLLM):
         )
 
         last_exc: Optional[Exception] = None
-        for attempt in range(4):
+        for attempt in range(6):
             try:
-                resp = litellm.completion(**call_kwargs)
+                resp = litellm.completion(
+                    **call_kwargs,
+                    client=_shared_client(
+                        call_kwargs["api_base"], call_kwargs["api_key"]
+                    ),
+                )
                 break
             except Exception as exc:
                 last_exc = exc
                 err_s = str(exc)
+                if "429" in err_s or "RateLimit" in err_s:
+                    _THROTTLED[0] += 1
+                    # move to another region instead of waiting on this one
+                    call_kwargs["api_base"] = _openapi_base(project, short_model)
                 if "401" in err_s or "AuthenticationError" in type(exc).__name__:
                     token, _ = get_gcloud_auth(force_refresh=True)
                     call_kwargs["api_key"] = token
