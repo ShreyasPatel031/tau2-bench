@@ -193,7 +193,7 @@ class Engine:
             with torch.no_grad():
                 gen = self.model.generate(
                     **enc,
-                    max_new_tokens=min(max_new, 512),
+                    max_new_tokens=min(max_new, 1536),
                     do_sample=temp > 0,
                     temperature=temp if temp > 0 else None,
                     top_p=0.95 if temp > 0 else None,
