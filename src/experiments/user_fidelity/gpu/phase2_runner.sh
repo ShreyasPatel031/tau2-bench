@@ -10,18 +10,24 @@ LOGG=$G/run.log; [ "$SHARD" != "0" ] && LOGG=$G/run_$SHARD.log
 exec > >(tee -a $W/run.log) 2>&1
 echo "=== boot $(date -u) ==="
 export HOME=/root HF_HOME=/opt/hf PATH=/root/.local/bin:$PATH
-until nvidia-smi >/dev/null; do sleep 10; done
 gcloud config set project project-amer-scs-sandbox --quiet
-PY=/usr/bin/python3
-$PY -m pip install -q -U "transformers>=4.57" accelerate bitsandbytes sentencepiece protobuf "jinja2>=3.1" 2>&1 | tail -1
-rm -rf /usr/local/lib/python3*/dist-packages/torchaudio*
-# optional fast kernels for Qwen3.8 (best effort; reference implementations are used otherwise)
-$PY -m pip install -q flash-linear-attention 2>&1 | tail -1 || true
+JOBS=jobs.sh
+if [[ "$SHARD" == cpu* ]]; then
+  JOBS=jobs_cpu.sh   # CPU-only runner for API-bound jobs
+  apt-get install -y -q curl git >/dev/null 2>&1
+else
+  until nvidia-smi >/dev/null; do sleep 10; done
+  PY=/usr/bin/python3
+  $PY -m pip install -q -U "transformers>=4.57" accelerate bitsandbytes sentencepiece protobuf "jinja2>=3.1" 2>&1 | tail -1
+  rm -rf /usr/local/lib/python3*/dist-packages/torchaudio*
+  # optional fast kernels for Qwen3.8 (best effort; reference implementations are used otherwise)
+  $PY -m pip install -q flash-linear-attention 2>&1 | tail -1 || true
+fi
 command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
 ( while true; do gsutil -q cp $W/run.log $LOGG; gsutil -q -m rsync -r $W/out $OUTG 2>/dev/null; sleep 45; done ) &
 LAST=""
 while true; do
-  gsutil -q cp $G/jobs.sh $W/jobs.sh 2>/dev/null
+  gsutil -q cp $G/$JOBS $W/jobs.sh 2>/dev/null
   CUR=$(md5sum $W/jobs.sh 2>/dev/null | cut -d' ' -f1)
   if [ -n "$CUR" ] && [ "$CUR" != "$LAST" ]; then
     echo "=== jobs $(date -u) $CUR ==="

@@ -307,6 +307,15 @@ class VertexADCBridge(CustomLLM):
             call_kwargs["tools"] = tools
         if tool_choice:
             call_kwargs["tool_choice"] = tool_choice
+        # Optional: disable Gemini thinking for cheap auxiliary calls
+        # (`llm_args={"thinking_budget": 0}`), forwarded as Vertex extra_body.
+        tb = optional_params.get("thinking_budget")
+        if tb is not None and "gemini" in short_model:
+            call_kwargs["extra_body"] = {
+                "extra_body": {
+                    "google": {"thinking_config": {"thinking_budget": int(tb)}}
+                }
+            }
         for k in ("temperature", "max_tokens", "top_p", "response_format"):
             if k in optional_params and optional_params[k] is not None:
                 # gpt-oss MaaS rejects response_format json_object on some builds; fence stripping handles JSON

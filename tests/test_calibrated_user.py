@@ -448,3 +448,14 @@ def test_structured_scenario_sections_are_kept_verbatim():
     sec = cal.split_scenario_sections(SCENARIO)
     assert "window seat in economy with travel insurance" in sec["Reason for call"]
     assert "reservation number" in sec["Unknown info"]
+
+
+def test_parrot_detection():
+    agent = "To confirm the changes to reservation HXDUBJ: outbound flight HAT123 on May 19 and return flight HAT456 on May 25 in business class."
+    assert cal.parrots(
+        "Okay so to confirm the changes to reservation HXDUBJ: outbound flight HAT123 on May 19 and return flight HAT456 on May 25",
+        agent,
+    )
+    assert not cal.parrots(
+        "yes that works for me, please go ahead and book it thanks a lot", agent
+    )

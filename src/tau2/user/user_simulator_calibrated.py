@@ -158,6 +158,10 @@ class CalibrationConfig:
     # Open-weight models served by gpu/qwen_server.py: decode-only activation
     # steering toward the scheduled behavior (0 = off).
     steer_alpha: float = 0.0
+    # Extra llm_args for the auxiliary calls (scenario parsing, controller,
+    # realizer), e.g. {"thinking_budget": 0} to turn provider "thinking" off
+    # there. The reply draft always uses the user's own llm_args.
+    aux_llm_args: Optional[dict] = None
     realize_tries: int = 2
     seed: int = 0
     record_trace: bool = True
@@ -536,6 +540,17 @@ def value_in_text(value: str, text: str) -> bool:
     return all(w in tset for w in toks)
 
 
+def parrots(reply: str, agent_text: str, n: int = 4, thresh: float = 0.5) -> bool:
+    """True if most of a (long) reply's word n-grams are copied from the agent."""
+    r = _norm(reply).split()
+    a = _norm(agent_text).split()
+    if len(r) < 12 or len(a) < n:
+        return False
+    grams = {tuple(a[i : i + n]) for i in range(len(a) - n + 1)}
+    hits = sum(tuple(r[i : i + n]) in grams for i in range(len(r) - n + 1))
+    return hits / max(1, len(r) - n + 1) >= thresh
+
+
 def extract_entities(text: str) -> set[str]:
     return {m.lower().lstrip("#").rstrip(".") for m in _ENTITY_RE.findall(text or "")}
 
@@ -681,12 +696,15 @@ def _guess_domain(text: str) -> str:
     return "retail"
 
 
-def build_ledger(scenario: str, llm: str, llm_args: dict) -> ScenarioSlotLedger:
+def build_ledger(
+    scenario: str, llm: str, llm_args: dict, aux: Optional[dict] = None
+) -> ScenarioSlotLedger:
     key = hashlib.md5((llm + "\n" + (scenario or "")).encode()).hexdigest()
     with _LEDGER_LOCK:
         cached = _LEDGER_CACHE.get(key)
     if cached is None:
         args = {k: v for k, v in llm_args.items() if k not in ("temperature",)}
+        args.update(aux or {})
         reply = generate(
             model=llm,
             messages=[
@@ -875,7 +893,7 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         return "\n".join(lines) or "(start of conversation)"
 
     def _llm(self, messages: list, call_name: str, **overrides) -> AssistantMessage:
-        args = {**self.llm_args, **overrides}
+        args = {**self.llm_args, **(self.calibration.aux_llm_args or {}), **overrides}
         return generate(model=self.llm, messages=messages, call_name=call_name, **args)
 
     # -- behavior layer ------------------------------------------------------
@@ -1255,29 +1273,31 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         )
         costs.append(planned.cost)
         content = planned.content
-        # Repair: a gated draft that claims not to have something, when the plan
-        # was not "don't know", is redone once with every detail on hand.
-        if (
-            gated
-            and content
-            and not planned.tool_calls
-            and plan.behavior not in ("partial_or_unknown", "lookup_friction")
-            and _DONT_KNOW_RE.search(content)
-        ):
-            sys_msg = SystemMessage(
-                role="system",
-                content=self._draft_system_prompt(state, plan, open_all=True),
-            )
-            planned = generate(
-                model=self.llm,
-                messages=[sys_msg] + state.flip_roles(),
-                tools=self.tools,
-                call_name="calibrated_user_draft",
-                **draft_args,
-            )
-            costs.append(planned.cost)
-            content = planned.content
-            trace.repaired = True
+        # Repair 1: a gated draft that claims not to have something, when the
+        # plan was not "don't know", is redone once with every detail on hand.
+        # Repair 2: a draft that parrots the agent's message (role confusion) is
+        # redone once from the stock prompt.
+        if gated and content and not planned.tool_calls:
+            redo_prompt = None
+            if plan.behavior not in (
+                "partial_or_unknown",
+                "lookup_friction",
+            ) and _DONT_KNOW_RE.search(content):
+                redo_prompt = self._draft_system_prompt(state, plan, open_all=True)
+            elif parrots(content, agent_text):
+                redo_prompt = self.system_prompt
+            if redo_prompt is not None:
+                planned = generate(
+                    model=self.llm,
+                    messages=[SystemMessage(role="system", content=redo_prompt)]
+                    + state.flip_roles(),
+                    tools=self.tools,
+                    call_name="calibrated_user_draft",
+                    **draft_args,
+                )
+                costs.append(planned.cost)
+                content = planned.content
+                trace.repaired = True
         trace.draft = content
 
         if state.ledger is not None and plan is not None and content:
