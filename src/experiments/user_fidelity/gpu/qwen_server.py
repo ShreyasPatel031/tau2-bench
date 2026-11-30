@@ -164,13 +164,14 @@ class Engine:
 
     @staticmethod
     def _key(req):
-        return (
-            round(float(req.get("temperature", 0.7)), 2),
-            int(req.get("max_tokens") or 512),
-        )
+        # Group by sampling temperature only: mixing token limits in one batch
+        # keeps batches full (rows stop at EOS; longer limits just allow more).
+        return round(float(req.get("temperature", 0.7)), 2)
 
     def _generate(self, reqs: list[dict]) -> list[dict]:
-        temp, max_new = self._key(reqs[0])
+        temp = self._key(reqs[0])
+        limits = [int(r.get("max_tokens") or 512) for r in reqs]
+        max_new = max(limits)
         prompts = [self.prompt(r["messages"], r.get("tools")) for r in reqs]
         enc = self.tok(
             prompts, return_tensors="pt", padding=True, truncation=True, max_length=6000
@@ -206,6 +207,7 @@ class Engine:
         outs = []
         n_in = enc["attention_mask"].sum(1).tolist()
         for i, g in enumerate(gen[:, enc["input_ids"].shape[1] :]):
+            g = g[: limits[i]]  # each row keeps its own token limit
             text = self.tok.decode(g, skip_special_tokens=True)
             if "</think>" in text:
                 text = text.split("</think>", 1)[1]
