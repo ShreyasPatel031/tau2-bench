@@ -459,3 +459,23 @@ def test_parrot_detection():
     assert not cal.parrots(
         "yes that works for me, please go ahead and book it thanks a lot", agent
     )
+
+
+def test_rewrite_must_keep_communicative_acts():
+    assert cal.lost_act(
+        "I think it was order W123, why can't you find it?", "order W123"
+    ) in (
+        "question",
+        "hedge",
+    )
+    assert (
+        cal.lost_act("this is ridiculous, I want a supervisor", "i want a supervisor")
+        == "feeling"
+    )
+    assert (
+        cal.lost_act(
+            "ok what about the blue one instead?", "what about the blue one instead?"
+        )
+        is None
+    )
+    assert cal.lost_act("yes", "yep") is None

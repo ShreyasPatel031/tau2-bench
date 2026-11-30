@@ -458,7 +458,9 @@ Agent's last message:
 <agent>{agent}</agent>
 
 Draft (this is WHAT to say; keep its meaning, keep it {behavior_hint}, and keep
-every name, number, ID, email and specific requirement exactly):
+every name, number, ID, email and specific requirement exactly. If the draft
+asks a question, hedges ("I think", "not sure"), objects, shows a feeling, or
+changes plan ("instead", "what about"), your version must do the same):
 <draft>{draft}</draft>
 
 Write the message in {lo}-{hi} words. Output only the message."""
@@ -549,6 +551,43 @@ def parrots(reply: str, agent_text: str, n: int = 4, thresh: float = 0.5) -> boo
     grams = {tuple(a[i : i + n]) for i in range(len(a) - n + 1)}
     hits = sum(tuple(r[i : i + n]) in grams for i in range(len(r) - n + 1))
     return hits / max(1, len(r) - n + 1) >= thresh
+
+
+# Communicative acts a rewrite must not strip from the draft (the style layer
+# changes HOW something is said, never WHETHER a question, doubt, objection,
+# feeling or change of plan is expressed).
+_ACT_RES: dict[str, re.Pattern] = {
+    "question": re.compile(r"\?"),
+    "hedge": re.compile(
+        r"\b(i think|not sure|maybe|probably|i believe|i guess|might be|"
+        r"(do not|don'?t|dont|can'?t|cannot) (know|remember|recall)|forgot)\b",
+        re.I,
+    ),
+    "feeling": re.compile(
+        r"\b(frustrat\w*|annoy\w*|upset|ridiculous|unacceptable|terrible|awful|"
+        r"worried|stressed|disappoint\w*|seriously|fed up|angry|ugh)\b",
+        re.I,
+    ),
+    "objection": re.compile(
+        r"(can'?t you|exception|waive|not (fair|acceptable|right|good enough)|"
+        r"(do not|don'?t) want|supervisor|manager|still (not|no)|already (told|gave|said)|"
+        r"(doesn'?t|does not) make sense|that'?s wrong|you'?re wrong)",
+        re.I,
+    ),
+    "pivot": re.compile(
+        r"\b(instead|what about|how about|in that case|never ?mind|otherwise|"
+        r"let'?s (go with|try|do)|if not)\b",
+        re.I,
+    ),
+}
+
+
+def lost_act(draft: str, candidate: str) -> Optional[str]:
+    """Name of a communicative act present in the draft but gone from candidate."""
+    for name, rx in _ACT_RES.items():
+        if rx.search(draft) and not rx.search(candidate):
+            return name
+    return None
 
 
 def extract_entities(text: str) -> set[str]:
@@ -1197,8 +1236,10 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                 context,
                 gated=state.ledger is not None,
             )
-            if reason is None and behavior == "question_back" and "?" not in cand:
-                reason = "lost_question"
+            if reason is None:
+                lost = lost_act(draft_body, cand)
+                if lost:
+                    reason = f"lost_{lost}"
             if reason is None and len(cand.split()) > 2 * max(hi, n_draft) + 4:
                 reason = "too_long"
             if reason is None:
