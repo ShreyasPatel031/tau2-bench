@@ -1,0 +1,46 @@
+{
+  "ruler": "tauusi",
+  "user_llm": "openai/qwen3.8-27b",
+  "arms": {
+    "humanfloor": {
+      "n_train": 920,
+      "n_test": 1050,
+      "pair_text": {
+        "acc": 0.567,
+        "ci95": [
+          0.528,
+          0.602
+        ],
+        "by_domain": {
+          "airline": 0.564,
+          "retail": 0.568
+        }
+      },
+      "pair_emb": {
+        "acc": 0.614,
+        "ci95": [
+          0.585,
+          0.647
+        ],
+        "by_domain": {
+          "airline": 0.661,
+          "retail": 0.596
+        }
+      }
+    }
+  },
+  "human_behavior": {
+    "behavior_pct": {
+      "answer_exact": 14.6,
+      "over_answer": 8.6,
+      "partial_or_unknown": 16.8,
+      "question_back": 5.3,
+      "pushback": 7.0,
+      "terse_ack": 26.8,
+      "new_request": 20.3,
+      "close": 0.7
+    },
+    "floor_cond_tv_split_half": 0.114,
+    "floor_cond_tv_p95": 0.145
+  }
+}
