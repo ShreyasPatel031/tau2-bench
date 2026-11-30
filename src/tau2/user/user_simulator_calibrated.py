@@ -165,7 +165,7 @@ class CalibrationConfig:
     # After drafting, check that the reply did the scheduled behavior and
     # retry (strict directive) up to `verify_tries` times if it did not.
     verify_behavior: bool = True
-    verify_tries: int = 1
+    verify_tries: int = 2
     realize_tries: int = 2
     seed: int = 0
     record_trace: bool = True
@@ -269,6 +269,7 @@ class TurnPlan(BaseModel):
     expose: list[str] = Field(default_factory=list)
     n_requested: int = 0
     note: str = ""
+    feedback: str = ""
 
 
 # ---------------------------------------------------------------------------
@@ -429,8 +430,8 @@ Agent's latest message:
 
 Return JSON:
 - "agent_act": one of greeting (opens / asks how to help), ask_info (asks the
-  customer for specific information or a choice they must supply), offer_options
-  (lists choices), confirm (lays out an action or details and asks the customer
+  customer for specific information), offer_options (lists choices for the
+  customer to pick from), confirm (lays out an action or details and asks the customer
   to confirm / approve, yes or no), inform (gives information or a result, no
   question), problem (reports an error, refusal or limitation), wrap_up (asks
   if there is anything else / says goodbye), other
@@ -448,16 +449,38 @@ Return JSON:
   every goal, judged from the whole conversation (resolved = the agent
   completed it or answered it; refused = the agent said it cannot be done)"""
 
-VERIFY_PROMPT = """A customer was given an instruction for their next chat message.
+VERIFY_PROMPT = """Classify one customer message in a customer-service chat.
 
 Agent's last message: <agent>{agent}</agent>
-Instruction: {directive}
 Customer's message: <reply>{reply}</reply>
 
-Did the customer's message follow the instruction (do that, and not something
-else such as adding unrequested details, asking instead of answering, or
-answering instead of asking)?
-Return JSON: {{"follows": true|false}}"""
+What does the customer's message mainly do? One of:
+- answer_exact: answers what was asked, nothing more
+- over_answer: answers and adds unrequested details or requests
+- partial_or_unknown: gives only part of what was asked, or says they don't
+  know / don't remember / don't have it
+- question_back: asks the agent a question
+- pushback: disagrees, complains, insists, shows impatience
+- terse_ack: a very short ok / yes / no / pick of an option
+- new_request: raises a new goal
+- close: ends the conversation
+Return JSON: {{"kind": "..."}}"""
+
+# Realized kinds that count as doing the scheduled behavior.
+_VERIFY_OK = {
+    "lookup_friction": {"partial_or_unknown"},
+    "answer_exact": {"answer_exact"},
+}
+_KIND_WORDS = {
+    "answer_exact": "answered exactly what was asked",
+    "over_answer": "answered and added things nobody asked for",
+    "partial_or_unknown": "gave only part of the answer or said you don't know",
+    "question_back": "asked the agent a question",
+    "pushback": "pushed back or complained",
+    "terse_ack": "gave a very short acknowledgement",
+    "new_request": "raised a new request",
+    "close": "ended the conversation",
+}
 
 REALIZE_PROMPT = """Rewrite a customer's chat message so it reads exactly the way a
 specific real customer types. You only see the agent's last message and the
@@ -1016,6 +1039,11 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         missing = bool(ctrl.get("requested_missing"))
         plan = TurnPlan(agent_act=act, n_requested=len(requested) + int(missing))
 
+        if (requested or missing) and act not in ("ask_info", "greeting", "other"):
+            # Options / confirmations / results: people mostly pick or
+            # acknowledge. Keep the facts available, sample the behavior below.
+            plan.expose = [s.id for s in requested]
+            requested, missing = [], False
         if requested or missing:
             # Slots held from an earlier multi-question turn come out when re-asked.
             if len(requested) >= 2 and not any(s.held for s in requested):
@@ -1165,6 +1193,8 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         if not open_all:
             lines.append("Any other account detail is not in front of you right now.")
         head = "THIS TURN (do exactly this and nothing else)" if strict else "THIS TURN"
+        if strict and plan.feedback:
+            head = f"{plan.feedback}\n{head}"
         lines.append(f"\n{head}: {BEHAVIORS[plan.behavior]}")
         return "\n".join(lines)
 
@@ -1203,14 +1233,25 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                     content=VERIFY_PROMPT.format(
                         agent=agent_text[:800],
                         reply=body[:600],
-                        directive=BEHAVIORS[plan.behavior],
                     ),
                 )
             ],
             "calibrated_user_verify",
             temperature=0.0,
         )
-        return (bool(_json_obj(reply.content).get("follows", True)), reply.cost)
+        j = _json_obj(reply.content)
+        kind = j.get("kind")
+        if kind not in _KIND_WORDS:  # unparseable: fall back to a yes/no field
+            return (bool(j.get("follows", True)), reply.cost)
+        ok = kind == plan.behavior or kind in _VERIFY_OK.get(plan.behavior, set())
+        if plan.behavior == "answer_exact" and plan.note == "partial_multi_question":
+            ok = kind in ("answer_exact", "partial_or_unknown")
+        if not ok:
+            plan.feedback = (
+                f"Your last attempt {_KIND_WORDS[kind]}. That is wrong for this "
+                "turn. Do only what THIS TURN says."
+            )
+        return (ok, reply.cost)
 
     # -- style layer ---------------------------------------------------------
 

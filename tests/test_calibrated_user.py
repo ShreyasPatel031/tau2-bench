@@ -502,7 +502,7 @@ def test_verify_and_retry_when_draft_ignores_schedule(fake):
             "anya_garcia_5901, also I want a window seat and travel insurance",
             "anya_garcia_5901",
         ],
-        calibrated_user_verify=[{"follows": False}, {"follows": True}],
+        calibrated_user_verify=[{"kind": "over_answer"}, {"kind": "answer_exact"}],
     )
     u = _sim(preset="ledger", opening_over_answer_rate=0.0, lookup_friction=0.0)
     state = u.get_init_state()
@@ -512,3 +512,26 @@ def test_verify_and_retry_when_draft_ignores_schedule(fake):
     assert msg.content == "anya_garcia_5901"
     assert t["verified"] is True and t["verify_retries"] == 1
     assert "do exactly this and nothing else" in f.calls[-2]["messages"][0].content
+    assert "added things nobody asked for" in f.calls[-2]["messages"][0].content
+
+
+def test_options_turn_samples_behavior_instead_of_forcing_an_answer(fake):
+    ctrl = {
+        "agent_act": "offer_options",
+        "requested": ["s2"],
+        "requested_missing": False,
+        "n_questions": 1,
+        "goal_status": {"g1": "active"},
+    }
+    fake(
+        calibrated_user_ledger=[LEDGER],
+        calibrated_user_controller=[ctrl],
+        calibrated_user_draft=["hi", "the first one"],
+    )
+    u = _sim(preset="ledger", opening_over_answer_rate=0.0, lookup_friction=0.0)
+    state = u.get_init_state()
+    _, state = u.generate_next_message(_agent("Hi!"), state)
+    msg, _ = u.generate_next_message(_agent("Option A or option B?"), state)
+    t = msg.raw_data["calibrated_user"]["turn"]
+    assert t["behavior"] not in ("answer_exact", "over_answer", "opening")
+    assert "s2" in (t["exposed"] or [])
