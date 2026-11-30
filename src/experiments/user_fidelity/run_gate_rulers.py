@@ -218,8 +218,8 @@ def run_cached(
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 if rec.get("text") is not None and not rec.get("error"):
                     done[rec["id"]] = rec
-                if (i + 1) % 200 == 0:
-                    f.flush()
+                f.flush()
+                if (i + 1) % 20 == 0:
                     print(f"[gen] {path.name} {i + 1}/{len(todo)}", flush=True)
     return done
 
