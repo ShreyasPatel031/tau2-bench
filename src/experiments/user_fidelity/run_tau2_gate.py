@@ -218,7 +218,10 @@ def main() -> None:
     work = OUT / "runs"
     work.mkdir(parents=True, exist_ok=True)
     tasks = gate_tasks(args.per_domain)
-    sfile = OUT / f"gate45_{tag(args.user_llm)}__agent_{tag(args.agent_llm)}{("_" + args.tag) if args.tag else ""}.json"
+    sfile = (
+        OUT
+        / f"gate45_{tag(args.user_llm)}__agent_{tag(args.agent_llm)}{('_' + args.tag) if args.tag else ''}.json"
+    )
     report = (
         json.loads(sfile.read_text())
         if sfile.exists()

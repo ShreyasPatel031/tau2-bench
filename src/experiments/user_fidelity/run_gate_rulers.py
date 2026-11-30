@@ -425,7 +425,8 @@ def behavior_block(ctxs, gen, human_labels, workers) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--human-dir", type=Path, required=True)
-    ap.add_argument("--ruler", choices=["tauusi", "bank3d"], required=True)
+    ap.add_argument("--ruler", choices=["tauusi", "bank3d", "ctxfile"], required=True)
+    ap.add_argument("--ctx-file", type=Path, default=None, help="for --ruler ctxfile")
     ap.add_argument("--arms", nargs="+", default=["stock", "style", "ledger", "full"])
     ap.add_argument("--user-llm", default="vbridge/gemini-2.5-flash")
     ap.add_argument("--workers", type=int, default=32)
@@ -450,9 +451,24 @@ def main() -> None:
 
     register_vertex_bridge()
     tagm = args.user_llm.split("/")[-1].replace("@", "_")
-    ctxs = (
-        tauusi_contexts(args.human_dir) if args.ruler == "tauusi" else bank_contexts()
-    )
+    if args.ruler == "tauusi":
+        ctxs = tauusi_contexts(args.human_dir)
+    elif args.ruler == "bank3d":
+        ctxs = bank_contexts()
+    else:
+        ctxs = [
+            {
+                "id": r["id"],
+                "cluster": r["conv_id"],
+                "domain": r["domain"],
+                "split": "tune",
+                "instructions": r["scenario"],
+                "history": r["history"],
+                "agent": r["agent"],
+                "human": clean(r["human"]),
+            }
+            for r in map(json.loads, open(args.ctx_file))
+        ]
     if args.dev:
         # Dev iteration never touches the locked eval half: split calib by task.
         ctxs = [c for c in ctxs if c["split"] == "tune"]
@@ -466,7 +482,9 @@ def main() -> None:
     if args.shard:
         k, n = (int(x) for x in args.shard.split("/"))
         ctxs = [
-            c for c in ctxs if int(hashlib.md5(c["id"].encode()).hexdigest(), 16) % n == k
+            c
+            for c in ctxs
+            if int(hashlib.md5(c["id"].encode()).hexdigest(), 16) % n == k
         ]
     name = (
         args.ruler + ("_dev" if args.dev else "") + (f"_{args.tag}" if args.tag else "")

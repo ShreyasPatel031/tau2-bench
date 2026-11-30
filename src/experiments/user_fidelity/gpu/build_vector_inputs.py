@@ -22,8 +22,14 @@ from experiments.user_fidelity.build_exhaustive_dataset import (
 from tau2.user.user_simulator_calibrated import BANK_PATH
 
 BEHAVIORS = [
-    "answer_exact", "over_answer", "partial_or_unknown", "question_back",
-    "pushback", "terse_ack", "new_request", "close",
+    "answer_exact",
+    "over_answer",
+    "partial_or_unknown",
+    "question_back",
+    "pushback",
+    "terse_ack",
+    "new_request",
+    "close",
 ]
 
 
@@ -44,9 +50,21 @@ def main() -> None:
         per = args.per_behavior // max(1, len(doms))
         for d in doms:
             for r in rng.sample(by[b][d], min(per, len(by[b][d]))):
-                msgs = _prefix_to_sim_messages(_build_user_sys_prompt(r["scenario"]), r["history"])
-                out.append({"id": r["id"], "behavior": b, "domain": d, "messages": msgs, "human": r["human"]})
-    args.out.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in out) + "\n")
+                msgs = _prefix_to_sim_messages(
+                    _build_user_sys_prompt(r["scenario"]), r["history"]
+                )
+                out.append(
+                    {
+                        "id": r["id"],
+                        "behavior": b,
+                        "domain": d,
+                        "messages": msgs,
+                        "human": r["human"],
+                    }
+                )
+    args.out.write_text(
+        "\n".join(json.dumps(x, ensure_ascii=False) for x in out) + "\n"
+    )
     print({b: sum(x["behavior"] == b for x in out) for b in BEHAVIORS})
 
 

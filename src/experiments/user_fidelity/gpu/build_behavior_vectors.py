@@ -16,7 +16,6 @@ from collections import defaultdict
 from pathlib import Path
 
 import torch
-
 from qwen_server import load_model  # same loader / jinja fix
 
 
@@ -42,9 +41,22 @@ def main():
     torch.manual_seed(0)
     for i in range(0, len(rows), args.batch):
         batch = rows[i : i + args.batch]
-        enc = tok([chat(tok, r["messages"]) for r in batch], return_tensors="pt", padding=True, truncation=True, max_length=4096).to("cuda")
+        enc = tok(
+            [chat(tok, r["messages"]) for r in batch],
+            return_tensors="pt",
+            padding=True,
+            truncation=True,
+            max_length=4096,
+        ).to("cuda")
         with torch.no_grad():
-            gen = model.generate(**enc, max_new_tokens=120, do_sample=True, temperature=0.7, top_p=0.95, pad_token_id=tok.pad_token_id)
+            gen = model.generate(
+                **enc,
+                max_new_tokens=120,
+                do_sample=True,
+                temperature=0.7,
+                top_p=0.95,
+                pad_token_id=tok.pad_token_id,
+            )
         for r, g in zip(batch, gen[:, enc["input_ids"].shape[1] :]):
             t = tok.decode(g, skip_special_tokens=True)
             r["model"] = t.split("</think>", 1)[-1].replace("<think>", "").strip()
@@ -55,21 +67,34 @@ def main():
     captured = {}
     hooks = [
         layers[li].register_forward_hook(
-            lambda m, inp, out, li=li: captured.__setitem__(li, (out[0] if isinstance(out, tuple) else out)[0, -1].detach().float().cpu())
+            lambda m, inp, out, li=li: captured.__setitem__(
+                li,
+                (out[0] if isinstance(out, tuple) else out)[0, -1]
+                .detach()
+                .float()
+                .cpu(),
+            )
         )
         for li in range(n_layers)
     ]
-    sums = {"human": defaultdict(lambda: torch.zeros(n_layers, model.config.hidden_size)), "model": defaultdict(lambda: torch.zeros(n_layers, model.config.hidden_size))}
+    sums = {
+        "human": defaultdict(lambda: torch.zeros(n_layers, model.config.hidden_size)),
+        "model": defaultdict(lambda: torch.zeros(n_layers, model.config.hidden_size)),
+    }
     counts = defaultdict(int)
     for k, r in enumerate(rows):
         if not r.get("model") or "###" in r["model"]:
             continue
         prompt = chat(tok, r["messages"])
         for side in ("human", "model"):
-            ids = tok(prompt + r[side], return_tensors="pt", truncation=True, max_length=4200)["input_ids"].cuda()
+            ids = tok(
+                prompt + r[side], return_tensors="pt", truncation=True, max_length=4200
+            )["input_ids"].cuda()
             with torch.no_grad():
                 model(input_ids=ids)
-            sums[side][r["behavior"]] += torch.stack([captured[li] for li in range(n_layers)])
+            sums[side][r["behavior"]] += torch.stack(
+                [captured[li] for li in range(n_layers)]
+            )
         counts[r["behavior"]] += 1
         if k % 200 == 0:
             print(f"[act] {k}/{len(rows)}", flush=True)
@@ -84,7 +109,9 @@ def main():
     allv = sum((sums["human"][b] - sums["model"][b]) for b in counts) / tot
     vectors["all"] = {li: allv[li] for li in range(n_layers)}
     torch.save(vectors, args.out)
-    args.out.with_suffix(".json").write_text(json.dumps({"counts": dict(counts), "norms": norms}))
+    args.out.with_suffix(".json").write_text(
+        json.dumps({"counts": dict(counts), "norms": norms})
+    )
     print(f"[vectors] saved {dict(counts)}", flush=True)
 
 

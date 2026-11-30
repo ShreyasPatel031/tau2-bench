@@ -318,6 +318,13 @@ def main() -> None:
     ap.add_argument("--targets", default="airline=5000,retail=6000,telecom=4000")
     ap.add_argument("--workers", type=int, default=64)
     ap.add_argument("--no-label", action="store_true")
+    ap.add_argument(
+        "--extra-out",
+        type=Path,
+        default=None,
+        help="write extra contexts NOT in the bank (detector training) and exit",
+    )
+    ap.add_argument("--extra-per-domain", type=int, default=2000)
     args = ap.parse_args()
     rng = random.Random(17)
     pools = {
@@ -336,12 +343,23 @@ def main() -> None:
     }
     targets = dict(kv.split("=") for kv in args.targets.split(","))
     rows = []
+    extras: list[dict] = []
     for dom, pool in pools.items():
         rng.shuffle(pool)
         # keep every RealUserSim turn (few, most natural), fill the rest
         keep = [r for r in pool if r["source"].startswith("realusersim")]
         rest = [r for r in pool if not r["source"].startswith("realusersim")]
         rows += (keep + rest)[: int(targets[dom])]
+        if args.extra_out is not None:
+            extra_rows = (keep + rest)[int(targets[dom]) :]
+            extra_rows = [r for r in extra_rows if r["split"] == "train"]
+            extras.extend(extra_rows[: args.extra_per_domain])
+    if args.extra_out is not None:
+        args.extra_out.write_text(
+            "\n".join(json.dumps(r, ensure_ascii=False) for r in extras) + "\n"
+        )
+        print({d: sum(r["domain"] == d for r in extras) for d in pools})
+        return
     for r in rows:
         r["style"] = surface(r["human"])
         r["word_bin"] = word_bin(r["style"]["words"])

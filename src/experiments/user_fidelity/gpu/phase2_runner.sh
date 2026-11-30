@@ -20,8 +20,6 @@ else
   PY=/usr/bin/python3
   $PY -m pip install -q -U "transformers>=4.57" accelerate bitsandbytes sentencepiece protobuf "jinja2>=3.1" 2>&1 | tail -1
   rm -rf /usr/local/lib/python3*/dist-packages/torchaudio*
-  # optional fast kernels for Qwen3.8 (best effort; reference implementations are used otherwise)
-  $PY -m pip install -q flash-linear-attention 2>&1 | tail -1 || true
 fi
 command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
 ( while true; do gsutil -q cp $W/run.log $LOGG; gsutil -q -m rsync -r $W/out $OUTG 2>/dev/null; sleep 45; done ) &
