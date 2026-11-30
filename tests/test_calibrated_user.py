@@ -535,3 +535,29 @@ def test_options_turn_samples_behavior_instead_of_forcing_an_answer(fake):
     t = msg.raw_data["calibrated_user"]["turn"]
     assert t["behavior"] not in ("answer_exact", "over_answer", "opening")
     assert "s2" in (t["exposed"] or [])
+
+
+def test_offered_handoff_is_not_accepted_while_goals_are_open(fake):
+    ctrl = {
+        "agent_act": "offer_options",
+        "requested": [],
+        "requested_missing": False,
+        "n_questions": 1,
+        "goal_status": {"g1": "active"},
+    }
+    f = fake(
+        calibrated_user_ledger=[LEDGER],
+        calibrated_user_controller=[ctrl],
+        calibrated_user_draft=["hi", "no, I still need the flight changed"],
+    )
+    u = _sim(preset="ledger", opening_over_answer_rate=0.0, lookup_friction=0.0)
+    state = u.get_init_state()
+    _, state = u.generate_next_message(_agent("Hi!"), state)
+    msg, _ = u.generate_next_message(
+        _agent("I can't do that. Would you like me to transfer you to a human agent?"),
+        state,
+    )
+    t = msg.raw_data["calibrated_user"]["turn"]
+    assert t["behavior"] not in ("terse_ack", "close")
+    if t["note"] == "decline_handoff":
+        assert any("Do not accept" in str(c["messages"][0].content) for c in f.calls)

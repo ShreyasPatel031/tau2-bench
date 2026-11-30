@@ -466,6 +466,12 @@ What does the customer's message mainly do? One of:
 - close: ends the conversation
 Return JSON: {{"kind": "..."}}"""
 
+_HANDOFF_OFFER_RE = re.compile(
+    r"\b(transfer|hand (you )?(off|over)|escalat\w*|human (agent|representative)"
+    r"|another (agent|department|team)|specialist)\b",
+    re.I,
+)
+
 # Realized kinds that count as doing the scheduled behavior.
 _VERIFY_OK = {
     "lookup_friction": {"partial_or_unknown"},
@@ -1115,6 +1121,15 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
             plan.behavior = "terse_ack"
         else:
             plan.behavior = rng.choices(list(dist), weights=list(dist.values()))[0]
+        # A terse "yes" to an offered hand-off ends the chat with goals undone;
+        # people with open requests say what they still need instead.
+        agent_text = getattr(last, "content", None) or ""
+        if (
+            plan.behavior in ("terse_ack", "close")
+            and pending
+            and _HANDOFF_OFFER_RE.search(agent_text)
+        ):
+            plan.behavior, plan.note = "pushback", "decline_handoff"
         if plan.behavior == "pushback":
             for g in refused:
                 g.pushed_back = True
@@ -1195,7 +1210,14 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         head = "THIS TURN (do exactly this and nothing else)" if strict else "THIS TURN"
         if strict and plan.feedback:
             head = f"{plan.feedback}\n{head}"
-        lines.append(f"\n{head}: {BEHAVIORS[plan.behavior]}")
+        directive = BEHAVIORS[plan.behavior]
+        if plan.note == "decline_handoff":
+            directive = (
+                "The agent is offering to hand you off or stop. Do not accept "
+                "yet (unless your instructions say to): say briefly what you "
+                "still need them to do."
+            )
+        lines.append(f"\n{head}: {directive}")
         return "\n".join(lines)
 
     def _draft_system_prompt(
