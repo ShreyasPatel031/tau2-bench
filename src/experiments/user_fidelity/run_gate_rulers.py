@@ -32,7 +32,7 @@ import json
 import random
 import re
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
@@ -214,7 +214,8 @@ def run_cached(
 
     if todo:
         with ThreadPoolExecutor(workers) as pool, open(path, "a") as f:
-            for i, rec in enumerate(pool.map(one, todo)):
+            futs = [pool.submit(one, c) for c in todo]
+            for i, rec in enumerate(f_.result() for f_ in as_completed(futs)):
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 if rec.get("text") is not None and not rec.get("error"):
                     done[rec["id"]] = rec

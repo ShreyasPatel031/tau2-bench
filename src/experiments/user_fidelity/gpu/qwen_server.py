@@ -166,10 +166,16 @@ class Engine:
     def _key(req):
         # Group by sampling temperature only: mixing token limits in one batch
         # keeps batches full (rows stop at EOS; longer limits just allow more).
-        return round(float(req.get("temperature", 0.7)), 2)
+        # ...but keep long generations (ledger JSON) apart from short ones: a
+        # batch runs until its longest row stops, so one long row would hold up
+        # eleven chat-length replies.
+        return (
+            round(float(req.get("temperature", 0.7)), 2),
+            int(req.get("max_tokens") or 512) > 600,
+        )
 
     def _generate(self, reqs: list[dict]) -> list[dict]:
-        temp = self._key(reqs[0])
+        temp, _ = self._key(reqs[0])
         limits = [int(r.get("max_tokens") or 512) for r in reqs]
         max_new = max(limits)
         prompts = [self.prompt(r["messages"], r.get("tools")) for r in reqs]
