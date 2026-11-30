@@ -286,6 +286,13 @@ class CalibrationBank:
         self.by_domain_behavior: dict[tuple[str, str], list[int]] = defaultdict(list)
         self.behavior_counts: dict[tuple[str, str], Counter] = defaultdict(Counter)
         self.personas: dict[str, list[dict]] = defaultdict(list)
+        # Surface style depends on the medium, not the domain: style donors and
+        # typing personas come only from typed support chat (`TYPED_SOURCES`),
+        # never from spoken (Taskmaster) or Wizard-of-Oz / crowd-paraphrase
+        # corpora, which still inform behavior statistics per domain.
+        self.style_cells: dict[tuple[str, str], list[int]] = defaultdict(list)
+        self.style_by_behavior: dict[str, list[int]] = defaultdict(list)
+        self.typed_personas: list[dict] = []
         if not path.exists():
             logger.warning(f"Calibration bank not found at {path}; using fallbacks")
             return
@@ -304,6 +311,10 @@ class CalibrationBank:
                     "human": r["human"],
                     "words": len(r["human"].split()),
                 }
+                typed = r.get("source") in TYPED_SOURCES
+                if typed:
+                    self.style_cells[(row["act"], row["behavior"])].append(i)
+                    self.style_by_behavior[row["behavior"]].append(i)
                 self.rows.append(row)
                 self.cells[(row["domain"], row["act"], row["behavior"])].append(i)
                 self.by_domain_behavior[(row["domain"], row["behavior"])].append(i)
@@ -314,6 +325,8 @@ class CalibrationBank:
                     self.personas[r["domain"]].append(
                         {"source_conv": r["conv_id"], **p}
                     )
+                    if typed:
+                        self.typed_personas.append({"source_conv": r["conv_id"], **p})
 
     def behavior_dist(self, domain: str, act: str) -> dict[str, int]:
         c = self.behavior_counts.get((domain, act))
@@ -322,9 +335,11 @@ class CalibrationBank:
         return dict(_FALLBACK_BEHAVIOR.get(act, _FALLBACK_BEHAVIOR["other"]))
 
     def sample_persona(self, domain: str, rng: random.Random) -> ConversationPersona:
-        pool = self.personas.get(domain) or [
-            p for v in self.personas.values() for p in v
-        ]
+        pool = (
+            self.typed_personas
+            or self.personas.get(domain)
+            or [p for v in self.personas.values() for p in v]
+        )
         if not pool:
             return ConversationPersona()
         p = rng.choice(pool)
@@ -346,8 +361,11 @@ class CalibrationBank:
         k: int,
         rng: random.Random,
     ) -> list[dict]:
-        idx = self.cells.get((domain, act, behavior)) or self.by_domain_behavior.get(
-            (domain, behavior), []
+        idx = (
+            self.style_cells.get((act, behavior))
+            or self.style_by_behavior.get(behavior)
+            or self.cells.get((domain, act, behavior))
+            or self.by_domain_behavior.get((domain, behavior), [])
         )
         if not idx:
             return []
@@ -540,6 +558,18 @@ _ROLE_INVERSION_RE = re.compile(
 )
 _ENTITY_RE = re.compile(
     r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|#?[A-Za-z]*\d[A-Za-z0-9_]{2,}|\d{3,}"
+)
+TYPED_SOURCES = {"abcd_train", "realusersim_technology_it"}
+# Only true lookup keys are withheld until the agent asks for them. Dates,
+# flight numbers, item options, preferences and other requirements are things
+# the customer simply knows and are never hidden.
+_LOOKUP_NAME_RE = re.compile(
+    r"user[\s_]*id|username|\buser\b|e-?mail|phone|\bzip\b|zip[\s_]*code|postal"
+    r"|address|reservation|confirmation|booking[\s_]*(id|number|ref)"
+    r"|order[\s_]*(id|number|#)|account|member(ship)?[\s_]*(id|number)"
+    r"|loyalty|ticket[\s_]*(id|number)|(full|first|last)[\s_]*name|^name$"
+    r"|customer[\s_]*(name|id)|date of birth|\bdob\b|\bpin\b|last (four|4)",
+    re.I,
 )
 _ID_LIKE_RE = re.compile(r"@|#\w|\b[A-Za-z_]*\d[A-Za-z0-9_]{3,}\b|\b\d{4,}\b")
 _STOPWORDS = set(
@@ -825,10 +855,9 @@ def build_ledger(
                 name=str(s["name"]),
                 value=str(s["value"]),
                 kind=(
-                    "constraint"
-                    if s.get("kind") == "constraint"
-                    and not _ID_LIKE_RE.search(str(s["value"]))
-                    else "identity"
+                    "identity"
+                    if _LOOKUP_NAME_RE.search(str(s["name"])) or "@" in str(s["value"])
+                    else "constraint"
                 ),
                 goal=s.get("goal"),
             )
@@ -1181,6 +1210,13 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                 lines.append(
                     "Your requirements:\n"
                     + "\n".join(f"\t- {s.name}: {s.value}" for s in cons)
+                )
+        if not opening and led.raw_reason:
+            known = [s for s in led.slots if s.kind == "constraint"]
+            if known:
+                lines.append(
+                    "Things you know about your request:\n"
+                    + "\n".join(f"\t- {s.name}: {s.value}" for s in known)
                 )
         if not opening and active is not None and len(led.goals) > 1:
             lines.append(f"Focus now on: {active.summary}")
