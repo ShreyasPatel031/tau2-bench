@@ -261,6 +261,14 @@ def pair_rows(ctxs, gen):
     return rows
 
 
+def write_pairs(path: Path, rows: list[dict]) -> None:
+    """Pair files for external detectors (RoBERTa-6k, hidden_eval). Gitignored."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+
 def pair_text_correct(tr, te) -> np.ndarray:
     from scipy.sparse import csr_matrix, hstack
     from sklearn.feature_extraction.text import TfidfVectorizer
@@ -590,6 +598,7 @@ def main() -> None:
             print(f"[gen-only] {arm}: {len(gen)}/{len(ctxs)}", flush=True)
         return
     fgen = floor_generation(ctxs)
+    write_pairs(gdir / "pairs__humanfloor.jsonl", pair_rows(ctxs, fgen))
     report["arms"]["humanfloor"] = detect(pair_rows(ctxs, fgen))
     print(
         f"[score] humanfloor {json.dumps({k: v for k, v in report['arms']['humanfloor'].items() if k.startswith('pair')})}",
@@ -611,6 +620,7 @@ def main() -> None:
             args.workers,
         )
         rows = pair_rows(ctxs, gen)
+        write_pairs(gdir / f"pairs__{tagm}__{arm}.jsonl", rows)
         res = detect(rows)
         held = [
             gen[c["id"]] for c in ctxs if c["split"] == "heldout" and c["id"] in gen

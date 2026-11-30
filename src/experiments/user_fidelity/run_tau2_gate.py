@@ -31,7 +31,9 @@ DOMAINS = ["airline", "retail", "telecom"]
 AGENT_LLM = "vbridge/gemini-2.5-flash"
 
 
-def gate_tasks(per_domain: int = 15, seed: int = 45) -> dict[str, list[str]]:
+def gate_tasks(
+    per_domain: int = 15, seed: int = 45, domains=None
+) -> dict[str, list[str]]:
     from tau2.run import get_tasks
 
     rng = random.Random(seed)
@@ -40,7 +42,9 @@ def gate_tasks(per_domain: int = 15, seed: int = 45) -> dict[str, list[str]]:
         ids = sorted(
             str(t.id) for t in get_tasks(task_set_name=dom, task_split_name="base")
         )
-        out[dom] = sorted(rng.sample(ids, per_domain))
+        picked = sorted(rng.sample(ids, min(per_domain, len(ids))))
+        if domains is None or dom in domains:
+            out[dom] = picked
     return out
 
 
@@ -122,6 +126,44 @@ def boot_ci(vals_by_cluster: dict[str, list[float]], n: int = 1000, seed: int = 
     ]
 
 
+def usi_block(paths: list[Path]) -> dict:
+    """Heuristic USI (D1-D4 Dice vs the TAU-USI human panel) from the rollouts.
+
+    Reported for all domains and for airline+retail only (the TAU-USI domains).
+    """
+    from tau2.metrics.user_fidelity import (
+        evaluate_simulation_fidelity,
+        load_reference_bundle,
+        load_tau2_results_calls,
+    )
+
+    ref = load_reference_bundle()
+    out = {}
+    for name, keep in (("all", None), ("airline_retail", ("airline", "retail"))):
+        calls = []
+        for p in paths:
+            if keep and p.name.split("_")[2] not in keep:
+                continue
+            try:
+                calls += load_tau2_results_calls(p)[1]
+            except Exception:
+                continue
+        if not calls:
+            continue
+        a = evaluate_simulation_fidelity(calls, run_name=name, reference_bundle=ref)[
+            "alignment"
+        ]["tau_usi"]
+        out[name] = {
+            "n": len(calls),
+            "USI": a["USI_d1_d4"],
+            "D1_style": a["D1_style"],
+            "D2_pacing": a["D2_pacing"],
+            "D3_clarification": a["D3_clarification"],
+            "D4_affect": a["D4_affect_reaction"],
+        }
+    return out
+
+
 def summarize(paths: list[Path]) -> dict:
     out: dict[str, Any] = {"per_domain": {}}
     all_pass: dict[str, list[float]] = {}
@@ -181,6 +223,7 @@ def summarize(paths: list[Path]) -> dict:
             "slots_used": used,
             "realized_pct": round(100 * realized / turns, 1),
         }
+    out["usi"] = usi_block(paths)
     out["task_pass"] = {k: v for k, v in all_pass.items()}
     return out
 
@@ -197,6 +240,7 @@ def main() -> None:
     ap.add_argument("--summarize-only", action="store_true")
     ap.add_argument("--tag", default="", help="suffix for the summary file")
     ap.add_argument("--user-llm-args", default="{}")
+    ap.add_argument("--domains", nargs="+", default=None)
     ap.add_argument("--calibration", default="{}")
     args = ap.parse_args()
 
@@ -217,7 +261,7 @@ def main() -> None:
     }
     work = OUT / "runs"
     work.mkdir(parents=True, exist_ok=True)
-    tasks = gate_tasks(args.per_domain)
+    tasks = gate_tasks(args.per_domain, domains=args.domains)
     sfile = (
         OUT
         / f"gate45_{tag(args.user_llm)}__agent_{tag(args.agent_llm)}{('_' + args.tag) if args.tag else ''}.json"
