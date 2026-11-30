@@ -47,7 +47,7 @@ MODEL = "Qwen/Qwen3.8-27B"
 TOOL_RE = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.S)
 
 
-def load_model():
+def load_model(adapter: str | None = None):
     import transformers
 
     tok = AutoTokenizer.from_pretrained(MODEL)
@@ -62,6 +62,12 @@ def load_model():
     model = transformers.AutoModelForCausalLM.from_pretrained(
         MODEL, quantization_config=q, device_map="cuda:0", dtype=torch.bfloat16
     )
+    if adapter:
+        # LoRA adapter for the single-pass fine-tuned user (Phase 3).
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, adapter)
+        print(f"[adapter] loaded {adapter}", flush=True)
     model.eval()
     layers = max(
         (
@@ -76,9 +82,14 @@ def load_model():
 
 class Engine:
     def __init__(
-        self, vectors_path: str | None, layer: int, max_batch: int, window_ms: int
+        self,
+        vectors_path: str | None,
+        layer: int,
+        max_batch: int,
+        window_ms: int,
+        adapter: str | None = None,
     ):
-        self.tok, self.model, self.layers = load_model()
+        self.tok, self.model, self.layers = load_model(adapter)
         self.layer = layer
         self.vectors: dict[str, torch.Tensor] = {}
         if vectors_path:
@@ -306,8 +317,11 @@ def main():
     ap.add_argument("--layer", type=int, default=16)
     ap.add_argument("--max-batch", type=int, default=12)
     ap.add_argument("--window-ms", type=int, default=60)
+    ap.add_argument("--adapter", default=None, help="LoRA adapter directory")
     args = ap.parse_args()
-    engine = Engine(args.vectors, args.layer, args.max_batch, args.window_ms)
+    engine = Engine(
+        args.vectors, args.layer, args.max_batch, args.window_ms, args.adapter
+    )
     print(f"[server] ready on :{args.port}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(engine)).serve_forever()
 
