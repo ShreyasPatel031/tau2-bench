@@ -17,7 +17,8 @@ if [ -n "$DOM" ]; then
   done
 fi
 echo Q11_GATE_DONE shard=$SHARD
-UV_FROZEN=1 PYTHONUNBUFFERED=1 uv run python -m experiments.user_fidelity.run_gate_rulers --human-dir /opt/p2/ext --user-llm openai/qwen3.8-27b --user-llm-args "$QARGS" --workers 48 --gen-only --no-behavior --ruler tauusi --tag a010 --arms full --shard $SHARD/4 --calibration '{"steer_alpha":0.1,"aux_llm_args":{"max_tokens":500}}' 2>&1 | grep --line-buffered -E "^\[|Traceback|Ledger parse" | while read l; do echo "$(date -u +%H:%M:%S) $l" | cut -c1-200; done
+# The steered TAU-USI run is dropped: the 120-context sweep showed no effect of
+# steering at alpha <= 0.2, and this run would take about six more hours.
 sync; curl -s http://127.0.0.1:8000/ | cut -c1-90; echo
 date -u
 echo Q11_DONE shard=$SHARD
