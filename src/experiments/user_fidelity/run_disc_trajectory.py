@@ -93,6 +93,9 @@ def human_trajs(human_dir: Path) -> list[dict]:
     data = json.load(
         open(human_dir / "tau_usi" / "data" / "tau_bench_tasks_unified.json")
     )
+    from experiments.user_fidelity.tau_usi_join import tau_usi_to_tau2
+
+    tmap = tau_usi_to_tau2(human_dir)
     out = []
     for inst, rec in data.items():
         msgs = rec.get("conversation") or []
@@ -107,7 +110,9 @@ def human_trajs(human_dir: Path) -> list[dict]:
             turns.append(c)
         if turns and m:
             dom, tid = m.group(1).rsplit("-", 1)
-            out.append({"cluster": f"{dom}:{tid}", "domain": dom, "turns": turns})
+            key = tmap.get(f"{dom}:{tid}")
+            if key:  # joined to the tau2 task through the bijective scenario map
+                out.append({"cluster": key, "domain": dom, "turns": turns})
     return out
 
 

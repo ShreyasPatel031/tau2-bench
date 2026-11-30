@@ -1,18 +1,18 @@
 {
-  "n_human": 495,
+  "n_human": 492,
   "arms": {
     "stock": {
       "n_sim": 164,
       "n_human_matched": 492,
-      "accuracy": 0.909,
-      "balanced_accuracy": 0.874,
-      "auroc": 0.953,
+      "accuracy": 0.915,
+      "balanced_accuracy": 0.876,
+      "auroc": 0.957,
       "accuracy_ci95": [
-        0.886,
-        0.93
+        0.893,
+        0.934
       ],
       "sim_turns_mean": 8.01,
-      "human_turns_mean": 10.3,
+      "human_turns_mean": 10.29,
       "sim_words_per_turn": 26.9,
       "human_words_per_turn": 10.7,
       "sim_first_id_turn": 1.35,
@@ -21,15 +21,15 @@
     "full_v5": {
       "n_sim": 164,
       "n_human_matched": 492,
-      "accuracy": 0.791,
-      "balanced_accuracy": 0.688,
-      "auroc": 0.817,
+      "accuracy": 0.8,
+      "balanced_accuracy": 0.698,
+      "auroc": 0.82,
       "accuracy_ci95": [
-        0.762,
-        0.82
+        0.773,
+        0.826
       ],
       "sim_turns_mean": 9.05,
-      "human_turns_mean": 10.3,
+      "human_turns_mean": 10.29,
       "sim_words_per_turn": 11.6,
       "human_words_per_turn": 10.7,
       "sim_first_id_turn": 1.65,
@@ -38,15 +38,15 @@
     "full_v6": {
       "n_sim": 164,
       "n_human_matched": 492,
-      "accuracy": 0.832,
-      "balanced_accuracy": 0.732,
-      "auroc": 0.85,
+      "accuracy": 0.828,
+      "balanced_accuracy": 0.723,
+      "auroc": 0.852,
       "accuracy_ci95": [
-        0.808,
-        0.858
+        0.802,
+        0.854
       ],
       "sim_turns_mean": 9.48,
-      "human_turns_mean": 10.3,
+      "human_turns_mean": 10.29,
       "sim_words_per_turn": 11.6,
       "human_words_per_turn": 10.7,
       "sim_first_id_turn": 1.84,
@@ -55,15 +55,15 @@
     "ledger_v6": {
       "n_sim": 164,
       "n_human_matched": 492,
-      "accuracy": 0.816,
-      "balanced_accuracy": 0.714,
-      "auroc": 0.837,
+      "accuracy": 0.829,
+      "balanced_accuracy": 0.73,
+      "auroc": 0.845,
       "accuracy_ci95": [
-        0.79,
-        0.843
+        0.803,
+        0.854
       ],
       "sim_turns_mean": 9.05,
-      "human_turns_mean": 10.3,
+      "human_turns_mean": 10.29,
       "sim_words_per_turn": 15.1,
       "human_words_per_turn": 10.7,
       "sim_first_id_turn": 1.8,
@@ -71,7 +71,7 @@
     }
   },
   "floor_human_vs_human_acc": {
-    "mean": 0.489,
-    "p95": 0.534
+    "mean": 0.503,
+    "p95": 0.539
   }
 }

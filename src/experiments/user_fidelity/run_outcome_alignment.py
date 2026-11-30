@@ -28,6 +28,10 @@ HERE = Path(__file__).resolve().parent
 
 
 def human_rewards(human_dir: Path) -> dict[str, list[float]]:
+    """Human pass/fail per tau2 task, joined through the bijective scenario map."""
+    from experiments.user_fidelity.tau_usi_join import tau_usi_to_tau2
+
+    tmap = tau_usi_to_tau2(human_dir)
     data = json.load(
         open(human_dir / "tau_usi" / "data" / "tau_bench_tasks_unified.json")
     )
@@ -37,7 +41,9 @@ def human_rewards(human_dir: Path) -> dict[str, list[float]]:
         m = re.search(r"task_index:(\S+)", str(msgs[0].get("content")) if msgs else "")
         if m and rec.get("reward") is not None:
             dom, tid = m.group(1).rsplit("-", 1)
-            out[f"{dom}:{tid}"].append(float(rec["reward"] >= 1.0))
+            key = tmap.get(f"{dom}:{tid}")
+            if key:  # one TAU-USI retail task has no tau2 counterpart
+                out[key].append(float(rec["reward"] >= 1.0))
     return out
 
 
@@ -61,11 +67,17 @@ def stats(sim: np.ndarray, hum: np.ndarray, diff: np.ndarray) -> dict:
         if m.any():
             ece += m.mean() * abs(sim[m].mean() - hum[m].mean())
     r = float(np.corrcoef(sim, hum)[0, 1]) if sim.std() > 0 and hum.std() > 0 else 0.0
+    rho = 0.0
+    if sim.std() > 0 and hum.std() > 0:
+        from scipy.stats import spearmanr
+
+        rho = float(spearmanr(sim, hum).statistic)
     return {
         "pass_rate": float(sim.mean()),
         "human_pass_rate": float(hum.mean()),
         "agree_with_human_majority": float((sim == maj).mean()),
         "pearson_r": r,
+        "spearman_rho": rho,
         "mae": float(np.abs(sim - hum).mean()),
         "ece5": float(ece),
     }
@@ -98,7 +110,8 @@ def main() -> None:
     common = sorted(set(hr).intersection(*[set(a) for a in arms.values()]))
     diff = np.array([np.mean([a[t] for a in arms.values()]) for t in common])
     hum = np.array([np.mean(hr[t]) for t in common])
-    report = {"n_tasks": len(common), "arms": {}}
+    report = {"n_tasks": len(common), "join": "bijective scenario map", "arms": {}}
+    doms = sorted({t.split(":")[0] for t in common})
     # human ceiling: one annotator vs the mean of the other two
     loo = []
     for j in range(3):
@@ -115,6 +128,12 @@ def main() -> None:
         sim = np.array([a[t] for t in common])
         st = {k: round(v, 3) for k, v in stats(sim, hum, diff).items()}
         report["arms"][name] = {"point": st, "ci95": boot(sim, hum, diff)}
+        report["arms"][name]["by_domain"] = {}
+        for d in doms:
+            m = np.array([t.startswith(d + ":") for t in common])
+            report["arms"][name]["by_domain"][d] = {
+                k: round(v, 3) for k, v in stats(sim[m], hum[m], diff[m]).items()
+            }
         print(
             f"[align] {name}: {st}  CI agree {report['arms'][name]['ci95']['agree_with_human_majority']} r {report['arms'][name]['ci95']['pearson_r']}"
         )

@@ -7,8 +7,20 @@ Zhou et al. (arXiv:2603.11245, Sec. 3.2 and App. A.4) define
   D4 (3): Emot%, Accuse%, Pivot%
 each metric scored by Dice against a human batch, dimension = mean Dice, a
 simulator compared with each of the three human annotation batches (mean, std).
-USI also averages in (1-ECE)*100 and, with survey data, Eval; those two are NOT
-computed here, so this reports the D1-D4 mean only.
+USI also averages in (1-ECE)*100 and, with survey data, Eval. This script
+reports the D1-D4 mean and USI_5 = (D1+D2+D3+D4+(1-ECE)*100)/5; Eval needs the
+post-task survey and is not computed. ECE follows Sec. 3.2: tasks are put in
+five equal-width difficulty bins (difficulty = mean pass rate over the
+simulator arms given to this script), and ECE is the bin-weighted absolute gap
+between simulator and human pass rates. Human and tau2 tasks are joined through
+the bijective scenario map (`tau_usi_join`), never by raw task number.
+
+Emot% uses the public NRC Word-Emotion Association Lexicon (Mohammad and
+Turney, 2013; free for research, not redistributed here: pass `--nrc-json`).
+A turn counts if it has a word tagged anger, disgust, fear or sadness. The
+paper does not say which NRC categories it uses, so this is our choice.
+LIWC2015, which the paper also cites, is proprietary and is not used. Pivot%
+uses a wider phrase list than `tau2.metrics.user_fidelity`.
 
 The paper publishes no code and no word lists (it cites LIWC2015 and the NRC
 emotion lexicon for some features), so the extractor here is this repository's
@@ -26,6 +38,7 @@ import argparse
 import glob
 import itertools
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -65,6 +78,84 @@ PAPER_HUMAN_RATES = {
 }
 
 
+PIVOT_RE = re.compile(
+    r"\b(?:actually|instead|on second thought|never\s*mind|forget (?:that|it)"
+    r"|how about|what about|what if|or maybe|let'?s (?:just|try|go with|do)"
+    r"|in that case|otherwise|rather|change (?:that|it) to|switch (?:to|it)"
+    r"|different (?:one|option|item|plan)|scratch that)\b",
+    re.I,
+)
+NRC_NEG = ("anger", "disgust", "fear", "sadness")
+WORD_RE = re.compile(r"[a-z']+")
+
+
+def load_nrc(path: Path | None) -> set[str]:
+    if not path or not path.exists():
+        return set()
+    lex = json.load(open(path))
+    return {w for w, cats in lex.items() if any(c in cats for c in NRC_NEG)}
+
+
+def lexical_overrides(calls, nrc: set[str]) -> dict:
+    """Emot% (NRC) and Pivot% (wide list), as % of user turns per call, averaged."""
+    emo, piv = [], []
+    for c in calls:
+        turns = [t.text for t in c.turns if t.role == "user" and t.text.strip()]
+        if not turns:
+            continue
+        piv.append(100 * np.mean([bool(PIVOT_RE.search(t)) for t in turns]))
+        if nrc:
+            emo.append(
+                100
+                * np.mean(
+                    [any(w in nrc for w in WORD_RE.findall(t.lower())) for t in turns]
+                )
+            )
+    out = {"pivot_pct": float(np.mean(piv))}
+    if nrc:
+        out["emotion_pct"] = float(np.mean(emo))
+    return out
+
+
+def panel(calls, nrc: set[str]) -> dict:
+    m = dict(uf.aggregate_behavioral_panel(calls)["metrics"])
+    m.update(lexical_overrides(calls, nrc))
+    return m
+
+
+def task_pass(calls, tmap: dict | None = None) -> dict[str, float]:
+    """Mean pass per tau2 task key. Human calls are mapped through `tmap`."""
+    acc: dict[str, list[float]] = {}
+    for c in calls:
+        if c.reward is None:
+            continue
+        if tmap is None:
+            key = f"{c.domain}:{c.task_id}"
+        else:
+            base = re.sub(r"_ann\d+$", "", str(c.call_id))
+            dom, idx = base.rsplit("_", 1)
+            key = tmap.get(f"{dom}:{idx}")
+        if key:
+            acc.setdefault(key, []).append(float(c.reward >= 1.0))
+    return {k: float(np.mean(v)) for k, v in acc.items()}
+
+
+def ece5(a: dict, b: dict, diff: dict) -> float:
+    keys = [k for k in a if k in b and k in diff]
+    if not keys:
+        return float("nan")
+    x = np.array([a[k] for k in keys])
+    y = np.array([b[k] for k in keys])
+    d = np.array([diff[k] for k in keys])
+    e = 0.0
+    edges = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0001]
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        m = (d >= lo) & (d < hi)
+        if m.any():
+            e += m.mean() * abs(x[m].mean() - y[m].mean())
+    return float(e)
+
+
 def dims(sim: dict, hum: dict) -> dict:
     out = {}
     for d, keys in LAYOUT.items():
@@ -76,13 +167,15 @@ def dims(sim: dict, hum: dict) -> dict:
 
 
 def ms(rows: list[dict]) -> dict:
-    return {
-        k: [
-            round(float(np.mean([r[k] for r in rows])), 1),
-            round(float(np.std([r[k] for r in rows])), 1),
+    """Mean and std over rows; ECE keeps three decimals."""
+    out = {}
+    for k in rows[0]:
+        nd = 3 if k == "ECE" else 1
+        out[k] = [
+            round(float(np.mean([r[k] for r in rows])), nd),
+            round(float(np.std([r[k] for r in rows])), nd),
         ]
-        for k in rows[0]
-    }
+    return out
 
 
 def main() -> None:
@@ -90,6 +183,7 @@ def main() -> None:
     ap.add_argument("--human-dir", type=Path, required=True)
     ap.add_argument("--runs", nargs="*", default=[], help="arm=glob ...")
     ap.add_argument("--out-name", default="usi_paper_layout.json")
+    ap.add_argument("--nrc-json", type=Path, default=None, help="NRC lexicon json")
     args = ap.parse_args()
     calls = uf.load_reference_bundle(human_data_dir=args.human_dir)["human_calls"][
         "tau_usi"
@@ -105,15 +199,44 @@ def main() -> None:
             else "ann1"
         )
         batches[b].append(c)
-    panels = {
-        b: uf.aggregate_behavioral_panel(v)["metrics"] for b, v in batches.items() if v
-    }
-    allp = uf.aggregate_behavioral_panel(calls)["metrics"]
+    from experiments.user_fidelity.tau_usi_join import tau_usi_to_tau2
+
+    nrc = load_nrc(args.nrc_json)
+    tmap = tau_usi_to_tau2(args.human_dir)
+    panels = {b: panel(v, nrc) for b, v in batches.items() if v}
+    hpass = {b: task_pass(v, tmap) for b, v in batches.items() if v}
+    allp = panel(calls, nrc)
+    arms = {}
+    for spec in args.runs:
+        arm, pattern = spec.split("=", 1)
+        sc = []
+        for p in sorted(glob.glob(pattern)):
+            sc += uf.load_tau2_results_calls(Path(p))[1]
+        if sc:
+            arms[arm] = sc
+    spass = {a: task_pass(v) for a, v in arms.items()}
+    tasks = sorted(set().union(*[set(v) for v in spass.values()])) if spass else []
+    diff = {t: float(np.mean([v[t] for v in spass.values() if t in v])) for t in tasks}
+
+    def with_ece(d: dict, e: float) -> dict:
+        d = dict(d)
+        d["ECE"] = e
+        d["USI_5"] = float(np.mean([d["D1"], d["D2"], d["D3"], d["D4"], (1 - e) * 100]))
+        return d
+
+    pairs = list(itertools.permutations(panels, 2))
     human = ms(
-        [dims(panels[a], panels[b]) for a, b in itertools.permutations(panels, 2)]
+        [
+            with_ece(dims(panels[a], panels[b]), ece5(hpass[a], hpass[b], diff))
+            if diff
+            else dims(panels[a], panels[b])
+            for a, b in pairs
+        ]
     )
     keys = sorted({k for v in LAYOUT.values() for k in v})
     report = {
+        "nrc_lexicon_loaded": bool(nrc),
+        "join": "bijective scenario map",
         "batch_sizes": {b: len(v) for b, v in batches.items()},
         "human_inter_batch_this_extractor": human,
         "human_table1_paper": PAPER_HUMAN_DIMS,
@@ -121,24 +244,25 @@ def main() -> None:
         "human_rates_stated_in_paper": PAPER_HUMAN_RATES,
         "arms": {},
     }
-    print("[human] batches", report["batch_sizes"])
+    print("[human] batches", report["batch_sizes"], "NRC loaded:", bool(nrc))
     print("[human] inter-batch, this extractor:", human)
     print("[human] paper Table 1:", PAPER_HUMAN_DIMS)
     print(
         "[human] rates ours vs paper:",
         {k: (round(allp[k], 2), v) for k, v in PAPER_HUMAN_RATES.items()},
+        "| emotion_pct",
+        round(allp["emotion_pct"], 2),
     )
-    for spec in args.runs:
-        arm, pattern = spec.split("=", 1)
-        sc = []
-        for p in sorted(glob.glob(pattern)):
-            sc += uf.load_tau2_results_calls(Path(p))[1]
-        if not sc:
-            continue
-        sp = uf.aggregate_behavioral_panel(sc)["metrics"]
+    for arm, sc in arms.items():
+        sp = panel(sc, nrc)
         report["arms"][arm] = {
             "n": len(sc),
-            "vs_three_human_batches": ms([dims(sp, h) for h in panels.values()]),
+            "vs_three_human_batches": ms(
+                [
+                    with_ece(dims(sp, panels[b]), ece5(spass[arm], hpass[b], diff))
+                    for b in panels
+                ]
+            ),
             "rates": {k: round(sp[k], 2) for k in keys},
         }
         print(
