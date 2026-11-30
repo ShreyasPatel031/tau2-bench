@@ -34,6 +34,40 @@
       "human_words_per_turn": 10.7,
       "sim_first_id_turn": 1.65,
       "human_first_id_turn": 1.19
+    },
+    "full_v6": {
+      "n_sim": 164,
+      "n_human_matched": 492,
+      "accuracy": 0.832,
+      "balanced_accuracy": 0.732,
+      "auroc": 0.85,
+      "accuracy_ci95": [
+        0.808,
+        0.858
+      ],
+      "sim_turns_mean": 9.48,
+      "human_turns_mean": 10.3,
+      "sim_words_per_turn": 11.6,
+      "human_words_per_turn": 10.7,
+      "sim_first_id_turn": 1.84,
+      "human_first_id_turn": 1.19
+    },
+    "ledger_v6": {
+      "n_sim": 164,
+      "n_human_matched": 492,
+      "accuracy": 0.816,
+      "balanced_accuracy": 0.714,
+      "auroc": 0.837,
+      "accuracy_ci95": [
+        0.79,
+        0.843
+      ],
+      "sim_turns_mean": 9.05,
+      "human_turns_mean": 10.3,
+      "sim_words_per_turn": 15.1,
+      "human_words_per_turn": 10.7,
+      "sim_first_id_turn": 1.8,
+      "human_first_id_turn": 1.19
     }
   },
   "floor_human_vs_human_acc": {
