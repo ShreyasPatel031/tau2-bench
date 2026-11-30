@@ -162,6 +162,10 @@ class CalibrationConfig:
     # realizer), e.g. {"thinking_budget": 0} to turn provider "thinking" off
     # there. The reply draft always uses the user's own llm_args.
     aux_llm_args: Optional[dict] = None
+    # After drafting, check that the reply did the scheduled behavior and
+    # retry (strict directive) up to `verify_tries` times if it did not.
+    verify_behavior: bool = True
+    verify_tries: int = 1
     realize_tries: int = 2
     seed: int = 0
     record_trace: bool = True
@@ -444,14 +448,29 @@ Return JSON:
   every goal, judged from the whole conversation (resolved = the agent
   completed it or answered it; refused = the agent said it cannot be done)"""
 
-REALIZE_PROMPT = """Rewrite a customer's chat message so it reads the way this
-particular real customer types. You only see the agent's last message and the
+VERIFY_PROMPT = """A customer was given an instruction for their next chat message.
+
+Agent's last message: <agent>{agent}</agent>
+Instruction: {directive}
+Customer's message: <reply>{reply}</reply>
+
+Did the customer's message follow the instruction (do that, and not something
+else such as adding unrequested details, asking instead of answering, or
+answering instead of asking)?
+Return JSON: {{"follows": true|false}}"""
+
+REALIZE_PROMPT = """Rewrite a customer's chat message so it reads exactly the way a
+specific real customer types. You only see the agent's last message and the
 draft.
 
 How this customer writes: {persona}
 
-Real customers replying at similar moments (phrasing reference only, do not
-copy their content):
+STYLE DONOR - a real customer's message at a similar moment:
+<donor>{donor}</donor>
+Copy the donor's phrasing habits, level of care or sloppiness, and length
+({n_words} words). Do NOT copy the donor's content.
+
+More real customers at similar moments (the normal range):
 {examples}
 
 Agent's last message:
@@ -463,7 +482,8 @@ asks a question, hedges ("I think", "not sure"), objects, shows a feeling, or
 changes plan ("instead", "what about"), your version must do the same):
 <draft>{draft}</draft>
 
-Write the message in {lo}-{hi} words. Output only the message."""
+Write the message in about {n_words} words ({lo}-{hi} allowed; longer only if
+needed to keep the facts). Output only the message."""
 
 _BEHAVIOR_HINT = {
     "question_back": "a question",
@@ -817,6 +837,9 @@ class TurnTrace:
     final: Optional[str] = None
     realized: bool = False
     repaired: bool = False
+    note: str = ""
+    verified: Optional[bool] = None  # did the draft do the scheduled behavior
+    verify_retries: int = 0
     reject_reasons: Optional[list] = None
     slots_used: int = 0
     slots_kept: int = 0
@@ -1072,7 +1095,11 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         return plan
 
     def _scenario_view(
-        self, state: CalibratedUserState, plan: TurnPlan, open_all: bool = False
+        self,
+        state: CalibratedUserState,
+        plan: TurnPlan,
+        open_all: bool = False,
+        strict: bool = False,
     ) -> str:
         """The gated scenario the drafting LLM sees this turn.
 
@@ -1137,7 +1164,8 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
             )
         if not open_all:
             lines.append("Any other account detail is not in front of you right now.")
-        lines.append(f"\nTHIS TURN: {BEHAVIORS[plan.behavior]}")
+        head = "THIS TURN (do exactly this and nothing else)" if strict else "THIS TURN"
+        lines.append(f"\n{head}: {BEHAVIORS[plan.behavior]}")
         return "\n".join(lines)
 
     def _draft_system_prompt(
@@ -1145,6 +1173,7 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         state: CalibratedUserState,
         plan: Optional[TurnPlan],
         open_all: bool = False,
+        strict: bool = False,
     ) -> str:
         if (
             plan is None
@@ -1153,11 +1182,35 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         ):
             return self.system_prompt  # ungated (style-only arm or ledger fallback)
         return build_user_system_prompt(
-            self._scenario_view(state, plan, open_all=open_all),
+            self._scenario_view(state, plan, open_all=open_all, strict=strict),
             persona_config=self.persona_config,
             mode=self.simulation_mode,
             guidelines=self.global_simulation_guidelines,
         )
+
+    def _verify(
+        self, plan: TurnPlan, agent_text: str, content: str
+    ) -> tuple[bool, Optional[float]]:
+        body, tokens = split_control_tokens(content)
+        if plan.behavior == "close":
+            return (bool(tokens), None)
+        if plan.behavior in ("opening", "tool_observation") or not body:
+            return (True, None)
+        reply = self._llm(
+            [
+                UserMessage(
+                    role="user",
+                    content=VERIFY_PROMPT.format(
+                        agent=agent_text[:800],
+                        reply=body[:600],
+                        directive=BEHAVIORS[plan.behavior],
+                    ),
+                )
+            ],
+            "calibrated_user_verify",
+            temperature=0.0,
+        )
+        return (bool(_json_obj(reply.content).get("follows", True)), reply.cost)
 
     # -- style layer ---------------------------------------------------------
 
@@ -1205,13 +1258,19 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                 5,
                 rng,
             )
-            examples = "\n".join(f"- {e['human'][:200]!r}" for e in ex) or "- (none)"
+            donor = ex[0]["human"] if ex else draft_body
+            n_words = min(max(lo, len(donor.split())), max(hi, lo + 1))
+            examples = (
+                "\n".join(f"- {e['human'][:200]!r}" for e in ex[1:]) or "- (none)"
+            )
             reply = self._llm(
                 [
                     UserMessage(
                         role="user",
                         content=REALIZE_PROMPT.format(
                             persona=describe_persona(persona),
+                            donor=donor[:300],
+                            n_words=n_words,
                             examples=examples,
                             agent=agent_text[:600] or "(conversation start)",
                             draft=draft_body[:900],
@@ -1283,6 +1342,7 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
             plan = self._plan(state, ctrl, rng)
             trace.agent_act, trace.behavior = plan.agent_act, plan.behavior
             trace.exposed, trace.n_requested = list(plan.expose), plan.n_requested
+            trace.note = plan.note
         elif isinstance(state.messages[-1], ToolMessage):
             plan = TurnPlan(agent_act="tool_result", behavior="tool_observation")
             trace.behavior = plan.behavior
@@ -1339,6 +1399,33 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                 costs.append(planned.cost)
                 content = planned.content
                 trace.repaired = True
+        # Verify-and-retry: check the draft did the scheduled behavior; if not,
+        # redo it (up to `verify_tries`) with the directive marked as strict.
+        if gated and cfg.verify_behavior and content and not planned.tool_calls:
+            for _ in range(cfg.verify_tries + 1):
+                ok, vcost = self._verify(plan, agent_text, content)
+                costs.append(vcost)
+                trace.verified = ok
+                if ok or trace.verify_retries >= cfg.verify_tries:
+                    break
+                trace.verify_retries += 1
+                planned2 = generate(
+                    model=self.llm,
+                    messages=[
+                        SystemMessage(
+                            role="system",
+                            content=self._draft_system_prompt(state, plan, strict=True),
+                        )
+                    ]
+                    + state.flip_roles(),
+                    tools=self.tools,
+                    call_name="calibrated_user_draft",
+                    **draft_args,
+                )
+                costs.append(planned2.cost)
+                if planned2.tool_calls or not planned2.content:
+                    break
+                planned, content = planned2, planned2.content
         trace.draft = content
 
         if state.ledger is not None and plan is not None and content:

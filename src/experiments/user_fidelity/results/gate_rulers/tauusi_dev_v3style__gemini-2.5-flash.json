@@ -27,6 +27,52 @@
           "retail": 0.571
         }
       }
+    },
+    "style": {
+      "n_train": 524,
+      "n_test": 345,
+      "pair_text": {
+        "acc": 0.846,
+        "ci95": [
+          0.809,
+          0.883
+        ],
+        "by_domain": {
+          "airline": 0.9,
+          "retail": 0.821
+        }
+      },
+      "pair_emb": {
+        "acc": 0.701,
+        "ci95": [
+          0.647,
+          0.75
+        ],
+        "by_domain": {
+          "airline": 0.809,
+          "retail": 0.651
+        }
+      },
+      "n_generated": 920,
+      "empty_pct": 4.1,
+      "words_mean": 20.6,
+      "slot_retention": 1.0,
+      "slots_used": 469,
+      "realized_pct": 71.5,
+      "behavior": {
+        "n": 354,
+        "cond_tv_vs_human": 0.144,
+        "behavior_pct": {
+          "answer_exact": 16.9,
+          "over_answer": 19.8,
+          "partial_or_unknown": 11.3,
+          "question_back": 4.2,
+          "pushback": 8.2,
+          "terse_ack": 18.1,
+          "new_request": 21.2,
+          "close": 0.3
+        }
+      }
     }
   },
   "human_behavior": {
@@ -42,5 +88,6 @@
     },
     "floor_cond_tv_split_half": 0.186,
     "floor_cond_tv_p95": 0.223
-  }
+  },
+  "spend_vbridge_usd": 2.7
 }

@@ -91,7 +91,10 @@ class FakeLLM:
         self.calls.append(
             {"call_name": call_name, "messages": messages, "tools": tools}
         )
-        reply = self.scripts[call_name].pop(0)
+        if call_name == "calibrated_user_verify" and not self.scripts.get(call_name):
+            reply = {"follows": True}
+        else:
+            reply = self.scripts[call_name].pop(0)
         if isinstance(reply, AssistantMessage):
             return reply
         if isinstance(reply, dict):
@@ -260,7 +263,9 @@ def test_requested_slot_is_exposed_and_unknown_schedules_partial(fake):
     state = u.get_init_state()
     _, state = u.generate_next_message(_agent("Hi! How can I help?"), state)
     msg, state = u.generate_next_message(_agent("Can I have your user id?"), state)
-    sys_prompt = f.calls[-1]["messages"][0].content
+    sys_prompt = [c for c in f.calls if c["call_name"] == "calibrated_user_draft"][-1][
+        "messages"
+    ][0].content
     assert "anya_garcia_5901" in sys_prompt.split("in front of you right now:")[1]
     assert state.ledger.slot("s2").revealed
     msg, state = u.generate_next_message(_agent("And your reservation number?"), state)
@@ -479,3 +484,31 @@ def test_rewrite_must_keep_communicative_acts():
         is None
     )
     assert cal.lost_act("yes", "yep") is None
+
+
+def test_verify_and_retry_when_draft_ignores_schedule(fake):
+    ctrl = {
+        "agent_act": "ask_info",
+        "requested": ["s2"],
+        "requested_missing": False,
+        "n_questions": 1,
+        "goal_status": {"g1": "active"},
+    }
+    f = fake(
+        calibrated_user_ledger=[LEDGER],
+        calibrated_user_controller=[ctrl],
+        calibrated_user_draft=[
+            "hi",
+            "anya_garcia_5901, also I want a window seat and travel insurance",
+            "anya_garcia_5901",
+        ],
+        calibrated_user_verify=[{"follows": False}, {"follows": True}],
+    )
+    u = _sim(preset="ledger", opening_over_answer_rate=0.0, lookup_friction=0.0)
+    state = u.get_init_state()
+    _, state = u.generate_next_message(_agent("Hi!"), state)
+    msg, _ = u.generate_next_message(_agent("User id?"), state)
+    t = msg.raw_data["calibrated_user"]["turn"]
+    assert msg.content == "anya_garcia_5901"
+    assert t["verified"] is True and t["verify_retries"] == 1
+    assert "do exactly this and nothing else" in f.calls[-2]["messages"][0].content

@@ -170,6 +170,10 @@ def make_generator(arm: str, llm: str, llm_extra=None, cal_extra=None):
             "slots_used": trace.get("slots_used") or 0,
             "slots_kept": trace.get("slots_kept") or 0,
             "reject": trace.get("reject_reasons"),
+            "note": trace.get("note") or "",
+            "verified": trace.get("verified"),
+            "verify_retries": trace.get("verify_retries") or 0,
+            "repaired": bool(trace.get("repaired")),
         }
 
     return fn
@@ -354,6 +358,29 @@ def detect(rows) -> dict:
     return out
 
 
+_OK = {
+    "lookup_friction": {"partial_or_unknown"},
+    "opening": {"new_request", "answer_exact", "over_answer"},
+    "tool_observation": set(LABELS8),
+}
+
+
+def complies(g: dict, realized: str) -> bool:
+    """Scheduled-vs-realized agreement for one generation record.
+
+    A closing counts if the stop token was emitted; a multi-question turn where
+    the plan held some answers back counts if it is labeled partial.
+    """
+    s = g.get("behavior")
+    if realized == s or realized in _OK.get(s, set()):
+        return True
+    if s == "close" and g.get("stop"):
+        return True
+    if s == "answer_exact" and g.get("note") == "partial_multi_question":
+        return realized == "partial_or_unknown"
+    return False
+
+
 def behavior_block(ctxs, gen, human_labels, workers) -> dict:
     """Scheduled-vs-realized confusion + distance to human behavior (eval half)."""
     from experiments.user_fidelity.run_behavior_match import cond_tv, table
@@ -381,7 +408,7 @@ def behavior_block(ctxs, gen, human_labels, workers) -> dict:
     sched = [(gen[ctxs[i]["id"]].get("behavior"), lab[1]) for i, lab in zip(idx, fin)]
     sched = [(s, r) for s, r in sched if s]
     if sched:
-        ok = {
+        {
             "lookup_friction": {"partial_or_unknown"},
             "opening": {"new_request", "answer_exact", "over_answer"},
             "tool_observation": set(LABELS8),
@@ -389,7 +416,11 @@ def behavior_block(ctxs, gen, human_labels, workers) -> dict:
         conf: dict[str, Counter] = defaultdict(Counter)
         for s, r in sched:
             conf[s][r] += 1
-        comp = [r == s or r in ok.get(s, set()) for s, r in sched]
+        comp = [
+            complies(gen[ctxs[i]["id"]], lab[1])
+            for i, lab in zip(idx, fin)
+            if gen[ctxs[i]["id"]].get("behavior")
+        ]
         out["scheduled_vs_realized_final"] = {
             "compliance": round(float(np.mean(comp)), 3),
             "n": len(sched),
@@ -413,7 +444,7 @@ def behavior_block(ctxs, gen, human_labels, workers) -> dict:
         for i, lab in zip(d_idx, dl):
             s = gen[ctxs[i]["id"]]["behavior"]
             dconf[s][lab[1]] += 1
-            dcomp.append(lab[1] == s or lab[1] in ok.get(s, set()))
+            dcomp.append(complies(gen[ctxs[i]["id"]], lab[1]))
         out["scheduled_vs_realized_draft"] = {
             "compliance": round(float(np.mean(dcomp)), 3) if dcomp else None,
             "n": len(dcomp),
