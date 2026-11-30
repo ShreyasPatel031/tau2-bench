@@ -519,7 +519,7 @@ def main() -> None:
                 "id": r["id"],
                 "cluster": r["conv_id"],
                 "domain": r["domain"],
-                "split": "tune",
+                "split": r.get("split", "tune"),
                 "instructions": r["scenario"],
                 "history": r["history"],
                 "agent": r["agent"],

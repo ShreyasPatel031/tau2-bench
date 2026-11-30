@@ -17,6 +17,7 @@ Usage: python qwen_server.py --port 8000 [--vectors vectors.pt --layer 16]
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import queue
 import re
@@ -187,10 +188,13 @@ class Engine:
         return (
             round(float(req.get("temperature", 0.7)), 2),
             int(req.get("max_tokens") or 512) > 600,
+            # {"adapter": false} runs the base model on a server that has a
+            # LoRA adapter loaded, so stock and fine-tuned arms share one GPU.
+            bool(req.get("adapter", True)),
         )
 
     def _generate(self, reqs: list[dict]) -> list[dict]:
-        temp, _ = self._key(reqs[0])
+        temp, _, use_adapter = self._key(reqs[0])
         limits = [int(r.get("max_tokens") or 512) for r in reqs]
         max_new = max(limits)
         prompts = [self.prompt(r["messages"], r.get("tools")) for r in reqs]
@@ -212,7 +216,12 @@ class Engine:
                 self.stats["steered"] += 1
         self.steer_rows = rows if any_steer else None
         try:
-            with torch.no_grad():
+            off = (
+                self.model.disable_adapter()
+                if not use_adapter and hasattr(self.model, "disable_adapter")
+                else contextlib.nullcontext()
+            )
+            with torch.no_grad(), off:
                 gen = self.model.generate(
                     **enc,
                     max_new_tokens=min(max_new, 1536),
