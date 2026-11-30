@@ -1,0 +1,43 @@
+{
+  "n_human": 495,
+  "arms": {
+    "stock": {
+      "n_sim": 164,
+      "n_human_matched": 492,
+      "accuracy": 0.909,
+      "balanced_accuracy": 0.874,
+      "auroc": 0.953,
+      "accuracy_ci95": [
+        0.886,
+        0.93
+      ],
+      "sim_turns_mean": 8.01,
+      "human_turns_mean": 10.3,
+      "sim_words_per_turn": 26.9,
+      "human_words_per_turn": 10.7,
+      "sim_first_id_turn": 1.35,
+      "human_first_id_turn": 1.19
+    },
+    "full_v5": {
+      "n_sim": 164,
+      "n_human_matched": 492,
+      "accuracy": 0.791,
+      "balanced_accuracy": 0.688,
+      "auroc": 0.817,
+      "accuracy_ci95": [
+        0.762,
+        0.82
+      ],
+      "sim_turns_mean": 9.05,
+      "human_turns_mean": 10.3,
+      "sim_words_per_turn": 11.6,
+      "human_words_per_turn": 10.7,
+      "sim_first_id_turn": 1.65,
+      "human_first_id_turn": 1.19
+    }
+  },
+  "floor_human_vs_human_acc": {
+    "mean": 0.489,
+    "p95": 0.534
+  }
+}
