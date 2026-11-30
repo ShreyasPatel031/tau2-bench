@@ -1,0 +1,85 @@
+{
+  "n_tasks": 164,
+  "arms": {
+    "stock": {
+      "point": {
+        "pass_rate": 0.823,
+        "human_pass_rate": 0.634,
+        "agree_with_human_majority": 0.646,
+        "pearson_r": 0.146,
+        "mae": 0.372,
+        "ece5": 0.291
+      },
+      "ci95": {
+        "pass_rate": [
+          0.762,
+          0.878
+        ],
+        "human_pass_rate": [
+          0.579,
+          0.689
+        ],
+        "agree_with_human_majority": [
+          0.573,
+          0.72
+        ],
+        "pearson_r": [
+          -0.009,
+          0.317
+        ],
+        "mae": [
+          0.313,
+          0.431
+        ],
+        "ece5": [
+          0.232,
+          0.354
+        ]
+      }
+    },
+    "full": {
+      "point": {
+        "pass_rate": 0.713,
+        "human_pass_rate": 0.634,
+        "agree_with_human_majority": 0.561,
+        "pearson_r": 0.017,
+        "mae": 0.437,
+        "ece5": 0.348
+      },
+      "ci95": {
+        "pass_rate": [
+          0.646,
+          0.78
+        ],
+        "human_pass_rate": [
+          0.579,
+          0.689
+        ],
+        "agree_with_human_majority": [
+          0.488,
+          0.634
+        ],
+        "pearson_r": [
+          -0.129,
+          0.179
+        ],
+        "mae": [
+          0.376,
+          0.496
+        ],
+        "ece5": [
+          0.276,
+          0.413
+        ]
+      }
+    }
+  },
+  "human_leave_one_out": {
+    "pass_rate": 0.634,
+    "human_pass_rate": 0.634,
+    "agree_with_human_majority": 0.738,
+    "pearson_r": 0.479,
+    "mae": 0.28,
+    "ece5": 0.051
+  }
+}
