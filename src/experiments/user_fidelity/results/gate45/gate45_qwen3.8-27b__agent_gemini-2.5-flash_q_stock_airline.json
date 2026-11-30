@@ -1,0 +1,113 @@
+{
+  "tasks": {
+    "airline": [
+      "0",
+      "1",
+      "12",
+      "13",
+      "15",
+      "23",
+      "24",
+      "25",
+      "26",
+      "28",
+      "32",
+      "36",
+      "37",
+      "43",
+      "49"
+    ]
+  },
+  "arms": {
+    "stock+q": {
+      "per_domain": {
+        "airline": {
+          "n": 15,
+          "infra_errors": 0,
+          "pass1": 0.533,
+          "pass1_ci95": [
+            0.267,
+            0.8
+          ],
+          "user_turns_mean": 8.3,
+          "user_words_mean": 36.1,
+          "user_tool_calls_mean": 0.0
+        }
+      },
+      "overall": {
+        "n": 15,
+        "pass1": 0.533,
+        "pass1_ci95": [
+          0.267,
+          0.8
+        ]
+      },
+      "usi": {
+        "all": {
+          "n": 15,
+          "USI": 69.58,
+          "D1_style": 50.3,
+          "D2_pacing": 82.68,
+          "D3_clarification": 74.08,
+          "D4_affect": 71.26
+        },
+        "airline_retail": {
+          "n": 15,
+          "USI": 69.58,
+          "D1_style": 50.3,
+          "D2_pacing": 82.68,
+          "D3_clarification": 74.08,
+          "D4_affect": 71.26
+        }
+      },
+      "task_pass": {
+        "airline:0": [
+          1.0
+        ],
+        "airline:49": [
+          1.0
+        ],
+        "airline:28": [
+          0.0
+        ],
+        "airline:37": [
+          0.0
+        ],
+        "airline:1": [
+          1.0
+        ],
+        "airline:36": [
+          1.0
+        ],
+        "airline:15": [
+          1.0
+        ],
+        "airline:12": [
+          0.0
+        ],
+        "airline:26": [
+          1.0
+        ],
+        "airline:24": [
+          0.0
+        ],
+        "airline:25": [
+          1.0
+        ],
+        "airline:13": [
+          1.0
+        ],
+        "airline:43": [
+          0.0
+        ],
+        "airline:23": [
+          0.0
+        ],
+        "airline:32": [
+          0.0
+        ]
+      }
+    }
+  },
+  "spend": 0.3422
+}

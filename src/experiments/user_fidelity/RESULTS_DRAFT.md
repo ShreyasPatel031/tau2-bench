@@ -1,7 +1,6 @@
 # A behaviorally calibrated user simulator for tau2-bench: results draft
 
-Status: working draft, 30 Nov 2026. Gate 2 (open model) numbers are marked
-PENDING where the run has not finished. Every number comes from a committed
+Status: working draft, 30 Nov 2026. Every number comes from a committed
 aggregate under `results/`; TAU-USI text is never used in prompts, banks,
 vectors or this repository.
 
@@ -15,10 +14,9 @@ of a sampled human persona under a fact-retention guard.
 
 What the evidence supports:
 
-1. **Behavior mix reaches the human floor on TAU-USI.** Conditional
-   total-variation distance to human behavior falls from 0.217 (stock) to 0.093
-   (full); the human split-half floor is 0.112. A style-only control does not
-   move it (0.212).
+ This holds for a Gemini 2.5 Flash user. A stock
+   Qwen3.8-27B user is already at the floor (0.088) and the ledger does not
+   help it (0.145); see section 6.
 2. **The calibrated user changes benchmark outcomes.** Across five agents from
    three families, Pass^1 on 164 tasks falls by 4 to 14 points, by different
    amounts per agent, and one adjacent pair of agents changes order.
@@ -171,8 +169,34 @@ The ledger runs on the open model with compliance near 0.80. Steering has no
 detectable effect at these strengths (differences are within roughly 0.08 at
 n = 120).
 
-TAU-USI ruler for Qwen stock and full: PENDING.
-45-task gate with Qwen as the user: PENDING.
+TAU-USI evaluation half, Qwen as the user (1,970 contexts generated per arm,
+no errors):
+
+| Arm | Text detector | Embedding detector | Behavior distance | Draft compliance | Slot retention |
+|---|---|---|---|---|---|
+| human vs human | 0.567 | 0.614 | floor 0.112 | | |
+| Qwen stock | 0.853 [0.83, 0.877] | 0.765 | 0.088 | | |
+| Qwen full, alpha 0 | 0.795 [0.767, 0.822] | 0.679 | 0.145 | 0.719 | 0.9961 |
+
+Stock Qwen is already inside the human behavior floor (it writes
+13.5 words per turn and over-answers in
+6.9% of replies, against 24% for
+stock Gemini). The ledger does not improve Qwen's behavior mix; it raises the
+distance to 0.145. It does lower detectability
+somewhat and keeps facts. So the behavior gain reported in section 3 is a fix
+for the stock Gemini user's verbosity, not a general property of the ledger.
+
+45-task gate, Qwen as the user, Gemini 2.5 Flash agent (15 tasks per domain;
+runs that ended in infrastructure errors are excluded):
+
+| Arm | airline | retail | telecom | Overall |
+|---|---|---|---|---|
+| Qwen stock | 0.533 | 0.8 | 0.214 (n=14) | 0.523 (n=44) |
+| Qwen full | 0.6 | 0.333 | 0.25 (n=12) | 0.405 (n=42) |
+
+At 15 tasks per domain these differences are not statistically resolved. The
+steered TAU-USI run was not carried out: the sweep above showed no effect of
+steering, and Qwen generation ran at about 1.4 contexts per minute per GPU.
 
 ## 7. Limitations
 

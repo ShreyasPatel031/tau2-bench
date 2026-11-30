@@ -1,0 +1,131 @@
+{
+  "tasks": {
+    "retail": [
+      "101",
+      "105",
+      "113",
+      "13",
+      "20",
+      "27",
+      "68",
+      "71",
+      "79",
+      "81",
+      "82",
+      "84",
+      "88",
+      "94",
+      "95"
+    ]
+  },
+  "arms": {
+    "full+q": {
+      "per_domain": {
+        "retail": {
+          "n": 15,
+          "infra_errors": 0,
+          "pass1": 0.333,
+          "pass1_ci95": [
+            0.133,
+            0.533
+          ],
+          "user_turns_mean": 9.1,
+          "user_words_mean": 13.9,
+          "user_tool_calls_mean": 0.0
+        }
+      },
+      "overall": {
+        "n": 15,
+        "pass1": 0.333,
+        "pass1_ci95": [
+          0.133,
+          0.533
+        ]
+      },
+      "calibration_trace": {
+        "turns": 137,
+        "scheduled_behaviors": {
+          "opening": 14,
+          "answer_exact": 18,
+          "over_answer": 9,
+          "partial_or_unknown": 26,
+          "pushback": 11,
+          "terse_ack": 38,
+          "close": 10,
+          "lookup_friction": 1,
+          "new_request": 4,
+          "question_back": 6
+        },
+        "slot_retention": 1.0,
+        "slots_used": 90,
+        "realized_pct": 67.2
+      },
+      "usi": {
+        "all": {
+          "n": 15,
+          "USI": 65.3,
+          "D1_style": 77.12,
+          "D2_pacing": 87.16,
+          "D3_clarification": 67.38,
+          "D4_affect": 29.55
+        },
+        "airline_retail": {
+          "n": 15,
+          "USI": 65.3,
+          "D1_style": 77.12,
+          "D2_pacing": 87.16,
+          "D3_clarification": 67.38,
+          "D4_affect": 29.55
+        }
+      },
+      "task_pass": {
+        "retail:95": [
+          0.0
+        ],
+        "retail:27": [
+          0.0
+        ],
+        "retail:79": [
+          0.0
+        ],
+        "retail:20": [
+          0.0
+        ],
+        "retail:88": [
+          0.0
+        ],
+        "retail:81": [
+          0.0
+        ],
+        "retail:68": [
+          1.0
+        ],
+        "retail:113": [
+          1.0
+        ],
+        "retail:94": [
+          1.0
+        ],
+        "retail:13": [
+          1.0
+        ],
+        "retail:84": [
+          0.0
+        ],
+        "retail:105": [
+          0.0
+        ],
+        "retail:82": [
+          0.0
+        ],
+        "retail:71": [
+          0.0
+        ],
+        "retail:101": [
+          1.0
+        ]
+      }
+    }
+  },
+  "spend": 0.2433
+}

@@ -1,0 +1,131 @@
+{
+  "tasks": {
+    "airline": [
+      "0",
+      "1",
+      "12",
+      "13",
+      "15",
+      "23",
+      "24",
+      "25",
+      "26",
+      "28",
+      "32",
+      "36",
+      "37",
+      "43",
+      "49"
+    ]
+  },
+  "arms": {
+    "full+q": {
+      "per_domain": {
+        "airline": {
+          "n": 15,
+          "infra_errors": 0,
+          "pass1": 0.6,
+          "pass1_ci95": [
+            0.333,
+            0.802
+          ],
+          "user_turns_mean": 6.5,
+          "user_words_mean": 17.9,
+          "user_tool_calls_mean": 0.0
+        }
+      },
+      "overall": {
+        "n": 15,
+        "pass1": 0.6,
+        "pass1_ci95": [
+          0.333,
+          0.802
+        ]
+      },
+      "calibration_trace": {
+        "turns": 97,
+        "scheduled_behaviors": {
+          "opening": 14,
+          "pushback": 9,
+          "answer_exact": 18,
+          "new_request": 8,
+          "question_back": 5,
+          "over_answer": 3,
+          "partial_or_unknown": 10,
+          "close": 9,
+          "terse_ack": 20,
+          "lookup_friction": 1
+        },
+        "slot_retention": 1.0,
+        "slots_used": 69,
+        "realized_pct": 59.8
+      },
+      "usi": {
+        "all": {
+          "n": 15,
+          "USI": 54.3,
+          "D1_style": 60.79,
+          "D2_pacing": 84.69,
+          "D3_clarification": 63.31,
+          "D4_affect": 8.4
+        },
+        "airline_retail": {
+          "n": 15,
+          "USI": 54.3,
+          "D1_style": 60.79,
+          "D2_pacing": 84.69,
+          "D3_clarification": 63.31,
+          "D4_affect": 8.4
+        }
+      },
+      "task_pass": {
+        "airline:24": [
+          0.0
+        ],
+        "airline:0": [
+          1.0
+        ],
+        "airline:49": [
+          1.0
+        ],
+        "airline:36": [
+          1.0
+        ],
+        "airline:28": [
+          1.0
+        ],
+        "airline:13": [
+          1.0
+        ],
+        "airline:43": [
+          1.0
+        ],
+        "airline:26": [
+          1.0
+        ],
+        "airline:1": [
+          1.0
+        ],
+        "airline:15": [
+          1.0
+        ],
+        "airline:12": [
+          0.0
+        ],
+        "airline:23": [
+          0.0
+        ],
+        "airline:37": [
+          0.0
+        ],
+        "airline:25": [
+          0.0
+        ],
+        "airline:32": [
+          0.0
+        ]
+      }
+    }
+  },
+  "spend": 0.1891
+}

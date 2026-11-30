@@ -1,0 +1,113 @@
+{
+  "tasks": {
+    "retail": [
+      "101",
+      "105",
+      "113",
+      "13",
+      "20",
+      "27",
+      "68",
+      "71",
+      "79",
+      "81",
+      "82",
+      "84",
+      "88",
+      "94",
+      "95"
+    ]
+  },
+  "arms": {
+    "stock+q": {
+      "per_domain": {
+        "retail": {
+          "n": 15,
+          "infra_errors": 0,
+          "pass1": 0.8,
+          "pass1_ci95": [
+            0.6,
+            1.0
+          ],
+          "user_turns_mean": 8.9,
+          "user_words_mean": 33.9,
+          "user_tool_calls_mean": 0.0
+        }
+      },
+      "overall": {
+        "n": 15,
+        "pass1": 0.8,
+        "pass1_ci95": [
+          0.6,
+          1.0
+        ]
+      },
+      "usi": {
+        "all": {
+          "n": 15,
+          "USI": 63.57,
+          "D1_style": 42.04,
+          "D2_pacing": 71.58,
+          "D3_clarification": 63.33,
+          "D4_affect": 77.32
+        },
+        "airline_retail": {
+          "n": 15,
+          "USI": 63.57,
+          "D1_style": 42.04,
+          "D2_pacing": 71.58,
+          "D3_clarification": 63.33,
+          "D4_affect": 77.32
+        }
+      },
+      "task_pass": {
+        "retail:13": [
+          1.0
+        ],
+        "retail:68": [
+          1.0
+        ],
+        "retail:113": [
+          1.0
+        ],
+        "retail:71": [
+          1.0
+        ],
+        "retail:82": [
+          0.0
+        ],
+        "retail:88": [
+          1.0
+        ],
+        "retail:81": [
+          1.0
+        ],
+        "retail:95": [
+          1.0
+        ],
+        "retail:20": [
+          1.0
+        ],
+        "retail:94": [
+          1.0
+        ],
+        "retail:105": [
+          0.0
+        ],
+        "retail:27": [
+          1.0
+        ],
+        "retail:79": [
+          0.0
+        ],
+        "retail:84": [
+          1.0
+        ],
+        "retail:101": [
+          1.0
+        ]
+      }
+    }
+  },
+  "spend": 0.3223
+}
