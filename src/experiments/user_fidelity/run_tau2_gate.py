@@ -195,6 +195,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=300)
     ap.add_argument("--budget-cap-usd", type=float, default=40.0)
     ap.add_argument("--summarize-only", action="store_true")
+    ap.add_argument("--tag", default="", help="suffix for the summary file")
     ap.add_argument("--user-llm-args", default="{}")
     ap.add_argument("--calibration", default="{}")
     args = ap.parse_args()
@@ -217,7 +218,7 @@ def main() -> None:
     work = OUT / "runs"
     work.mkdir(parents=True, exist_ok=True)
     tasks = gate_tasks(args.per_domain)
-    sfile = OUT / f"gate45_{tag(args.user_llm)}__agent_{tag(args.agent_llm)}.json"
+    sfile = OUT / f"gate45_{tag(args.user_llm)}__agent_{tag(args.agent_llm)}{("_" + args.tag) if args.tag else ""}.json"
     report = (
         json.loads(sfile.read_text())
         if sfile.exists()

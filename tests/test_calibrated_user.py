@@ -261,7 +261,7 @@ def test_requested_slot_is_exposed_and_unknown_schedules_partial(fake):
     _, state = u.generate_next_message(_agent("Hi! How can I help?"), state)
     msg, state = u.generate_next_message(_agent("Can I have your user id?"), state)
     sys_prompt = f.calls[-1]["messages"][0].content
-    assert "anya_garcia_5901" in sys_prompt.split("You can share now:")[1]
+    assert "anya_garcia_5901" in sys_prompt.split("in front of you right now:")[1]
     assert state.ledger.slot("s2").revealed
     msg, state = u.generate_next_message(_agent("And your reservation number?"), state)
     t = msg.raw_data["calibrated_user"]["turn"]
@@ -419,3 +419,32 @@ def test_realizer_rejects_then_falls_back_to_draft(fake):
 def test_slot_model_roundtrip():
     s = LedgerSlot(id="s1", name="n", value="v")
     assert s.kind == "identity" and not s.revealed
+
+
+def test_repair_when_gated_draft_claims_not_to_know(fake):
+    ctrl = {
+        "agent_act": "ask_info",
+        "requested": [],
+        "requested_missing": False,
+        "n_questions": 1,
+        "goal_status": {"g1": "active"},
+    }
+    f = fake(
+        calibrated_user_ledger=[LEDGER],
+        calibrated_user_controller=[ctrl],
+        calibrated_user_draft=["hi", "I don't have that", "it's anya_garcia_5901"],
+    )
+    u = _sim(preset="ledger", opening_over_answer_rate=0.0)
+    state = u.get_init_state()
+    _, state = u.generate_next_message(_agent("Hi!"), state)
+    msg, _ = u.generate_next_message(_agent("What's your user id?"), state)
+    assert "anya_garcia_5901" in msg.content
+    assert msg.raw_data["calibrated_user"]["turn"]["repaired"] is True
+    # the repair prompt lifts the gate
+    assert "anya_garcia_5901" in f.calls[-1]["messages"][0].content
+
+
+def test_structured_scenario_sections_are_kept_verbatim():
+    sec = cal.split_scenario_sections(SCENARIO)
+    assert "window seat in economy with travel insurance" in sec["Reason for call"]
+    assert "reservation number" in sec["Unknown info"]

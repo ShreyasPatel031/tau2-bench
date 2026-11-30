@@ -101,14 +101,14 @@ AGENT_ACTS = (
 
 BEHAVIORS: dict[str, str] = {
     "opening": "Say what you need in one natural message, naming the concrete thing it is about. Do not give IDs, account details or secondary requirements yet.",
-    "answer_exact": "Answer exactly what the agent asked, using only the details listed under 'You can share now'. Nothing more.",
-    "over_answer": "Answer what was asked and also add one related detail from 'You can share now' in the same message.",
-    "partial_or_unknown": "You cannot fully answer: give only what is listed under 'You can share now' (if anything) and say plainly that you don't have / don't know / don't remember the rest.",
+    "answer_exact": "Answer only what the agent asked in their last message, in one short message. Do not add anything they did not ask for.",
+    "over_answer": "Answer what was asked and also add one related detail in the same message.",
+    "partial_or_unknown": "You cannot give what the agent asked for: say plainly that you don't have / don't know / don't remember it. If a detail is listed as in front of you, you may offer that instead.",
     "lookup_friction": "Say you need a moment to find that (you don't have it in front of you). Do not give it yet.",
     "question_back": "Ask the agent one question about what they just said, the options, or what happens next.",
     "pushback": "Push back once: say you disagree or are not satisfied, or ask them to check again.",
     "terse_ack": "Reply with a very short acknowledgement, yes/no, or a one-word choice.",
-    "new_request": "Bring up your next goal (see 'What you want now').",
+    "new_request": "Bring up the next thing you want (see 'Focus now on').",
     "close": "Everything you needed has been dealt with. End the conversation now, briefly, the way your guidelines say to end it.",
     "tool_observation": "You just did something on your device. Tell the agent in your own words, briefly and casually, what you now see. Do not paste the raw result.",
 }
@@ -216,6 +216,11 @@ class ScenarioSlotLedger(BaseModel):
     slots: list[LedgerSlot] = Field(default_factory=list)
     unknown: list[str] = Field(default_factory=list)
     rules: list[str] = Field(default_factory=list)
+    # Verbatim sections of a structured tau2 scenario (empty for free text).
+    raw_persona: str = ""
+    raw_reason: str = ""
+    raw_unknown: str = ""
+    raw_task_instructions: str = ""
 
     def slot(self, sid: str) -> Optional[LedgerSlot]:
         return next((s for s in self.slots if s.id == sid), None)
@@ -464,6 +469,12 @@ _BEHAVIOR_HINT = {
     "tool_observation": "a casual first-person report of what you see",
 }
 
+_DONT_KNOW_RE = re.compile(
+    r"\b(i (do not|don'?t|dont) (have|know|remember|recall)|not sure (what|which|of)"
+    r"|i'?m not sure|(can'?t|cannot) (find|remember|recall)|no idea"
+    r"|would have to check|don'?t have (it|that|them))\b",
+    re.I,
+)
 _STEER_ALIAS = {"lookup_friction": "partial_or_unknown"}
 
 _ROLE_INVERSION_RE = re.compile(
@@ -633,6 +644,24 @@ def describe_persona(p: ConversationPersona) -> str:
 # Ledger construction (cached per scenario text)
 # ---------------------------------------------------------------------------
 
+_SECTION_RE = re.compile(
+    r"^\s*(Persona|Reason for call|Known info|Unknown info|Task instructions):\s*$",
+    re.M,
+)
+
+
+def split_scenario_sections(text: str) -> dict[str, str]:
+    """Verbatim sections of `str(UserScenario)`; {} for free-text scenarios."""
+    out: dict[str, str] = {}
+    marks = list(_SECTION_RE.finditer(text or ""))
+    for i, m in enumerate(marks):
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
+        body = text[m.end() : end]
+        body = re.sub(r"^\s*Instructions:\s*$|^\s*Domain:.*$", "", body, flags=re.M)
+        out[m.group(1)] = re.sub(r"\n\s*\n+", "\n", body).strip()
+    return out
+
+
 _LEDGER_CACHE: dict[str, dict] = {}
 _LEDGER_LOCK = threading.Lock()
 
@@ -694,6 +723,7 @@ def build_ledger(scenario: str, llm: str, llm_args: dict) -> ScenarioSlotLedger:
             if str(s.get("value", "")).strip()
         ]
         dom = cached.get("domain")
+        sec = split_scenario_sections(scenario)
         return ScenarioSlotLedger(
             domain=dom
             if dom in ("airline", "retail", "telecom")
@@ -704,6 +734,10 @@ def build_ledger(scenario: str, llm: str, llm_args: dict) -> ScenarioSlotLedger:
             slots=slots,
             unknown=[str(u) for u in cached.get("unknown", [])],
             rules=[str(r) for r in cached.get("rules", [])],
+            raw_persona=sec.get("Persona", ""),
+            raw_reason=sec.get("Reason for call", ""),
+            raw_unknown=sec.get("Unknown info", ""),
+            raw_task_instructions=sec.get("Task instructions", ""),
         )
     except (KeyError, TypeError, ValueError) as e:
         logger.warning(f"Ledger parse failed ({e}); falling back to ungated scenario")
@@ -725,6 +759,7 @@ class TurnTrace:
     draft: Optional[str] = None
     final: Optional[str] = None
     realized: bool = False
+    repaired: bool = False
     reject_reasons: Optional[list] = None
     slots_used: int = 0
     slots_kept: int = 0
@@ -924,9 +959,9 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                 plan.behavior = "lookup_friction"
                 return plan
             plan.expose = [s.id for s in requested]
-            if missing:
+            if missing and not requested:
                 plan.behavior = "partial_or_unknown"
-                if not requested:
+                if True:
                     fallback = [
                         s for s in led.slots if s.kind == "identity" and not s.revealed
                     ]
@@ -979,65 +1014,80 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
             nxt.status = "active"
         return plan
 
-    def _scenario_view(self, state: CalibratedUserState, plan: TurnPlan) -> str:
-        """The gated scenario the drafting LLM sees this turn."""
+    def _scenario_view(
+        self, state: CalibratedUserState, plan: TurnPlan, open_all: bool = False
+    ) -> str:
+        """The gated scenario the drafting LLM sees this turn.
+
+        What the customer WANTS (goals, requirements, task instructions) is
+        shown verbatim after the opening; what the customer HAS on file
+        (identity / lookup facts) is gated by `plan.expose`. `open_all` lifts
+        the gate (used to repair a draft that wrongly claimed not to know).
+        """
         led = state.ledger
         exposed = set(plan.expose)
+        opening = plan.behavior == "opening"
         lines = ["You are the customer in this chat. You are never the agent."]
-        if led.persona_notes:
-            lines.append(f"About you: {led.persona_notes}")
+        if led.raw_persona or led.persona_notes:
+            lines.append(f"About you:\n{led.raw_persona or led.persona_notes}")
         active = led.active_goal()
-        if plan.behavior == "opening" or not led.goals:
-            lines.append(f"What you want now: {led.opening_problem}")
-        elif active:
-            lines.append(f"What you want now: {active.summary}")
-        done = [g.summary for g in led.goals if g.status == "resolved"]
-        if done:
-            lines.append("Already dealt with: " + "; ".join(done))
-        later = [g for g in led.goals if g.status == "pending" and g is not active]
-        if later and plan.behavior != "opening":
-            lines.append(f"You also have {len(later)} more thing(s) to bring up later.")
-        cons = [
-            s
-            for s in led.slots
-            if s.kind == "constraint"
-            and plan.behavior != "opening"
-            and (active is None or s.goal in (None, active.id))
-        ]
-        if cons:
-            lines.append(
-                "Your requirements for this (bring one up only when the agent asks or proposes something that conflicts with it):\n"
-                + "\n".join(f"\t- {s.name}: {s.value}" for s in cons)
-            )
-        told = [s for s in led.slots if s.revealed and s.id not in exposed]
+        if opening:
+            lines.append(f"What you want: {led.opening_problem}")
+        elif led.raw_reason:
+            lines.append(f"Why you are contacting support:\n{led.raw_reason}")
+        else:
+            for g in led.goals:
+                tag = {
+                    "resolved": " (done)",
+                    "refused": " (agent could not do it)",
+                }.get(g.status, "")
+                lines.append(f"You want: {g.summary}{tag}")
+            cons = [s for s in led.slots if s.kind == "constraint"]
+            if cons:
+                lines.append(
+                    "Your requirements:\n"
+                    + "\n".join(f"\t- {s.name}: {s.value}" for s in cons)
+                )
+        if not opening and active is not None and len(led.goals) > 1:
+            lines.append(f"Focus now on: {active.summary}")
+        ident = [s for s in led.slots if s.kind == "identity"]
+        told = [s for s in ident if s.revealed and s.id not in exposed]
         if told:
             lines.append(
                 "You already told the agent:\n"
                 + "\n".join(f"\t- {s.name}: {s.value}" for s in told)
             )
-        share = [s for s in led.slots if s.id in exposed]
+        if open_all:
+            share = [s for s in ident if not s.revealed]
+        else:
+            share = [s for s in ident if s.id in exposed]
         lines.append(
-            "You can share now:\n"
+            "Details you have in front of you right now:\n"
             + (
                 "\n".join(f"\t- {s.name}: {s.value}" for s in share)
                 if share
-                else "\t(nothing new)"
+                else "\t(none)"
             )
         )
-        if led.unknown:
-            lines.append("You do not know / remember: " + "; ".join(led.unknown))
-        if led.rules:
+        unknown = led.raw_unknown or "; ".join(led.unknown)
+        if unknown:
+            lines.append(f"You do not know / remember:\n{unknown}")
+        if led.raw_task_instructions:
+            lines.append(f"Instructions you follow:\n{led.raw_task_instructions}")
+        elif led.rules:
             lines.append(
-                "Rules you follow:\n" + "\n".join(f"\t- {r}" for r in led.rules)
+                "Instructions you follow:\n" + "\n".join(f"\t- {r}" for r in led.rules)
             )
-        lines.append(
-            "Any other detail about yourself is not in front of you right now; if asked for it, say you would have to check."
-        )
+        if not open_all:
+            lines.append("Any other account detail is not in front of you right now.")
         lines.append(f"\nTHIS TURN: {BEHAVIORS[plan.behavior]}")
         return "\n".join(lines)
 
     def _draft_system_prompt(
-        self, state: CalibratedUserState, plan: Optional[TurnPlan]
+        self,
+        state: CalibratedUserState,
+        plan: Optional[TurnPlan],
+        open_all: bool = False,
     ) -> str:
         if (
             plan is None
@@ -1046,7 +1096,7 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         ):
             return self.system_prompt  # ungated (style-only arm or ledger fallback)
         return build_user_system_prompt(
-            self._scenario_view(state, plan),
+            self._scenario_view(state, plan, open_all=open_all),
             persona_config=self.persona_config,
             mode=self.simulation_mode,
             guidelines=self.global_simulation_guidelines,
@@ -1178,6 +1228,11 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
             plan = TurnPlan(agent_act="tool_result", behavior="tool_observation")
             trace.behavior = plan.behavior
 
+        gated = (
+            plan is not None
+            and state.ledger is not None
+            and bool(state.ledger.goals or state.ledger.slots)
+        )
         # Per-turn state goes in the system prompt; nothing follows the history.
         sys_msg = SystemMessage(
             role="system", content=self._draft_system_prompt(state, plan)
@@ -1200,6 +1255,29 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         )
         costs.append(planned.cost)
         content = planned.content
+        # Repair: a gated draft that claims not to have something, when the plan
+        # was not "don't know", is redone once with every detail on hand.
+        if (
+            gated
+            and content
+            and not planned.tool_calls
+            and plan.behavior not in ("partial_or_unknown", "lookup_friction")
+            and _DONT_KNOW_RE.search(content)
+        ):
+            sys_msg = SystemMessage(
+                role="system",
+                content=self._draft_system_prompt(state, plan, open_all=True),
+            )
+            planned = generate(
+                model=self.llm,
+                messages=[sys_msg] + state.flip_roles(),
+                tools=self.tools,
+                call_name="calibrated_user_draft",
+                **draft_args,
+            )
+            costs.append(planned.cost)
+            content = planned.content
+            trace.repaired = True
         trace.draft = content
 
         if state.ledger is not None and plan is not None and content:
