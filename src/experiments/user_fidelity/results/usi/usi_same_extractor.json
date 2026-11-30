@@ -1,0 +1,192 @@
+{
+  "n_human_conversations": 495,
+  "human_rates_published": {
+    "emotion_pct": 6.8,
+    "accusation_pct": 2.4,
+    "pushback_pct": 5.9,
+    "pivot_pct": 6.5,
+    "wds_per_turn": 13.4
+  },
+  "human_rates_same_regex": {
+    "emotion_pct": 1.2,
+    "accusation_pct": 0.14,
+    "pushback_pct": 1.45,
+    "pivot_pct": 1.77,
+    "wds_per_turn": 10.23
+  },
+  "humans_vs_published_reference": {
+    "USI_d1_d4": 68.3,
+    "D1_style": 84.7,
+    "D2_pacing": 89.3,
+    "D3_clarification": 68.5,
+    "D4_affect_reaction": 30.8
+  },
+  "human_split_half_same_extractor": {
+    "USI_d1_d4": {
+      "mean": 92.8,
+      "p5": 89.3
+    },
+    "D1_style": {
+      "mean": 96.3,
+      "p5": 93.6
+    },
+    "D2_pacing": {
+      "mean": 98.0,
+      "p5": 96.8
+    },
+    "D3_clarification": {
+      "mean": 92.3,
+      "p5": 86.7
+    },
+    "D4_affect_reaction": {
+      "mean": 84.5,
+      "p5": 72.2
+    }
+  },
+  "arms": {
+    "stock": {
+      "n": 164,
+      "rates": {
+        "emotion_pct": 3.73,
+        "accusation_pct": 0.91,
+        "pushback_pct": 4.95,
+        "pivot_pct": 4.65,
+        "wds_per_turn": 27.72
+      },
+      "vs_published_reference": {
+        "USI_d1_d4": 68.2,
+        "D1_style": 46.1,
+        "D2_pacing": 83.8,
+        "D3_clarification": 67.7,
+        "D4_affect_reaction": 75.2
+      },
+      "vs_same_extractor_humans": {
+        "USI_d1_d4": 57.0,
+        "D1_style": 45.8,
+        "D2_pacing": 86.3,
+        "D3_clarification": 51.9,
+        "D4_affect_reaction": 43.8
+      }
+    },
+    "ledger_v6": {
+      "n": 164,
+      "rates": {
+        "emotion_pct": 2.22,
+        "accusation_pct": 0.13,
+        "pushback_pct": 2.22,
+        "pivot_pct": 1.95,
+        "wds_per_turn": 14.95
+      },
+      "vs_published_reference": {
+        "USI_d1_d4": 61.4,
+        "D1_style": 50.7,
+        "D2_pacing": 89.0,
+        "D3_clarification": 65.8,
+        "D4_affect_reaction": 40.2
+      },
+      "vs_same_extractor_humans": {
+        "USI_d1_d4": 77.4,
+        "D1_style": 50.3,
+        "D2_pacing": 95.2,
+        "D3_clarification": 78.4,
+        "D4_affect_reaction": 85.8
+      }
+    },
+    "full_v6": {
+      "n": 164,
+      "rates": {
+        "emotion_pct": 1.61,
+        "accusation_pct": 0.39,
+        "pushback_pct": 1.67,
+        "pivot_pct": 1.48,
+        "wds_per_turn": 11.5
+      },
+      "vs_published_reference": {
+        "USI_d1_d4": 67.0,
+        "D1_style": 70.1,
+        "D2_pacing": 87.9,
+        "D3_clarification": 73.0,
+        "D4_affect_reaction": 36.8
+      },
+      "vs_same_extractor_humans": {
+        "USI_d1_d4": 81.1,
+        "D1_style": 70.9,
+        "D2_pacing": 93.4,
+        "D3_clarification": 79.5,
+        "D4_affect_reaction": 80.5
+      }
+    },
+    "full_v5": {
+      "n": 164,
+      "rates": {
+        "emotion_pct": 0.94,
+        "accusation_pct": 0.2,
+        "pushback_pct": 1.55,
+        "pivot_pct": 1.62,
+        "wds_per_turn": 11.22
+      },
+      "vs_published_reference": {
+        "USI_d1_d4": 63.5,
+        "D1_style": 65.7,
+        "D2_pacing": 88.9,
+        "D3_clarification": 69.2,
+        "D4_affect_reaction": 30.3
+      },
+      "vs_same_extractor_humans": {
+        "USI_d1_d4": 81.9,
+        "D1_style": 68.6,
+        "D2_pacing": 93.3,
+        "D3_clarification": 75.2,
+        "D4_affect_reaction": 90.3
+      }
+    },
+    "style_v6_45task": {
+      "n": 45,
+      "rates": {
+        "emotion_pct": 1.0,
+        "accusation_pct": 0.0,
+        "pushback_pct": 4.65,
+        "pivot_pct": 3.65,
+        "wds_per_turn": 17.46
+      },
+      "vs_published_reference": {
+        "USI_d1_d4": 72.5,
+        "D1_style": 72.7,
+        "D2_pacing": 91.3,
+        "D3_clarification": 79.8,
+        "D4_affect_reaction": 46.4
+      },
+      "vs_same_extractor_humans": {
+        "USI_d1_d4": 68.0,
+        "D1_style": 67.8,
+        "D2_pacing": 89.5,
+        "D3_clarification": 63.5,
+        "D4_affect_reaction": 50.9
+      }
+    },
+    "stock_45task": {
+      "n": 45,
+      "rates": {
+        "emotion_pct": 2.95,
+        "accusation_pct": 0.29,
+        "pushback_pct": 3.83,
+        "pivot_pct": 2.65,
+        "wds_per_turn": 24.99
+      },
+      "vs_published_reference": {
+        "USI_d1_d4": 62.0,
+        "D1_style": 38.6,
+        "D2_pacing": 87.6,
+        "D3_clarification": 67.0,
+        "D4_affect_reaction": 54.8
+      },
+      "vs_same_extractor_humans": {
+        "USI_d1_d4": 64.9,
+        "D1_style": 39.1,
+        "D2_pacing": 88.3,
+        "D3_clarification": 68.1,
+        "D4_affect_reaction": 64.1
+      }
+    }
+  }
+}
