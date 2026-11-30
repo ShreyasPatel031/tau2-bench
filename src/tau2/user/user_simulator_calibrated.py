@@ -793,6 +793,10 @@ def build_ledger(
     if cached is None:
         args = {k: v for k, v in llm_args.items() if k not in ("temperature",)}
         args.update(aux or {})
+        # The ledger is long JSON: a short reply limit meant for chat turns
+        # would truncate it and silently disable planning.
+        if args.get("max_tokens") is not None:
+            args["max_tokens"] = max(int(args["max_tokens"]), 1500)
         reply = generate(
             model=llm,
             messages=[
@@ -805,8 +809,11 @@ def build_ledger(
             **args,
         )
         cached = _json_obj(reply.content)
-        with _LEDGER_LOCK:
-            _LEDGER_CACHE[key] = cached
+        if cached.get("goals") or cached.get("slots"):
+            with _LEDGER_LOCK:
+                _LEDGER_CACHE[key] = cached
+        else:
+            logger.warning("Ledger parse returned no goals or slots; not cached")
     try:
         goals = [
             LedgerGoal(id=str(g["id"]), summary=str(g["summary"]))
@@ -933,7 +940,7 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         domain = _guess_domain(self.instructions or "")
         if cfg.ledger:
             state.ledger = build_ledger(
-                self.instructions or "", self.llm, self.llm_args
+                self.instructions or "", self.llm, self.llm_args, cfg.aux_llm_args
             )
             domain = state.ledger.domain
             # Teacher-forced histories: mark what earlier user turns already gave.
@@ -946,7 +953,7 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         if cfg.persona:
             if state.ledger is None:
                 state.guard = build_ledger(
-                    self.instructions or "", self.llm, self.llm_args
+                    self.instructions or "", self.llm, self.llm_args, cfg.aux_llm_args
                 )
                 domain = state.guard.domain
             state.persona = get_bank().sample_persona(domain, rng)

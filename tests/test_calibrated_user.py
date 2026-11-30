@@ -89,7 +89,12 @@ class FakeLLM:
 
     def __call__(self, model, messages, tools=None, call_name=None, **kwargs):
         self.calls.append(
-            {"call_name": call_name, "messages": messages, "tools": tools}
+            {
+                "call_name": call_name,
+                "messages": messages,
+                "tools": tools,
+                "kwargs": kwargs,
+            }
         )
         if call_name == "calibrated_user_verify" and not self.scripts.get(call_name):
             reply = {"follows": True}
@@ -561,3 +566,12 @@ def test_offered_handoff_is_not_accepted_while_goals_are_open(fake):
     assert t["behavior"] not in ("terse_ack", "close")
     if t["note"] == "decline_handoff":
         assert any("Do not accept" in str(c["messages"][0].content) for c in f.calls)
+
+
+def test_ledger_call_is_not_truncated_by_a_short_chat_token_limit(fake):
+    f = fake(calibrated_user_ledger=[LEDGER], calibrated_user_draft=["hi"])
+    u = _sim(preset="ledger")
+    u.llm_args = {**u.llm_args, "max_tokens": 220}
+    u.get_init_state()
+    led_call = next(c for c in f.calls if c["call_name"] == "calibrated_user_ledger")
+    assert led_call["kwargs"]["max_tokens"] >= 1500
