@@ -202,6 +202,8 @@ def run_cached(
     if shard:
         path = path.with_name(f"{path.stem}.shard{shard.split('/')[0]}.jsonl")
     todo = [c for c in ctxs if c["id"] not in done]
+    if os.environ.get("RULER_SCORE_ONLY"):
+        todo = []  # score whatever has been generated; never call the user model
     path.parent.mkdir(parents=True, exist_ok=True)
 
     def one(c):
