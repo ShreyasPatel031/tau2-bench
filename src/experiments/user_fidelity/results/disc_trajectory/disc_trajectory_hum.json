@@ -102,6 +102,91 @@
       "human_words_per_turn": 10.7,
       "sim_first_id_turn": 0.97,
       "human_first_id_turn": 1.19
+    },
+    "qwen_led_hum_partial68": {
+      "n_sim": 68,
+      "n_human_matched": 204,
+      "accuracy": 0.827,
+      "balanced_accuracy": 0.767,
+      "auroc": 0.871,
+      "accuracy_ci95": [
+        0.776,
+        0.871
+      ],
+      "sim_turns_mean": 7.76,
+      "human_turns_mean": 10.11,
+      "sim_words_per_turn": 19.6,
+      "human_words_per_turn": 11.4,
+      "sim_first_id_turn": 1.78,
+      "human_first_id_turn": 1.26
+    },
+    "qwen_led_hum_airline50": {
+      "n_sim": 50,
+      "n_human_matched": 150,
+      "accuracy": 0.815,
+      "balanced_accuracy": 0.737,
+      "auroc": 0.854,
+      "accuracy_ci95": [
+        0.765,
+        0.865
+      ],
+      "sim_turns_mean": 7.8,
+      "human_turns_mean": 10.44,
+      "sim_words_per_turn": 20.7,
+      "human_words_per_turn": 11.9,
+      "sim_first_id_turn": 1.64,
+      "human_first_id_turn": 1.27
+    },
+    "qwen_base_airline50": {
+      "n_sim": 50,
+      "n_human_matched": 150,
+      "accuracy": 0.89,
+      "balanced_accuracy": 0.853,
+      "auroc": 0.932,
+      "accuracy_ci95": [
+        0.845,
+        0.93
+      ],
+      "sim_turns_mean": 5.58,
+      "human_turns_mean": 10.44,
+      "sim_words_per_turn": 39.9,
+      "human_words_per_turn": 11.9,
+      "sim_first_id_turn": 0.88,
+      "human_first_id_turn": 1.27
+    },
+    "qwen_hum_airline50": {
+      "n_sim": 50,
+      "n_human_matched": 150,
+      "accuracy": 0.885,
+      "balanced_accuracy": 0.85,
+      "auroc": 0.932,
+      "accuracy_ci95": [
+        0.84,
+        0.925
+      ],
+      "sim_turns_mean": 5.78,
+      "human_turns_mean": 10.44,
+      "sim_words_per_turn": 34.5,
+      "human_words_per_turn": 11.9,
+      "sim_first_id_turn": 0.72,
+      "human_first_id_turn": 1.27
+    },
+    "gem_full_hum_airline50": {
+      "n_sim": 50,
+      "n_human_matched": 150,
+      "accuracy": 0.775,
+      "balanced_accuracy": 0.643,
+      "auroc": 0.794,
+      "accuracy_ci95": [
+        0.73,
+        0.825
+      ],
+      "sim_turns_mean": 7.54,
+      "human_turns_mean": 10.44,
+      "sim_words_per_turn": 17.6,
+      "human_words_per_turn": 11.9,
+      "sim_first_id_turn": 1.56,
+      "human_first_id_turn": 1.27
     }
   },
   "floor_human_vs_human_acc": {

@@ -8,7 +8,9 @@
 **The human floor is not reached, on either model.** No Phase 3 arm passes
 Gate #6 (USI_5 about 88 to 91; humans score 90.7 on our extractor). The best
 arm is Gemini 2.5 Flash with the slot ledger plus the learned humanizer at
-USI_5 80.3; the best open-model arm with finished results is far lower.
+USI_5 80.3. The best open-model arm, Qwen with the ledger plus the humanizer,
+reaches 65.8 on the 50 airline tasks it completed (71.2 for the Gemini arm on
+the same tasks).
 
 What Phase 3 did establish:
 
@@ -38,7 +40,7 @@ What Phase 3 did establish:
 | 3.2 | TAU-USI eval, ABCD held-out, fair RoBERTa, trajectory classifier, USI_5, 45-task and 164-task rollouts | Done for base, SFT, DPO (rulers only) and the humanizer arms |
 | 3.2 | hidden_eval submission #1 | Uploaded to `hidden_eval/inbox/` (section 7). No result yet: nothing has written to `outbox/` |
 | Auditor redirect | Scenario-blind LoRA humanizer behind base Qwen and behind the Gemini ledger | Done |
-| Auditor redirect | Qwen + slot ledger + humanizer | PENDING at time of writing (section 4) |
+| Auditor redirect | Qwen + slot ledger + humanizer | Partial: 68 of 164 tasks finished inside the time limit (section 4) |
 | Auditor redirect | USI_5 with an agent near GPT-5.2's pass rate | Done with Claude Haiku 4.5 (section 5) |
 
 Deviations: SFT used 3,188 of 15,000 rows (loss flat; the 7.5 h full run was
@@ -101,7 +103,7 @@ Humans: pass rate 0.64 (GPT-5.2 agent), USI_5 90.7 (batch vs batch).
 | Qwen base | 0.591 | 57.7 | 57.1 | 67.9 | 37.8 | 40.9 | 0.154 | 0.142 | 0.913 | 37.8 |
 | Qwen SFT-only | 0.335 | 63.9 | 71.3 | 87.4 | 41.1 | 52.5 | 0.329 | 0.237 | 0.875 | 7.0 |
 | Qwen base + humanizer | 0.683 | 62.4 | 69.2 | 72.6 | 39.9 | 47.6 | 0.173 | 0.211 | 0.907 | 30.6 |
-| Qwen ledger + humanizer | PENDING | | | | | | | | | |
+| Qwen ledger + humanizer (68 of 164 tasks, see below) | 0.588 | 67.0 | 73.7 | 80.5 | 54.3 | 49.0 | 0.225 | 0.234 | 0.827 | 19.6 |
 
 "Outcome r" is the Pearson correlation of per-task success with the human
 pass rate (ceiling: one human batch against the others, 0.474).
@@ -116,6 +118,22 @@ Reading:
   fidelity. In rollouts the Qwen brain still writes 47-word openings (same as
   base Qwen) and 26-word later turns; the humanizer rewrites voice, not
   content. The ruler result (13.5 words) did not transfer to rollouts.
+- **Qwen ledger + humanizer is incomplete.** It makes three or more Qwen calls
+  per turn and finished all 50 airline tasks but only 18 of 114 retail tasks
+  in its 14,000 s limit. It was not rerun. On the 50 airline tasks alone:
+
+  | User (airline, 50 tasks) | Pass rate | USI_5 | D1 | D2 | D3 | D4 | Outcome r | Trajectory acc | Words / turn |
+  |---|---|---|---|---|---|---|---|---|---|
+  | Qwen base | 0.58 | 53.0 | 51.6 | 64.0 | 38.4 | 32.9 | 0.408 | 0.890 | 39.9 |
+  | Qwen base + humanizer | 0.62 | 53.4 | 53.2 | 68.5 | 39.4 | 38.4 | 0.164 | 0.885 | 34.5 |
+  | Qwen ledger + humanizer | 0.62 | 65.8 | 72.7 | 79.9 | 53.5 | 45.1 | 0.234 | 0.815 | 20.7 |
+  | Gemini ledger + humanizer | 0.54 | 71.2 | 71.1 | 90.8 | 69.7 | 47.9 | 0.168 | 0.775 | 17.6 |
+
+  The ledger is what moves the open model: +12 USI points over base Qwen and
+  the trajectory classifier drops from 0.89 to 0.82, with task success intact.
+  It is still 5 points behind the Gemini arm on the same tasks and writes 21
+  words per turn against the humans' 12. Outcome correlations at n = 50 have
+  intervals of about +/- 0.27 and do not separate the arms.
 - No outcome-alignment difference between arms is significant at one trial
   per task (95% intervals on r are about +/- 0.15).
 - The 45-task gate for Qwen base + humanizer: 0.467 (airline 0.667, retail
@@ -145,7 +163,8 @@ This has not been tested.
    usable arms; floor 0.567).
 2. **Content control on the open model.** Base Qwen dumps all known facts in
    the first turn and asks questions in 46% of turns. Only the ledger
-   constrains that, and the ledger arm on Qwen was last in the queue.
+   constrains that, and on Qwen the ledger arm is too slow to finish 164 tasks
+   in four hours on one 40 GB A100.
 3. **USI terms.** D1 (about 78 vs 96) and ECE (about 0.25 vs 0.08) account
    for almost all of the 10-point gap on the best arm.
 4. **Measurement.** USI here is our regex and lexicon reimplementation, not

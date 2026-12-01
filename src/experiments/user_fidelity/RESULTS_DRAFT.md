@@ -286,6 +286,9 @@ Full tables and deviations are in `CHECKPOINT2_REPORT.md`. Summary:
 | Qwen base + humanizer | 0.683 | 62.4 | 0.211 | 0.907 |
 | Qwen full + humanizer | PENDING | | | |
 
+- **Qwen full + humanizer finished only 68 tasks** (all 50 airline, 18 retail)
+  in its time limit. On the 50 airline tasks USI_5 is 65.8 against 53.0 for
+  base Qwen and 71.2 for Gemini full + humanizer.
 - **Agent matching does not repair the calibration term of USI.** Against
   Claude Haiku 4.5 (Pass^1 0.57 to 0.63, close to the humans' 0.64) ECE stays
   at 0.24 to 0.26 and USI_5 at 78.4 to 78.9.

@@ -28,12 +28,12 @@
       0.5
     ],
     "ECE": [
-      0.098,
-      0.009
+      0.089,
+      0.017
     ],
     "USI_5": [
-      90.4,
-      0.4
+      90.5,
+      0.3
     ]
   },
   "human_table1_paper": {
@@ -96,11 +96,11 @@
           1.3
         ],
         "ECE": [
-          0.191,
-          0.01
+          0.171,
+          0.022
         ],
         "USI_5": [
-          61.2,
+          61.6,
           1.2
         ]
       },
@@ -150,12 +150,12 @@
           2.1
         ],
         "ECE": [
-          0.283,
-          0.017
+          0.274,
+          0.013
         ],
         "USI_5": [
-          78.4,
-          2.0
+          78.6,
+          1.8
         ]
       },
       "rates": {
@@ -204,12 +204,12 @@
           1.9
         ],
         "ECE": [
-          0.248,
-          0.01
+          0.256,
+          0.025
         ],
         "USI_5": [
-          80.3,
-          1.4
+          80.1,
+          1.2
         ]
       },
       "rates": {
@@ -258,12 +258,12 @@
           0.9
         ],
         "ECE": [
-          0.154,
-          0.016
+          0.142,
+          0.01
         ],
         "USI_5": [
-          57.7,
-          1.0
+          57.9,
+          0.8
         ]
       },
       "rates": {
@@ -312,12 +312,12 @@
           0.7
         ],
         "ECE": [
-          0.329,
-          0.018
+          0.321,
+          0.019
         ],
         "USI_5": [
-          63.9,
-          0.8
+          64.0,
+          0.7
         ]
       },
       "rates": {
@@ -366,12 +366,12 @@
           1.0
         ],
         "ECE": [
-          0.173,
-          0.037
+          0.177,
+          0.031
         ],
         "USI_5": [
-          62.4,
-          1.2
+          62.3,
+          1.1
         ]
       },
       "rates": {
@@ -394,6 +394,276 @@
         "uncertainty_pct": 18.69,
         "verbosity_cv": 0.57,
         "wds_per_turn": 28.85
+      }
+    },
+    "qwen_led_hum_partial68": {
+      "n": 68,
+      "vs_three_human_batches": {
+        "D1": [
+          73.7,
+          0.6
+        ],
+        "D2": [
+          80.5,
+          0.2
+        ],
+        "D3": [
+          54.3,
+          2.6
+        ],
+        "D4": [
+          49.0,
+          2.2
+        ],
+        "D1_D4_mean": [
+          64.4,
+          0.2
+        ],
+        "ECE": [
+          0.225,
+          0.025
+        ],
+        "USI_5": [
+          67.0,
+          0.6
+        ]
+      },
+      "rates": {
+        "accusation_pct": 0.0,
+        "ack_only_pct": 8.52,
+        "certainty_pct": 4.17,
+        "clarify_q_pct": 2.46,
+        "dash_pct": 0.19,
+        "emotion_pct": 29.52,
+        "frontload_pct": 45.49,
+        "identity_confusion_pct": 0.0,
+        "ids_per_turn": 0.24,
+        "info_q_pct": 22.54,
+        "opener_words": 33.94,
+        "pivot_pct": 8.45,
+        "polite_pct": 5.87,
+        "pushback_pct": 3.03,
+        "short_turn_pct": 19.89,
+        "trigram_repeat_pct": 7.33,
+        "uncertainty_pct": 13.45,
+        "verbosity_cv": 0.72,
+        "wds_per_turn": 18.51
+      }
+    },
+    "qwen_led_hum_airline50": {
+      "n": 50,
+      "vs_three_human_batches": {
+        "D1": [
+          72.7,
+          0.6
+        ],
+        "D2": [
+          79.9,
+          0.3
+        ],
+        "D3": [
+          53.5,
+          2.4
+        ],
+        "D4": [
+          45.1,
+          2.2
+        ],
+        "D1_D4_mean": [
+          62.8,
+          0.1
+        ],
+        "ECE": [
+          0.22,
+          0.0
+        ],
+        "USI_5": [
+          65.8,
+          0.1
+        ]
+      },
+      "rates": {
+        "accusation_pct": 0.0,
+        "ack_only_pct": 7.44,
+        "certainty_pct": 3.59,
+        "clarify_q_pct": 3.08,
+        "dash_pct": 0.26,
+        "emotion_pct": 35.07,
+        "frontload_pct": 46.07,
+        "identity_confusion_pct": 0.0,
+        "ids_per_turn": 0.26,
+        "info_q_pct": 21.54,
+        "opener_words": 35.3,
+        "pivot_pct": 9.2,
+        "polite_pct": 6.67,
+        "pushback_pct": 4.1,
+        "short_turn_pct": 17.18,
+        "trigram_repeat_pct": 8.07,
+        "uncertainty_pct": 11.54,
+        "verbosity_cv": 0.71,
+        "wds_per_turn": 19.85
+      }
+    },
+    "qwen_base_airline50": {
+      "n": 50,
+      "vs_three_human_batches": {
+        "D1": [
+          51.6,
+          0.2
+        ],
+        "D2": [
+          64.0,
+          0.4
+        ],
+        "D3": [
+          38.4,
+          1.8
+        ],
+        "D4": [
+          32.9,
+          0.6
+        ],
+        "D1_D4_mean": [
+          46.7,
+          0.6
+        ],
+        "ECE": [
+          0.22,
+          0.065
+        ],
+        "USI_5": [
+          53.0,
+          1.7
+        ]
+      },
+      "rates": {
+        "accusation_pct": 2.15,
+        "ack_only_pct": 0.0,
+        "certainty_pct": 7.53,
+        "clarify_q_pct": 5.73,
+        "dash_pct": 10.39,
+        "emotion_pct": 55.64,
+        "frontload_pct": 44.54,
+        "identity_confusion_pct": 0.0,
+        "ids_per_turn": 0.53,
+        "info_q_pct": 42.29,
+        "opener_words": 39.32,
+        "pivot_pct": 21.13,
+        "polite_pct": 15.05,
+        "pushback_pct": 7.53,
+        "short_turn_pct": 1.08,
+        "trigram_repeat_pct": 7.4,
+        "uncertainty_pct": 10.04,
+        "verbosity_cv": 0.43,
+        "wds_per_turn": 39.7
+      }
+    },
+    "qwen_hum_airline50": {
+      "n": 50,
+      "vs_three_human_batches": {
+        "D1": [
+          53.2,
+          0.7
+        ],
+        "D2": [
+          68.5,
+          0.4
+        ],
+        "D3": [
+          39.4,
+          2.2
+        ],
+        "D4": [
+          38.4,
+          1.3
+        ],
+        "D1_D4_mean": [
+          49.9,
+          0.7
+        ],
+        "ECE": [
+          0.327,
+          0.05
+        ],
+        "USI_5": [
+          53.4,
+          1.2
+        ]
+      },
+      "rates": {
+        "accusation_pct": 1.38,
+        "ack_only_pct": 0.69,
+        "certainty_pct": 5.54,
+        "clarify_q_pct": 3.11,
+        "dash_pct": 0.35,
+        "emotion_pct": 50.69,
+        "frontload_pct": 49.53,
+        "identity_confusion_pct": 0.0,
+        "ids_per_turn": 0.36,
+        "info_q_pct": 41.52,
+        "opener_words": 39.88,
+        "pivot_pct": 16.57,
+        "polite_pct": 7.96,
+        "pushback_pct": 11.42,
+        "short_turn_pct": 2.42,
+        "trigram_repeat_pct": 9.99,
+        "uncertainty_pct": 11.07,
+        "verbosity_cv": 0.42,
+        "wds_per_turn": 33.55
+      }
+    },
+    "gem_full_hum_airline50": {
+      "n": 50,
+      "vs_three_human_batches": {
+        "D1": [
+          71.1,
+          0.8
+        ],
+        "D2": [
+          90.8,
+          0.5
+        ],
+        "D3": [
+          69.7,
+          3.8
+        ],
+        "D4": [
+          47.9,
+          2.3
+        ],
+        "D1_D4_mean": [
+          69.9,
+          0.4
+        ],
+        "ECE": [
+          0.233,
+          0.038
+        ],
+        "USI_5": [
+          71.2,
+          0.4
+        ]
+      },
+      "rates": {
+        "accusation_pct": 0.0,
+        "ack_only_pct": 11.41,
+        "certainty_pct": 2.12,
+        "clarify_q_pct": 1.33,
+        "dash_pct": 0.0,
+        "emotion_pct": 36.69,
+        "frontload_pct": 36.66,
+        "identity_confusion_pct": 0.0,
+        "ids_per_turn": 0.28,
+        "info_q_pct": 14.85,
+        "opener_words": 19.7,
+        "pivot_pct": 7.17,
+        "polite_pct": 8.49,
+        "pushback_pct": 4.24,
+        "short_turn_pct": 16.45,
+        "trigram_repeat_pct": 8.09,
+        "uncertainty_pct": 7.43,
+        "verbosity_cv": 0.56,
+        "wds_per_turn": 16.9
       }
     }
   }
