@@ -284,7 +284,7 @@ Full tables and deviations are in `CHECKPOINT2_REPORT.md`. Summary:
 | Qwen base | 0.591 | 57.7 | 0.142 | 0.913 |
 | Qwen SFT-only | 0.335 | 63.9 | 0.237 | 0.875 |
 | Qwen base + humanizer | 0.683 | 62.4 | 0.211 | 0.907 |
-| Qwen full + humanizer | PENDING | | | |
+| Qwen full + humanizer (68 of 164 tasks finished) | 0.588 | 67.0 | 0.234 | 0.827 |
 
 - **Qwen full + humanizer finished only 68 tasks** (all 50 airline, 18 retail)
   in its time limit. On the 50 airline tasks USI_5 is 65.8 against 53.0 for
