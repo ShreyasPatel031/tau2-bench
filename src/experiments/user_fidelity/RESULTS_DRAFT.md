@@ -1,6 +1,6 @@
 # A behaviorally calibrated user simulator for tau2-bench: results draft
 
-Status: working draft, 30 Nov 2026. Every number comes from a committed
+Status: working draft, 30 Nov 2026; Phase 3 results added 1 Dec 2026 (section 9). Every number comes from a committed
 aggregate under `results/`; TAU-USI text is never used in prompts, banks,
 vectors or this repository.
 
@@ -220,6 +220,12 @@ runs that ended in infrastructure errors are excluded):
 | Qwen stock | 0.533 | 0.8 | 0.214 (n=14) | 0.523 (n=44) |
 | Qwen full | 0.6 | 0.333 | 0.25 (n=12) | 0.405 (n=42) |
 
+**Correction (1 Dec 2026).** The telecom column above is invalid: the Qwen
+server parsed only JSON tool calls, and Qwen emits an XML form, so the user's
+telecom tool calls were dropped. With the parser fixed, base Qwen scores 0.533
+overall on the gate (airline 0.733, retail 0.667, telecom 0.200, 5.7 user tool
+calls per telecom task). The Qwen full row was not rerun.
+
 At 15 tasks per domain these differences are not statistically resolved. The
 steered TAU-USI run was not carried out: the sweep above showed no effect of
 steering, and Qwen generation ran at about 1.4 contexts per minute per GPU.
@@ -246,3 +252,41 @@ steering, and Qwen generation ran at about 1.4 contexts per minute per GPU.
   `results/disc_trajectory/`, `results/outcomes/`, `results/usi/`,
   `results/steer/`
 - Roadmap being followed: `PUBLICATION_ROADMAP_AND_AUDIT.md`
+- Phase 3 report: `CHECKPOINT2_REPORT.md`
+
+## 9. Phase 3 (1 Dec 2026): trained open-model arms and a learned humanizer
+
+Full tables and deviations are in `CHECKPOINT2_REPORT.md`. Summary:
+
+- **Single-pass LoRA (SFT, SFT + DPO) on Qwen3.8-27B is not usable.** SFT has
+  the lowest text-detector score of any arm (0.764 on TAU-USI) but ignores the
+  task scenario: 164-task Pass^1 falls from 0.591 to 0.335 and behavior
+  distance rises to 0.199. DPO with a summed log-probability margin collapsed
+  reply length (2.9 words) and raised detectability (0.933).
+- **A scenario-blind LoRA humanizer** (stiff draft to real ABCD customer turn,
+  13,821 training pairs) keeps task success and behavior but changes wording
+  only slightly:
+
+| Arm (TAU-USI eval) | Text | Embedding | Behavior distance |
+|---|---|---|---|
+| human vs human | 0.567 | 0.614 | 0.112 |
+| Gemini full v6 | 0.839 | 0.697 | 0.093 |
+| Gemini full + humanizer | 0.823 | 0.678 | 0.098 |
+| Qwen base | 0.853 | 0.765 | 0.088 |
+| Qwen base + humanizer | 0.804 | 0.682 | 0.102 |
+
+| User, 164 tasks, Flash agent | Pass^1 | USI_5 | Outcome r | Trajectory classifier |
+|---|---|---|---|---|
+| Humans | 0.64 | 90.7 | 0.474 | |
+| Gemini stock | 0.555 | 61.2 | 0.157 | 0.915 |
+| Gemini full v6 | 0.476 | 78.4 | 0.222 | 0.828 |
+| Gemini full + humanizer | 0.482 | 80.3 | 0.190 | 0.828 |
+| Qwen base | 0.591 | 57.7 | 0.142 | 0.913 |
+| Qwen SFT-only | 0.335 | 63.9 | 0.237 | 0.875 |
+| Qwen base + humanizer | 0.683 | 62.4 | 0.211 | 0.907 |
+| Qwen full + humanizer | PENDING | | | |
+
+- **Agent matching does not repair the calibration term of USI.** Against
+  Claude Haiku 4.5 (Pass^1 0.57 to 0.63, close to the humans' 0.64) ECE stays
+  at 0.24 to 0.26 and USI_5 at 78.4 to 78.9.
+- **No arm reaches the human USI (about 91) or any detector's human floor.**
