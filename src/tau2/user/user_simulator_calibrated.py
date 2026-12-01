@@ -564,7 +564,8 @@ _STEER_ALIAS = {"lookup_friction": "partial_or_unknown"}
 _ROLE_INVERSION_RE = re.compile(
     r"\b(how (can|may) i (help|assist) you|is there anything else i can"
     r"|let me know if you need (any(thing)? )?(further|more|other) (help|assistance)"
-    r"|i'?m here to help|happy to assist you)\b",
+    r"|i'?m here to help|happy to assist you"
+    r"|let me (check|look into) that for you|thank you for contacting)\b",
     re.I,
 )
 _ENTITY_RE = re.compile(
@@ -1563,6 +1564,13 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                 redo_prompt = self._draft_system_prompt(state, plan, open_all=True)
             elif parrots(content, agent_text):
                 redo_prompt = self.system_prompt
+            elif _ROLE_INVERSION_RE.search(content or ""):
+                # the draft speaks as the agent: redo with the role anchor
+                redo_prompt = (
+                    self.system_prompt
+                    + "\n\nYou are the customer in this chat. Never speak as the"
+                    " agent or offer help."
+                )
             if redo_prompt is not None:
                 planned = generate(
                     model=self.llm,
