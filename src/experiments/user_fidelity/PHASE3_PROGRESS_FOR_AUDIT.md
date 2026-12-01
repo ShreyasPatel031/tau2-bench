@@ -5,6 +5,101 @@ Spec being executed: `CHECKPOINT1_AUDIT_AND_PHASE3_SPEC.md`, Steps 3.0, 3.1,
 3.2. This is an interim note; `CHECKPOINT2_REPORT.md` will replace it when the
 evaluation finishes. Nothing here is a final Gate 3 number.
 
+## 0. Update, 1 Dec 2026, 08:10 UTC (supersedes sections 1, 5 and 8 where they differ)
+
+### Results now in hand
+
+Locked rulers, Qwen3.8-27B as the user. Detector numbers are accuracy at
+telling the simulator's reply from the human's; lower is better, floor is
+human vs human.
+
+| Ruler | Measure | Human floor | Base Qwen | SFT-only (3,188 rows) | SFT + 2 DPO rounds |
+|---|---|---|---|---|---|
+| TAU-USI eval (1,050 contexts, zero-shot) | text detector | 0.567 | 0.853 | 0.764 [0.735, 0.791] | 0.933 [0.916, 0.948] |
+| | embedding detector | 0.614 | 0.765 | 0.654 [0.621, 0.684] | 0.766 |
+| | behavior distance (cond. TV) | 0.112 | 0.088 | 0.199 | 0.273 |
+| | fair RoBERTa (trained on 4,288 ABCD-train pairs of this arm) | 0.432 | | 0.665 [0.633, 0.694] | running |
+| ABCD held-out (600 contexts) | text detector | 0.541 | 0.905 | 0.771 [0.718, 0.820] | running |
+| | embedding detector | 0.503 | 0.866 | 0.624 [0.568, 0.684] | running |
+| | behavior distance | 0.147 | 0.277 | 0.149 | running |
+| | fair RoBERTa | 0.476 | | 0.805 [0.756, 0.850] | running |
+
+Rollouts, Gemini 2.5 Flash agent:
+
+| Measure | Base Qwen | SFT-only (3,188 rows) |
+|---|---|---|
+| 164 airline + retail tasks, Pass^1 | 0.591 [0.512, 0.665] | 0.335 [0.262, 0.409] (airline 0.44, retail 0.289) |
+| 45-task gate, Pass^1 | 0.533 (0.733 / 0.667 / 0.200) | running |
+
+Reading:
+
+- **SFT-only improves wording** on both rulers (TAU-USI text detector 0.853 to
+  0.764; embedding detector 0.654 against a floor of 0.614) but no detector is
+  at the floor, and the fair RoBERTa still separates it (0.665 TAU-USI, 0.805
+  ABCD).
+- **SFT-only makes TAU-USI behavior worse** (0.088 to 0.199) and ABCD behavior
+  right (0.277 to 0.149, floor 0.147): it learned ABCD customers' act mix.
+- **SFT-only cuts task success from 0.591 to 0.335.** This is the largest
+  negative result of the phase. The model is too terse (47% of sampled replies
+  are 2 words or fewer, against 31% of human turns in the same contexts), and a
+  user who says too little fails tasks.
+- **DPO is a clear regression** on every measure and is dropped. Mean words per
+  sampled reply: 4.7 after SFT, 10.7 after round 1, 2.9 after round 2 (human
+  about 6.7); train-only detector AUC 0.69, 0.83, 0.90. Cause (found by the
+  auditor, confirmed): the preference margin summed token log-probabilities
+  without length normalization.
+- The fair RoBERTa's human-vs-human score on TAU-USI is 0.432, below chance.
+  This is an unexplained ordering bias in that detector and should be treated
+  as a defect of the measurement until understood.
+
+### Two defects found by the auditor and confirmed
+
+1. **Missing fast kernels.** The training log shows Qwen's Gated-DeltaNet
+   layers running on a reference fallback because `flash-linear-attention` and
+   `causal_conv1d` were not installed. I had uninstalled the former during
+   Gate 2 after a compile failure instead of installing the build headers.
+   Measured on the same A100: 0.32 SFT rows/s without it, 0.57 with it (1.8x,
+   not the predicted 5 to 10x). `causal_conv1d` still fails to build
+   (`failed-wheel-build-for-install`), so one fallback remains. All Qwen
+   timings before this point, including Gate 2's 1.4 contexts/min, were taken
+   on the fallback.
+2. **Early-stop bias in the SFT loss.** With one row per step, the per-row mean
+   loss gave the end-of-turn token of a 1-word reply about ten times the weight
+   it has in a 15-word reply. Fixed with a token-weighted loss
+   (`--token-weighted`, commit `7870622`).
+
+### What is running (three A100s; one was deleted when its work finished)
+
+| VM | Region | Work | State at 08:08 |
+|---|---|---|---|
+| usersim-p3-gpu | us-east1-b | DPO arm rulers and fair RoBERTa, for the record | TAU-USI scored; ABCD running; deleted when done |
+| usersim-p3-c | us-west3-b | SFT-only rollouts | 164 tasks done; 45-task gate running; deleted when done |
+| usersim-p3-d | us-west3-b | Full-size SFT: all 15,000 rows, token-weighted loss, fast attention kernel, telecom rows with an 8-tool list so they fit in memory | restarted 08:02; about 7.5 h at 0.55 rows/s |
+
+GPU supply: the project has quota only for 40 GB A100s (16 per region, every
+region; none for 80 GB A100 or H100). Subnets were added in us-west3, us-west4,
+europe-west4, asia-southeast1, us-east4, us-east5 and us-south1; us-west3-b and
+us-east1-b had stock.
+
+### Operational errors in this phase (mine)
+
+- Restarted two new VMs several times while they were still installing
+  software, which truncated the Python interpreter on one and package metadata
+  on the other; both had to be deleted and recreated.
+- A log filter hid the error when rollouts died instantly (the truncated
+  interpreter); rollouts now write a full log.
+- The trainer's out-of-memory guard missed errors raised by the kernel
+  library; the first full-size SFT attempt crashed after 80 rows.
+- Described the 40 GB A100 as the cause of slow training when the cause was
+  the missing kernels.
+
+### Still to do before Checkpoint 2
+
+SFT-only 45-task gate; bijective outcome alignment, trajectory classifier and
+USI_5 on the new rollouts; DPO ABCD ruler and fair RoBERTa; `hidden_eval`
+submission; evaluation of the full-size token-weighted SFT when it finishes
+(rulers, rollouts, fair RoBERTa); `CHECKPOINT2_REPORT.md`.
+
 ## 1. Status by step
 
 | Step | State |
