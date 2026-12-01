@@ -193,7 +193,9 @@ def cmd_sft(a):
         try:
             loss = model(input_ids=ids.cuda(), labels=labels.cuda()).loss
             (loss / a.accum).backward()
-        except torch.OutOfMemoryError:
+        except (torch.OutOfMemoryError, RuntimeError) as e:
+            if "out of memory" not in str(e).lower():
+                raise
             skipped += 1
             opt.zero_grad()
             torch.cuda.empty_cache()
@@ -364,7 +366,9 @@ def cmd_dpo(a):
             margin = (lp - rp) - (ln - rn)
             loss = -torch.nn.functional.logsigmoid(a.beta * margin)
             (loss / a.accum).backward()
-        except torch.OutOfMemoryError:
+        except (torch.OutOfMemoryError, RuntimeError) as e:
+            if "out of memory" not in str(e).lower():
+                raise
             opt.zero_grad()
             torch.cuda.empty_cache()
             log(f"[dpo] OOM on pair {i}, skipped")
