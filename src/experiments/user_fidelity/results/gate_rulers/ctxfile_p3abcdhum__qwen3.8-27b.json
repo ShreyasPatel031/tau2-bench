@@ -1,0 +1,89 @@
+{
+  "ruler": "ctxfile",
+  "user_llm": "openai/qwen3.8-27b",
+  "arms": {
+    "humanfloor": {
+      "n_train": 304,
+      "n_test": 296,
+      "pair_text": {
+        "acc": 0.541,
+        "ci95": [
+          0.48,
+          0.598
+        ],
+        "by_domain": {
+          "retail": 0.541
+        }
+      },
+      "pair_emb": {
+        "acc": 0.503,
+        "ci95": [
+          0.449,
+          0.561
+        ],
+        "by_domain": {
+          "retail": 0.503
+        }
+      }
+    },
+    "humanize": {
+      "n_train": 269,
+      "n_test": 255,
+      "pair_text": {
+        "acc": 0.859,
+        "ci95": [
+          0.816,
+          0.898
+        ],
+        "by_domain": {
+          "retail": 0.859
+        }
+      },
+      "pair_emb": {
+        "acc": 0.765,
+        "ci95": [
+          0.714,
+          0.816
+        ],
+        "by_domain": {
+          "retail": 0.765
+        }
+      },
+      "n_generated": 600,
+      "empty_pct": 10.8,
+      "words_mean": 11.6,
+      "slot_retention": null,
+      "slots_used": 0,
+      "realized_pct": 86.5,
+      "behavior": {
+        "n": 264,
+        "cond_tv_vs_human": 0.242,
+        "behavior_pct": {
+          "answer_exact": 26.9,
+          "over_answer": 11.0,
+          "partial_or_unknown": 6.4,
+          "question_back": 3.4,
+          "pushback": 4.9,
+          "terse_ack": 21.6,
+          "new_request": 18.6,
+          "close": 7.2
+        }
+      }
+    }
+  },
+  "human_behavior": {
+    "behavior_pct": {
+      "answer_exact": 25.0,
+      "over_answer": 6.8,
+      "partial_or_unknown": 3.4,
+      "question_back": 2.4,
+      "pushback": 3.0,
+      "terse_ack": 25.3,
+      "new_request": 21.3,
+      "close": 12.8
+    },
+    "floor_cond_tv_split_half": 0.15,
+    "floor_cond_tv_p95": 0.196
+  },
+  "spend_vbridge_usd": 0.0
+}
