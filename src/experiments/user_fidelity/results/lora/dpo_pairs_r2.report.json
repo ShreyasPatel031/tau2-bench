@@ -1,0 +1,10 @@
+{
+  "contexts": 864,
+  "candidates": 2592,
+  "valid_candidates": 1970,
+  "detector_auc_tfidf": 0.8304,
+  "detector_auc_roberta": 0.7642,
+  "detector_auc_mean": 0.83,
+  "pairs": 758,
+  "mean_p_sim_of_negatives": 0.8641
+}
