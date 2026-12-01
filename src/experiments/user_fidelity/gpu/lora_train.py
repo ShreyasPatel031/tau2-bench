@@ -43,10 +43,14 @@ def load_base(four_bit: bool | None = None):
     tok = AutoTokenizer.from_pretrained(MODEL)
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
-    mem = torch.cuda.get_device_properties(0).total_memory / 2**30
+    n_gpu = torch.cuda.device_count()
+    mem = sum(
+        torch.cuda.get_device_properties(i).total_memory for i in range(n_gpu)
+    ) / 2**30
     if four_bit is None:
-        four_bit = mem < 70
-    kw = dict(device_map="cuda:0", dtype=torch.bfloat16)
+        four_bit = mem < 75  # bf16 weights are ~54 GB; leave room for activations
+    # With several GPUs the bf16 model is spread across them (no quantization).
+    kw = dict(device_map="auto" if n_gpu > 1 else "cuda:0", dtype=torch.bfloat16)
     if four_bit:
         kw["quantization_config"] = BitsAndBytesConfig(
             load_in_4bit=True,
@@ -54,7 +58,7 @@ def load_base(four_bit: bool | None = None):
             bnb_4bit_compute_dtype=torch.bfloat16,
         )
     model = transformers.AutoModelForCausalLM.from_pretrained(MODEL, **kw)
-    log(f"[model] loaded 4bit={four_bit} gpu_mem={mem:.0f}GB")
+    log(f"[model] loaded 4bit={four_bit} gpus={n_gpu} gpu_mem={mem:.0f}GB")
     return tok, model, four_bit
 
 
@@ -120,7 +124,7 @@ def seq_logp(model, ids, labels):
     """Sum of token log-probabilities over the target span."""
     out = model(input_ids=ids.cuda())
     logits = out.logits[0, :-1].float()
-    lab = labels[0, 1:].cuda()
+    lab = labels[0, 1:].to(logits.device)
     m = lab != -100
     lp = torch.log_softmax(logits[m], -1).gather(1, lab[m][:, None]).sum()
     return lp, int(m.sum())
