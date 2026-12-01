@@ -132,7 +132,9 @@ case "$SHARD" in
     if [ ! -f $A/humanizer/DONE ]; then
       until gsutil -q stat $G3/data/humanizer_train.jsonl; do sleep 30; done
       gsutil -q cp $G3/data/humanizer_train.jsonl $G3/data/humanizer_dev.jsonl data/
-      $PY lora_train.py sft --data data/humanizer_train.jsonl --out $A/humanizer --token-weighted --max-len 512 --max-hours 3 2>&1 | lb
+      # real batches of 16: at ~150 tokens per example the per-step overhead dominates
+      rm -rf $A/humanizer
+      $PY lora_train.py sft --data data/humanizer_train.jsonl --out $A/humanizer --bs 16 --max-len 512 --max-hours 3 2>&1 | lb
       [ -f $A/humanizer/adapter_config.json ] && touch $A/humanizer/DONE
       $PY lora_train.py gen --data data/humanizer_dev.jsonl --out /opt/p3/out/humanizer_dev_gen.jsonl --adapter $A/humanizer --temp 0.7 2>&1 | lb
       gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD

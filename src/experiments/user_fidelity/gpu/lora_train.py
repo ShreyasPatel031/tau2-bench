@@ -194,6 +194,8 @@ def cmd_sft(a):
         set_peft_model_state_dict(model, load_file(out / "adapter_model.safetensors"))
         start = json.loads(state.read_text())["rows_done"]
         log(f"[sft] resumed at row {start}")
+    if a.bs > 1:
+        return sft_batched(a, tok, model, rows, out, state, start)
     params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=0.0)
     total = math.ceil(len(rows) / a.accum)
@@ -274,6 +276,96 @@ def cmd_sft(a):
             log(f"[sft] saved at row {i + 1}")
         if stop:
             log(f"[sft] time budget reached after {i + 1} rows")
+            break
+    log("[sft] done", state.read_text())
+
+
+def sft_batched(a, tok, model, rows, out, state, start):
+    """SFT with real batches (short prompts): one optimizer step per batch.
+
+    The loss is the mean over all target tokens in the batch, so every target
+    token has equal weight (no early-stop bias from per-row means).
+    """
+    params = [p for p in model.parameters() if p.requires_grad]
+    opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=0.0)
+    total = math.ceil(len(rows) / a.bs)
+    warm = max(1, int(0.03 * total))
+
+    def lr_at(step):
+        if step < warm:
+            return a.lr * (step + 1) / warm
+        return (
+            a.lr * 0.5 * (1 + math.cos(math.pi * (step - warm) / max(1, total - warm)))
+        )
+
+    pad = tok.pad_token_id
+    model.train()
+    t0 = time.time()
+    last_save = t0
+    losses, skipped = [], 0
+    start -= start % a.bs
+    for b in range(start, len(rows), a.bs):
+        encs = [encode(tok, r, a.max_len) for r in rows[b : b + a.bs]]
+        skipped += sum(e is None for e in encs)
+        encs = [e for e in encs if e is not None]
+        if not encs:
+            continue
+        n = max(e[0].shape[1] for e in encs)
+        ids = torch.full((len(encs), n), pad, dtype=torch.long)
+        lab = torch.full((len(encs), n), -100, dtype=torch.long)
+        att = torch.zeros((len(encs), n), dtype=torch.long)
+        for k, (i_, l_) in enumerate(encs):
+            m = i_.shape[1]
+            ids[k, :m], lab[k, :m], att[k, :m] = i_[0], l_[0], 1
+        step = b // a.bs
+        for g in opt.param_groups:
+            g["lr"] = lr_at(step)
+        try:
+            loss = model(
+                input_ids=ids.cuda(), attention_mask=att.cuda(), labels=lab.cuda()
+            ).loss
+            loss.backward()
+        except (torch.OutOfMemoryError, RuntimeError) as e:
+            if "out of memory" not in str(e).lower():
+                raise
+            skipped += len(encs)
+            opt.zero_grad()
+            torch.cuda.empty_cache()
+            log(f"[sft] OOM on batch {step}, skipped")
+            continue
+        torch.nn.utils.clip_grad_norm_(params, 1.0)
+        opt.step()
+        opt.zero_grad()
+        losses.append(float(loss))
+        done = min(len(rows), b + a.bs)
+        if (step + 1) % 10 == 0:
+            rate = (done - start) / (time.time() - t0)
+            log(
+                f"[sft] row {done}/{len(rows)} loss {sum(losses[-10:]) / len(losses[-10:]):.4f} "
+                f"{rate:.2f} rows/s eta {(len(rows) - done) / rate / 3600:.2f}h skipped {skipped}"
+            )
+        hours = (time.time() - t0) / 3600
+        stop = a.max_hours and hours > a.max_hours
+        if time.time() - last_save > 1200 or stop or done == len(rows):
+            model.save_pretrained(out)
+            state.write_text(
+                json.dumps(
+                    {
+                        "rows_done": done,
+                        "rows_total": len(rows),
+                        "batch_size": a.bs,
+                        "mean_loss_last_50_batches": sum(losses[-50:])
+                        / max(1, len(losses[-50:])),
+                        "skipped": skipped,
+                        "hours": hours,
+                        "stopped_on_time_budget": bool(stop),
+                    }
+                )
+            )
+            last_save = time.time()
+            log(f"[sft] saved at row {done}")
+        if stop:
+            log(f"[sft] time budget reached after {done} rows")
             break
     log("[sft] done", state.read_text())
 
@@ -477,6 +569,7 @@ def main():
     s.add_argument("--accum", type=int, default=8)
     s.add_argument("--max-len", type=int, default=4096)
     s.add_argument("--token-weighted", action="store_true")
+    s.add_argument("--bs", type=int, default=1, help="real batch size (short prompts)")
     s.add_argument("--max-tools", type=int, default=0)
     s.add_argument("--max-hours", type=float, default=0)
     s.add_argument("--limit", type=int, default=0)
