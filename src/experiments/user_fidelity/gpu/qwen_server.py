@@ -29,9 +29,10 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 try:  # the VM image ships jinja2 3.0.x; chat templates need >= 3.1
-    import jinja2
+    from importlib.metadata import version as _pkg_version
 
-    if tuple(int(x) for x in jinja2.__version__.split(".")[:2]) < (3, 1):
+    # newer jinja2 releases have no `__version__` attribute
+    if tuple(int(x) for x in _pkg_version("jinja2").split(".")[:2]) < (3, 1):
         raise ImportError
 except ImportError:
     subprocess.run(

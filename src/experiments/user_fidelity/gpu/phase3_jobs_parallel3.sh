@@ -13,6 +13,15 @@ cd /opt/p3
 gsutil -q cp $G3/lora_train_v2.py lora_train.py; gsutil -q cp $G3/dpo_pairs.py $G3/qwen_server.py $G3/train_roberta_pairs.py . && gsutil -q -m cp "$G3/data/*.jsonl" data/
 export HF_HOME=/opt/hf PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True UV_FROZEN=1 PYTHONUNBUFFERED=1
 PY=/usr/bin/python3
+# A reset during the first model download can leave truncated files in the cache.
+$PY - <<'PYCHK' || rm -rf /opt/hf/hub/models--Qwen--Qwen3.8-27B
+import glob, json, sys
+fs = glob.glob("/opt/hf/hub/models--Qwen--Qwen3.8-27B/snapshots/*/*.json")
+for f in fs:
+    json.load(open(f))
+sys.exit(0)
+PYCHK
+find /opt/hf -name "*.incomplete" -delete 2>/dev/null
 A=/opt/p3/out/adapters; O=/opt/p3/out/eval; mkdir -p $A /opt/p3/out/dpo $O
 F='\[|Error|Traceback|trainable'
 lb() { grep --line-buffered -E "$F" | while read l; do echo "$l" | cut -c1-250; done; }
@@ -91,8 +100,10 @@ case "$SHARD" in
       $PY lora_train.py sample --data data/final_ctx.jsonl --out /opt/p3/out/dpo/cands_final.jsonl --adapter $A/dpo_r2 --k 3 --temp 0.8 --max-hours 0.35 2>&1 | lb
       $PY dpo_pairs.py --cands /opt/p3/out/dpo/cands_final.jsonl --out /opt/p3/out/dpo/pairs_final.jsonl --roberta 2>&1 | grep -E "\[pairs\]|Error|Traceback" | cut -c1-600; }
     gsutil -q -m rsync -r /opt/p3/out $MAIN
+    [ -f $O/roberta6k_fair_dpo.json ] && { finish; exit 0; }
     fairgen dpo $A/dpo_r2; setup_repo; rulers dpo $A/dpo_r2; fair_roberta dpo $A/dpo_r2 p3dpo p3abcddpo; finish ;;
   usersim-p3-b)
+    [ -f $O/roberta6k_fair_sft.json ] && { finish; exit 0; }
     fairgen sft $A/sft; setup_repo; rulers sft $A/sft; fair_roberta sft $A/sft p3sft p3abcdsft; finish ;;
   usersim-p3-c)
     setup_repo; fetch dpo_r2; rollouts dpo $A/dpo_r2; finish ;;
