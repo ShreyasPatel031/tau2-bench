@@ -32,7 +32,8 @@ try:  # the VM image ships jinja2 3.0.x; chat templates need >= 3.1
     from importlib.metadata import version as _pkg_version
 
     # newer jinja2 releases have no `__version__` attribute
-    if tuple(int(x) for x in _pkg_version("jinja2").split(".")[:2]) < (3, 1):
+    _jv = _pkg_version("jinja2") or "3.1"  # broken metadata: assume recent
+    if tuple(int(x) for x in _jv.split(".")[:2]) < (3, 1):
         raise ImportError
 except ImportError:
     subprocess.run(
