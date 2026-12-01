@@ -303,12 +303,16 @@ def sft_batched(a, tok, model, rows, out, state, start):
     t0 = time.time()
     last_save = t0
     losses, skipped = [], 0
-    start -= start % a.bs
-    for b in range(start, len(rows), a.bs):
-        encs = [encode(tok, r, a.max_len) for r in rows[b : b + a.bs]]
+    bs = a.bs
+    b = start
+    step = 0
+    ooms = 0
+    while b < len(rows):
+        encs = [encode(tok, r, a.max_len) for r in rows[b : b + bs]]
         skipped += sum(e is None for e in encs)
         encs = [e for e in encs if e is not None]
         if not encs:
+            b += bs
             continue
         n = max(e[0].shape[1] for e in encs)
         ids = torch.full((len(encs), n), pad, dtype=torch.long)
@@ -317,9 +321,8 @@ def sft_batched(a, tok, model, rows, out, state, start):
         for k, (i_, l_) in enumerate(encs):
             m = i_.shape[1]
             ids[k, :m], lab[k, :m], att[k, :m] = i_[0], l_[0], 1
-        step = b // a.bs
         for g in opt.param_groups:
-            g["lr"] = lr_at(step)
+            g["lr"] = lr_at(min(step, total - 1))
         try:
             loss = model(
                 input_ids=ids.cuda(), attention_mask=att.cuda(), labels=lab.cuda()
@@ -328,17 +331,28 @@ def sft_batched(a, tok, model, rows, out, state, start):
         except (torch.OutOfMemoryError, RuntimeError) as e:
             if "out of memory" not in str(e).lower():
                 raise
-            skipped += len(encs)
             opt.zero_grad()
             torch.cuda.empty_cache()
-            log(f"[sft] OOM on batch {step}, skipped")
+            ooms += 1
+            if bs > 1:
+                # retry the same rows with half the batch instead of skipping
+                bs = max(1, bs // 2)
+                total = math.ceil(len(rows) / bs)
+                log(f"[sft] OOM at row {b}; batch size now {bs}")
+                continue
+            if ooms > 50 and not losses:
+                raise RuntimeError("every batch runs out of memory") from e
+            skipped += len(encs)
+            b += bs
             continue
         torch.nn.utils.clip_grad_norm_(params, 1.0)
         opt.step()
         opt.zero_grad()
         losses.append(float(loss))
-        done = min(len(rows), b + a.bs)
-        if (step + 1) % 10 == 0:
+        done = min(len(rows), b + bs)
+        b += bs
+        step += 1
+        if step % 10 == 0:
             rate = (done - start) / (time.time() - t0)
             log(
                 f"[sft] row {done}/{len(rows)} loss {sum(losses[-10:]) / len(losses[-10:]):.4f} "
@@ -353,7 +367,7 @@ def sft_batched(a, tok, model, rows, out, state, start):
                     {
                         "rows_done": done,
                         "rows_total": len(rows),
-                        "batch_size": a.bs,
+                        "batch_size": bs,
                         "mean_loss_last_50_batches": sum(losses[-50:])
                         / max(1, len(losses[-50:])),
                         "skipped": skipped,
@@ -367,7 +381,11 @@ def sft_batched(a, tok, model, rows, out, state, start):
         if stop:
             log(f"[sft] time budget reached after {done} rows")
             break
-    log("[sft] done", state.read_text())
+    if losses:
+        model.save_pretrained(out)  # always leave an adapter behind
+        if not state.exists():
+            state.write_text(json.dumps({"rows_done": b, "batch_size": bs}))
+    log("[sft] done", state.read_text() if state.exists() else "no steps taken")
 
 
 def load_adapter(model, path, trainable=False):
