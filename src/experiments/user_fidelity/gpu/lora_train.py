@@ -25,6 +25,30 @@ from pathlib import Path
 import torch
 
 MODEL = "Qwen/Qwen3.8-27B"
+TARGET_TOKENS_NORM = 10.0  # about the mean number of target tokens per turn
+
+
+def shrink_tools(row: dict, keep: int, seed: int = 0) -> dict:
+    """Keep the tools a row actually calls plus a few others.
+
+    The 30 telecom tool schemas take about 2,700 prompt tokens, which does not
+    fit in training memory with the fast attention kernel. The tool-call format
+    is preserved with a smaller tool list.
+    """
+    tools = row.get("tools")
+    if not tools or len(tools) <= keep:
+        return row
+    used = set()
+    for m in row["messages"] + [row["target"]]:
+        for tc in m.get("tool_calls") or []:
+            used.add(tc["function"]["name"])
+    name = lambda t: (t.get("function") or t).get("name")  # noqa: E731
+    must = [t for t in tools if name(t) in used]
+    rest = [t for t in tools if name(t) not in used]
+    random.Random(f"{seed}:{row.get('id')}").shuffle(rest)
+    out = dict(row)
+    out["tools"] = must + rest[: max(0, keep - len(must))]
+    return out
 
 
 def log(*a):
@@ -44,9 +68,10 @@ def load_base(four_bit: bool | None = None):
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     n_gpu = torch.cuda.device_count()
-    mem = sum(
-        torch.cuda.get_device_properties(i).total_memory for i in range(n_gpu)
-    ) / 2**30
+    mem = (
+        sum(torch.cuda.get_device_properties(i).total_memory for i in range(n_gpu))
+        / 2**30
+    )
     if four_bit is None:
         four_bit = mem < 75  # bf16 weights are ~54 GB; leave room for activations
     # With several GPUs the bf16 model is spread across them (no quantization).
@@ -155,6 +180,8 @@ def cmd_sft(a):
     model = make_lora(model, four_bit, a.r, a.alpha)
     model.print_trainable_parameters()
     rows = load_rows(a.data, a.limit)
+    if a.max_tools:
+        rows = [shrink_tools(r, a.max_tools) for r in rows]
     random.Random(a.seed).shuffle(rows)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -192,7 +219,16 @@ def cmd_sft(a):
         ids, labels = enc
         try:
             loss = model(input_ids=ids.cuda(), labels=labels.cuda()).loss
-            (loss / a.accum).backward()
+            if a.token_weighted:
+                # With one row per step, a per-row mean gives the end-of-turn
+                # token of a 1-word reply ten times the weight it has in a
+                # 15-word reply and teaches the model to stop early. Weight
+                # every target token equally instead (TARGET_TOKENS_NORM keeps
+                # the step size comparable with the per-row mean).
+                n_tok = int((labels != -100).sum())
+                (loss * (n_tok / (TARGET_TOKENS_NORM * a.accum))).backward()
+            else:
+                (loss / a.accum).backward()
         except (torch.OutOfMemoryError, RuntimeError) as e:
             if "out of memory" not in str(e).lower():
                 raise
@@ -440,6 +476,8 @@ def main():
     s.add_argument("--lr", type=float, default=1e-4)
     s.add_argument("--accum", type=int, default=8)
     s.add_argument("--max-len", type=int, default=4096)
+    s.add_argument("--token-weighted", action="store_true")
+    s.add_argument("--max-tools", type=int, default=0)
     s.add_argument("--max-hours", type=float, default=0)
     s.add_argument("--limit", type=int, default=0)
     s.add_argument("--seed", type=int, default=0)
