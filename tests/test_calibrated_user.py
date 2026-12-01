@@ -603,3 +603,37 @@ def test_lora_preset_is_one_call_and_masks_lookup_ids_only_on_the_opening(fake):
     msg, state = u.generate_next_message(_agent("Reservation code?"), state)
     assert f.names() == ["user_simulator_response"] * 2
     assert "mia_li_3668" in f.calls[1]["messages"][0].content
+
+
+def test_humanize_preset_uses_learned_realizer_without_a_ledger_call(fake):
+    f = fake(
+        user_simulator_response=[],
+        calibrated_user_draft=["Hello, my user id is anya_garcia_5901. Thank you."],
+        calibrated_user_humanizer=["hi its anya_garcia_5901"],
+    )
+    u = _sim(
+        preset="humanize",
+        humanizer_llm="fake-humanizer",
+        humanizer_llm_args={"max_tokens": 80},
+    )
+    state = u.get_init_state()
+    msg, _ = u.generate_next_message(_agent("Hi! What is your user id?"), state)
+    assert "calibrated_user_ledger" not in f.names()
+    assert f.names()[-1] == "calibrated_user_humanizer"
+    assert msg.content == "hi its anya_garcia_5901"
+    hum = f.calls[-1]
+    assert hum["messages"][0].content == cal.HUMANIZER_SYSTEM
+    assert "Draft: Hello, my user id is anya_garcia_5901" in hum["messages"][1].content
+    assert "Scenario" not in hum["messages"][1].content  # scenario-blind
+
+
+def test_humanizer_that_drops_an_id_falls_back_to_the_draft(fake):
+    fake(
+        calibrated_user_draft=["My user id is anya_garcia_5901."],
+        calibrated_user_humanizer=["its anya", "my id is anya"],
+    )
+    u = _sim(preset="humanize", humanizer_llm="fake-humanizer")
+    state = u.get_init_state()
+    msg, _ = u.generate_next_message(_agent("Hi! What is your user id?"), state)
+    assert "anya_garcia_5901" in msg.content
+    assert msg.raw_data["calibrated_user"]["turn"]["realized"] is False

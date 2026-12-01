@@ -143,6 +143,10 @@ PRESETS: dict[str, dict[str, Any]] = {
     # Single-pass preset for a fine-tuned open model: one LLM call per turn and
     # no auxiliary calls; only a deterministic opening-turn lookup-ID mask.
     "lora": {"ledger": False, "persona": False, "lookup_mask": True},
+    # Stock brain + learned realizer: the planning model writes the turn from
+    # the full scenario, a LoRA humanizer (`humanizer_llm`) rewrites the wording,
+    # and the entity guard keeps the facts. No ledger call.
+    "humanize": {"ledger": False, "persona": True, "guard_ledger": False},
 }
 
 
@@ -158,6 +162,12 @@ class CalibrationConfig:
     lookup_friction: float = 0.08
     # Hide lookup identifiers in "Known info" on the opening turn (no LLM call).
     lookup_mask: bool = False
+    # Learned realizer: model (and its llm args) that rewrites the draft. When
+    # unset the prompt-based realizer with a style donor is used.
+    humanizer_llm: Optional[str] = None
+    humanizer_llm_args: Optional[dict] = None
+    # Build a slot ledger for the style-only guard (one LLM call per scenario).
+    guard_ledger: bool = True
     # Cap on how often an opening volunteers one identity slot.
     opening_over_answer_rate: float = 0.09
     # Open-weight models served by gpu/qwen_server.py: decode-only activation
@@ -470,6 +480,20 @@ What does the customer's message mainly do? One of:
 - new_request: raises a new goal
 - close: ends the conversation
 Return JSON: {{"kind": "..."}}"""
+
+# Learned realizer ("humanizer"): a LoRA adapter trained on
+# (agent turn, stiff draft) -> real typed customer turn. It never sees the
+# scenario; the draft comes from the planning model and is checked afterwards.
+HUMANIZER_SYSTEM = (
+    "Rewrite the customer's draft chat message the way a real customer would "
+    "type it in a support chat. Keep every fact, name, number and ID, keep the "
+    "meaning, and keep a question a question. Output only the message."
+)
+
+
+def humanizer_user_prompt(agent_text: str, draft: str) -> str:
+    return f"Agent: {(agent_text or '')[-400:]}\nDraft: {draft}"
+
 
 _HANDOFF_OFFER_RE = re.compile(
     r"\b(transfer|hand (you )?(off|over)|escalat\w*|human (agent|representative)"
@@ -987,7 +1011,9 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                 if prior and value_in_text(s.value, prior):
                     s.revealed = True
         if cfg.persona:
-            if state.ledger is None:
+            if state.ledger is None and not cfg.guard_ledger:
+                state.guard = ScenarioSlotLedger(domain=domain)
+            elif state.ledger is None:
                 state.guard = build_ledger(
                     self.instructions or "", self.llm, self.llm_args, cfg.aux_llm_args
                 )
@@ -1369,28 +1395,32 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
             examples = (
                 "\n".join(f"- {e['human'][:200]!r}" for e in ex[1:]) or "- (none)"
             )
-            reply = self._llm(
-                [
-                    UserMessage(
-                        role="user",
-                        content=REALIZE_PROMPT.format(
-                            persona=describe_persona(persona),
-                            donor=donor[:300],
-                            n_words=n_words,
-                            examples=examples,
-                            agent=agent_text[:600] or "(conversation start)",
-                            draft=draft_body[:900],
-                            behavior_hint=_BEHAVIOR_HINT.get(
-                                behavior, "the same kind of reply"
-                            ),
-                            lo=lo,
-                            hi=max(lo + 1, hi),
+            cfg = self.calibration
+            if cfg.humanizer_llm:
+                reply = generate(
+                    model=cfg.humanizer_llm,
+                    messages=[
+                        SystemMessage(role="system", content=HUMANIZER_SYSTEM),
+                        UserMessage(
+                            role="user",
+                            content=humanizer_user_prompt(agent_text, draft_body),
                         ),
-                    )
-                ],
-                "calibrated_user_realizer",
-                temperature=0.9,
-            )
+                    ],
+                    call_name="calibrated_user_humanizer",
+                    **{"temperature": 0.7, **(cfg.humanizer_llm_args or {})},
+                )
+            else:
+                reply = self._prompt_realize(
+                    persona,
+                    donor,
+                    n_words,
+                    examples,
+                    agent_text,
+                    draft_body,
+                    behavior,
+                    lo,
+                    hi,
+                )
             costs.append(reply.cost)
             cand = re.sub(r"\s+", " ", (reply.content or "")).strip().strip("\"'")
             reason = check_candidate(
@@ -1410,10 +1440,50 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
             if reason is None:
                 trace.realized = True
                 trace.reject_reasons = reasons or None
+                if self.calibration.humanizer_llm:
+                    return cand, costs  # learned wording: no heuristic surface pass
                 return apply_persona_surface(cand, persona, rng), costs
             reasons.append(reason)
         trace.reject_reasons = reasons
+        if self.calibration.humanizer_llm:
+            return draft_body, costs
         return apply_persona_surface(draft_body, persona, rng), costs
+
+    def _prompt_realize(
+        self,
+        persona,
+        donor,
+        n_words,
+        examples,
+        agent_text,
+        draft_body,
+        behavior,
+        lo,
+        hi,
+    ) -> AssistantMessage:
+        """Prompt-based realizer: rewrite the draft in a sampled donor's style."""
+        return self._llm(
+            [
+                UserMessage(
+                    role="user",
+                    content=REALIZE_PROMPT.format(
+                        persona=describe_persona(persona),
+                        donor=donor[:300],
+                        n_words=n_words,
+                        examples=examples,
+                        agent=agent_text[:600] or "(conversation start)",
+                        draft=draft_body[:900],
+                        behavior_hint=_BEHAVIOR_HINT.get(
+                            behavior, "the same kind of reply"
+                        ),
+                        lo=lo,
+                        hi=max(lo + 1, hi),
+                    ),
+                )
+            ],
+            "calibrated_user_realizer",
+            temperature=0.9,
+        )
 
     # -- main entry ----------------------------------------------------------
 
