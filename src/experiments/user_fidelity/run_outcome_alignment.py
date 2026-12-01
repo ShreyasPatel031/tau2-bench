@@ -126,6 +126,11 @@ def main() -> None:
     print("[human LOO]", report["human_leave_one_out"])
     for name, a in arms.items():
         sim = np.array([a[t] for t in common])
+        # bin by the other arms only: including the scored arm's own single
+        # trial in the difficulty index inflates its calibration error
+        rest = [b for n2, b in arms.items() if n2 != name]
+        if rest:
+            diff = np.array([np.mean([b[t] for b in rest]) for t in common])
         st = {k: round(v, 3) for k, v in stats(sim, hum, diff).items()}
         report["arms"][name] = {"point": st, "ci95": boot(sim, hum, diff)}
         report["arms"][name]["by_domain"] = {}

@@ -226,3 +226,37 @@ is empty; no hidden classifier has run yet.
 - Adapters (not in git): `gs://usersim-trace-store-347838016394/tau2_calibrated_user/phase3/out_usersim-p3-gpu/adapters/`
   (sft, dpo_r1, dpo_r2) and `.../out_usersim-p3-d/adapters/humanizer`.
 - TAU-USI text is not in git, prompts or training data; only aggregates are committed.
+
+## 11. Correction after audit (1 Dec 2026, later): ECE binning
+
+The auditor found, and the code confirms, that the calibration term binned
+tasks by the mean of the one-trial simulator arms being scored
+(`run_usi_paper_layout.py`, and the same in `run_outcome_alignment.py`). That
+conditions on the simulator's own noise and inflates its ECE; the human
+batch-vs-batch number did not carry the same penalty. Both scripts now bin by
+an index independent of the two series compared (a third human batch for USI;
+the other arms for outcome alignment). No generation was rerun.
+
+| Arm (164 tasks) | ECE before | ECE after | USI_5 before | USI_5 after |
+|---|---|---|---|---|
+| Humans, batch vs batch | 0.081 | 0.057 | 90.7 | 91.2 |
+| Gemini ledger, Flash agent | 0.283 | 0.173 | 78.4 | 80.6 |
+| Gemini ledger + humanizer, Flash agent | 0.248 | 0.171 | 80.3 | 81.8 |
+| Gemini ledger, Haiku agent | 0.244 | 0.112 | 78.9 | 81.6 |
+| Gemini ledger + humanizer, Haiku agent | 0.262 | 0.110 | 78.4 | 81.5 |
+| Gemini stock, Flash agent | 0.191 | 0.146 | 61.2 | 62.1 |
+| Qwen base | 0.154 | 0.142 | 57.7 | 57.9 |
+| Qwen base + humanizer | 0.173 | 0.104 | 62.4 | 63.8 |
+
+Consequences:
+
+- **Section 5 was wrong.** With correct bins, the better-matched agent does
+  lower ECE (0.17 with Flash, 0.11 with Haiku; humans 0.057).
+- The fix is worth 1.5 to 3 USI points, not the gap: the best arms are at
+  about 82 against 91.2. Gate #6 is still not passed.
+- The rest of the gap on the best arm is D1 (78.8 vs 96.2). Two rates stand
+  out in `usi_paper_layout_ecefix.json`: dashes 0.06% of turns vs 1.08% for
+  humans, and politeness markers 8.3% vs 14.5%. Uncertainty markers are
+  over-produced (12.0% vs 5.1%), as are pivots (7.2% vs 3.9%).
+- Aggregates: `results/usi/usi_paper_layout_ecefix.json`,
+  `results/outcomes/outcome_alignment_ecefix.json`.

@@ -216,7 +216,15 @@ def main() -> None:
             arms[arm] = sc
     spass = {a: task_pass(v) for a, v in arms.items()}
     tasks = sorted(set().union(*[set(v) for v in spass.values()])) if spass else []
-    diff = {t: float(np.mean([v[t] for v in spass.values() if t in v])) for t in tasks}
+    # Difficulty bins must be independent of both series being compared. Binning
+    # by the mean of the scored one-trial arms (the earlier behaviour) conditions
+    # on the simulator's own noise and forces a large gap in the extreme bins.
+    # Each comparison x vs human batch b is binned by a third human batch c.
+    diff = bool(tasks)
+
+    def ece_vs(x: dict, b: str, exclude: tuple = ()) -> float:
+        others = [c for c in hpass if c != b and c not in exclude]
+        return float(np.mean([ece5(x, hpass[b], hpass[c]) for c in others]))
 
     def with_ece(d: dict, e: float) -> dict:
         d = dict(d)
@@ -227,7 +235,7 @@ def main() -> None:
     pairs = list(itertools.permutations(panels, 2))
     human = ms(
         [
-            with_ece(dims(panels[a], panels[b]), ece5(hpass[a], hpass[b], diff))
+            with_ece(dims(panels[a], panels[b]), ece_vs(hpass[a], b, (a,)))
             if diff
             else dims(panels[a], panels[b])
             for a, b in pairs
@@ -237,6 +245,7 @@ def main() -> None:
     report = {
         "nrc_lexicon_loaded": bool(nrc),
         "join": "bijective scenario map",
+        "ece_bins": "third human batch (independent of both compared series)",
         "batch_sizes": {b: len(v) for b, v in batches.items()},
         "human_inter_batch_this_extractor": human,
         "human_table1_paper": PAPER_HUMAN_DIMS,
@@ -259,7 +268,7 @@ def main() -> None:
             "n": len(sc),
             "vs_three_human_batches": ms(
                 [
-                    with_ece(dims(sp, panels[b]), ece5(spass[arm], hpass[b], diff))
+                    with_ece(dims(sp, panels[b]), ece_vs(spass[arm], b))
                     for b in panels
                 ]
             ),
