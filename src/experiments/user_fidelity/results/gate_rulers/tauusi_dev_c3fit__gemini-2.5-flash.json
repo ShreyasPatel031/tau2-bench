@@ -1,0 +1,215 @@
+{
+  "ruler": "tauusi",
+  "user_llm": "vbridge/gemini-2.5-flash",
+  "arms": {
+    "humanfloor": {
+      "n_train": 551,
+      "n_test": 369,
+      "pair_text": {
+        "acc": 0.604,
+        "ci95": [
+          0.554,
+          0.658
+        ],
+        "by_domain": {
+          "airline": 0.615,
+          "retail": 0.599
+        }
+      },
+      "pair_emb": {
+        "acc": 0.626,
+        "ci95": [
+          0.56,
+          0.69
+        ],
+        "by_domain": {
+          "airline": 0.744,
+          "retail": 0.571
+        }
+      }
+    },
+    "full": {
+      "n_train": 512,
+      "n_test": 342,
+      "pair_text": {
+        "acc": 0.827,
+        "ci95": [
+          0.781,
+          0.872
+        ],
+        "by_domain": {
+          "airline": 0.862,
+          "retail": 0.811
+        }
+      },
+      "pair_emb": {
+        "acc": 0.728,
+        "ci95": [
+          0.677,
+          0.779
+        ],
+        "by_domain": {
+          "airline": 0.716,
+          "retail": 0.734
+        }
+      },
+      "n_generated": 920,
+      "empty_pct": 5.7,
+      "words_mean": 10.1,
+      "slot_retention": 0.9406,
+      "slots_used": 286,
+      "realized_pct": 87.0,
+      "behavior": {
+        "n": 348,
+        "cond_tv_vs_human": 0.147,
+        "behavior_pct": {
+          "answer_exact": 16.1,
+          "over_answer": 7.5,
+          "partial_or_unknown": 20.7,
+          "question_back": 4.0,
+          "pushback": 5.7,
+          "terse_ack": 25.9,
+          "new_request": 20.1,
+          "close": 0.0
+        },
+        "scheduled_vs_realized_final": {
+          "compliance": 0.741,
+          "n": 348,
+          "confusion": {
+            "answer_exact": {
+              "over_answer": 16,
+              "answer_exact": 45,
+              "partial_or_unknown": 29,
+              "terse_ack": 7,
+              "question_back": 1,
+              "pushback": 1
+            },
+            "terse_ack": {
+              "answer_exact": 7,
+              "terse_ack": 73,
+              "new_request": 7,
+              "pushback": 4
+            },
+            "question_back": {
+              "question_back": 10,
+              "new_request": 4,
+              "answer_exact": 1,
+              "over_answer": 1
+            },
+            "opening": {
+              "new_request": 44
+            },
+            "new_request": {
+              "new_request": 7,
+              "over_answer": 2,
+              "terse_ack": 1,
+              "pushback": 2,
+              "answer_exact": 1
+            },
+            "partial_or_unknown": {
+              "partial_or_unknown": 42,
+              "question_back": 1,
+              "over_answer": 1,
+              "new_request": 1,
+              "terse_ack": 1,
+              "answer_exact": 1
+            },
+            "pushback": {
+              "question_back": 2,
+              "pushback": 12,
+              "new_request": 4
+            },
+            "over_answer": {
+              "over_answer": 6,
+              "new_request": 3,
+              "answer_exact": 1
+            },
+            "close": {
+              "terse_ack": 8,
+              "pushback": 1
+            },
+            "lookup_friction": {
+              "partial_or_unknown": 1
+            }
+          }
+        },
+        "scheduled_vs_realized_draft": {
+          "compliance": 0.744,
+          "n": 348,
+          "confusion": {
+            "answer_exact": {
+              "over_answer": 19,
+              "answer_exact": 44,
+              "partial_or_unknown": 26,
+              "terse_ack": 7,
+              "question_back": 1,
+              "pushback": 2
+            },
+            "terse_ack": {
+              "answer_exact": 7,
+              "terse_ack": 72,
+              "new_request": 7,
+              "pushback": 3,
+              "close": 1,
+              "over_answer": 1
+            },
+            "question_back": {
+              "question_back": 10,
+              "pushback": 1,
+              "terse_ack": 1,
+              "new_request": 3,
+              "answer_exact": 1
+            },
+            "opening": {
+              "new_request": 44
+            },
+            "new_request": {
+              "new_request": 7,
+              "over_answer": 3,
+              "terse_ack": 1,
+              "pushback": 2
+            },
+            "partial_or_unknown": {
+              "partial_or_unknown": 43,
+              "question_back": 1,
+              "over_answer": 1,
+              "new_request": 1,
+              "answer_exact": 1
+            },
+            "pushback": {
+              "question_back": 1,
+              "pushback": 14,
+              "new_request": 3
+            },
+            "over_answer": {
+              "over_answer": 7,
+              "new_request": 3
+            },
+            "close": {
+              "terse_ack": 8,
+              "pushback": 1
+            },
+            "lookup_friction": {
+              "partial_or_unknown": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "human_behavior": {
+    "behavior_pct": {
+      "answer_exact": 13.8,
+      "over_answer": 11.4,
+      "partial_or_unknown": 13.6,
+      "question_back": 4.6,
+      "pushback": 8.9,
+      "terse_ack": 26.0,
+      "new_request": 20.6,
+      "close": 1.1
+    },
+    "floor_cond_tv_split_half": 0.192,
+    "floor_cond_tv_p95": 0.238
+  },
+  "spend_vbridge_usd": 3.5366
+}
