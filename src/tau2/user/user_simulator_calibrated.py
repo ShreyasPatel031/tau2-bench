@@ -1537,7 +1537,10 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         )
         costs: list[Optional[float]] = []
         reasons: list[str] = []
-        for _ in range(self.calibration.realize_tries):
+        keep_hint = ""
+        backup: Optional[str] = None
+        fit = self.calibration.realize_mode == "fit"
+        for _ in range(self.calibration.realize_tries + (1 if fit else 0)):
             ex = bank.exemplars(
                 domain,
                 act,
@@ -1548,6 +1551,10 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
             )
             donor = ex[0]["human"] if ex else draft_body
             n_words = min(max(lo, len(donor.split())), max(hi, lo + 1))
+            if self.calibration.realize_mode == "fit":
+                # a long draft carries several facts: do not squeeze it into a
+                # short donor's length (that drops slots and forces a fallback)
+                n_words = max(n_words, min(max(hi, lo + 1), round(0.6 * n_draft)))
             examples = (
                 "\n".join(f"- {e['human'][:200]!r}" for e in ex[1:]) or "- (none)"
             )
@@ -1577,7 +1584,7 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                     n_words,
                     examples,
                     agent_text,
-                    draft_body,
+                    draft_body + keep_hint,
                     behavior,
                     lo,
                     hi,
@@ -1613,7 +1620,37 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                     costs,
                 )
             reasons.append(reason)
+            if fit:
+                led = state.ledger or state.guard
+                if reason.startswith("dropped_slot:") and led is not None:
+                    sl = led.slot(reason.split(":", 1)[1])
+                    if sl is not None:
+                        keep_hint += f"\n(must still mention: {sl.value})"
+                elif reason == "lost_question":
+                    keep_hint = keep_hint or "\n(this must stay a question)"
+                # a rewrite that keeps every identifier and the question is a
+                # better last resort than the unrewritten draft
+                if (
+                    backup is None
+                    and check_candidate(
+                        cand, draft_body, led, exposed, context,
+                        gated=state.ledger is not None, atomic=True,
+                    )
+                    is None
+                    and lost_act(draft_body, cand) != "question"
+                ):
+                    backup = cand
         trace.reject_reasons = reasons
+        if backup is not None:
+            trace.realized = True
+            if self.calibration.humanizer_llm:
+                return self._surface(backup, state, behavior, rng), costs
+            return (
+                self._surface(
+                    apply_persona_surface(backup, persona, rng), state, behavior, rng
+                ),
+                costs,
+            )
         if self.calibration.humanizer_llm:
             return self._surface(draft_body, state, behavior, rng), costs
         return (
