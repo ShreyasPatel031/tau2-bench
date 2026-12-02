@@ -621,7 +621,7 @@ _STEER_ALIAS = {"lookup_friction": "partial_or_unknown"}
 _ROLE_INVERSION_RE = re.compile(
     r"\b(how (can|may) i (help|assist) you|is there anything else i can"
     r"|let me know if you need (any(thing)? )?(further|more|other) (help|assistance)"
-    r"|i'?m here to help|happy to assist you"
+    r"|i'?m here to help|happy to assist you|anything else i can (help|assist)"
     r"|let me (check|look into) that for you|thank you for contacting)\b",
     re.I,
 )
@@ -863,7 +863,10 @@ SURFACE_PROFILES: dict[str, dict[str, float]] = {
         "all_lower": 0.18,  # no capital letters: 27% human, 11% sim
         "start_lower": 0.05,  # lowercase first letter: 33% human, 16% sim
         "strip_commas": 0.15,  # no punctuation at all: 40% human, 27% sim
-        "drop_thanks": 0.57,  # thanks: 3.7% human, 8.6% sim
+        "drop_thanks": 0.35,  # thanks: 3.7% human, 8.6% sim (ruler); rollouts need less
+        "dash": 0.013,  # turn has a dash: 1.1% human, 0.1% sim
+        "bare_ack": 0.7,  # "yes please" -> "yes": bare acknowledgements 14.5% human, 7.6% sim
+        "bare_ack_terse": 0.35,
         "drop_ok_lead": 0.60,  # starts with ok/okay: 3.7% human, 9.4% sim
         "drop_yes_comma": 0.58,  # "Yes," / "No,": 4.2% human, 10.1% sim
         "expand_contraction": 0.24,  # contractions: 19% human, 27% sim
@@ -882,7 +885,12 @@ _CODE_RE = re.compile(r"\d|^[A-Z]{2,}$|@|_")
 
 
 def apply_surface_profile(
-    text: str, profile: dict[str, float], key: str, opening: bool, rng: random.Random
+    text: str,
+    profile: dict[str, float],
+    key: str,
+    opening: bool,
+    rng: random.Random,
+    terse: bool = False,
 ) -> str:
     """Deterministic surface edits. Conversation-level habits are drawn from
     `key` (stable within a conversation); turn-level ones from `rng`."""
@@ -897,6 +905,20 @@ def apply_surface_profile(
         )
     }
     out = text.strip()
+    words = out.split()
+    m = re.match(r"(?i)^(yes|yeah|yep|no|nope|ok|okay|sure)\b[,.! ]", out + " ")
+    if m and not re.search(r"\d|@", out) and "?" not in out:
+        if (len(words) <= 4 and rng.random() < profile.get("bare_ack", 0.0)) or (
+            terse and len(words) <= 7 and rng.random() < profile.get("bare_ack_terse", 0.0)
+        ):
+            rest = " ".join(words[1:]).lower()
+            # never collapse a turn that negates or redirects after the first word
+            if not re.search(r"\b(not|but|instead|only|just|except|other|different|second|first|third)\b", rest):
+                out = m.group(1)
+    if len(out.split()) >= 8 and rng.random() < profile.get("dash", 0.0):
+        d = rng.choice([" – ", " — ", " -- "])
+        new = re.sub(r"(?<=[a-z]),\s+(?=[a-z])|(?<=[a-z])\.\s+(?=[A-Z])", d, out, count=1)
+        out = new
     if rng.random() < profile.get("drop_thanks", 0.0):
         new = re.sub(
             r"(?i)(^|(?<=[.!?,])\s*|\s+)(thanks|thank you)( so much| very much| a lot)?[.! ]*$",
@@ -1665,7 +1687,9 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         if not prof:
             return text
         key = f"{self.calibration.seed}:{(self.instructions or '')[:400]}"
-        return apply_surface_profile(text, prof, key, behavior == "opening", rng)
+        return apply_surface_profile(
+            text, prof, key, behavior == "opening", rng, terse=behavior == "terse_ack"
+        )
 
     def _prompt_realize(
         self,
@@ -1853,6 +1877,16 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                 content = " ".join([final, *tokens]).strip()
             trace.persona = state.persona.source_conv
 
+        if cfg.surface_profile and content and _ROLE_INVERSION_RE.search(content):
+            # last line of defence: the customer never offers help to the agent
+            body, tokens = split_control_tokens(content)
+            keep = [
+                x
+                for x in re.split(r"(?<=[.!?])\s+", body)
+                if not _ROLE_INVERSION_RE.search(x)
+            ]
+            content = " ".join([" ".join(keep).strip() or "Okay", *tokens]).strip()
+            trace.note = (trace.note + " " if trace.note else "") + "role_inversion_scrubbed"
         trace.final = content
         state.turn += 1
         raw = dict(planned.raw_data or {}) if planned.raw_data else {}
