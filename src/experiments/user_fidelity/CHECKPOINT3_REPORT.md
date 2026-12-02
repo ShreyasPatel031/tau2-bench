@@ -186,3 +186,34 @@ that USI is our reimplementation.
 - Code: `SURFACE_PROFILES`, `apply_surface_profile`, `guard_mode`,
   `realize_mode` in `src/tau2/user/user_simulator_calibrated.py`;
   `build_humanizer_data.py --mode compress`; `gpu/c3_jobs_*.sh`.
+
+## 10. Compressive humanizer with the surface profile (added 2 Dec, 07:05 UTC)
+
+Held-out TAU-USI ruler, Gemini ledger brain:
+
+| Rewriter | Text | Embedding | Behaviour TV |
+|---|---|---|---|
+| Prompt rewriter + surface v3 | 0.792 | 0.660 | 0.107 |
+| Compressive LoRA humanizer alone | 0.799 | 0.645 | 0.078 |
+| Compressive LoRA humanizer + surface v3 | **0.779** | 0.671 | 0.097 |
+
+164 tasks, Claude Haiku 4.5 agent:
+
+| User | Trials | Pass rate | USI_5 all | USI_5 held-out half | D1 | D4 | ECE | Outcome r | Trajectory AUROC | Words / turn |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Humans | 3 | 0.64 | 91.2 | 89.2 | 96.2 | 81.0 | 0.057 | 0.474 | | 10.7 |
+| Prompt rewriter + surface v3 | 3 | 0.543 | **88.7** | **87.2** | 93.4 | 82.0 | 0.106 | 0.199 | 0.781 | 11.6 |
+| Compressive humanizer + surface v3 | 1 | 0.610 | 84.4 | 82.0 | 85.9 | 70.4 | 0.110 | 0.224 | 0.835 | 13.4 |
+
+- The fine-tuned rewriter gives the best single-turn text score (0.779) but a
+  lower USI in rollouts (84.4 against 88.7): D1 and D4 drop and turns are
+  longer. The surface profile's probabilities were fitted to the prompt
+  rewriter's output and were applied unchanged to the humanizer's; they were
+  not re-fitted.
+- The two rulers disagree about which arm is better, so neither rewriter is
+  clearly ahead. The prompt rewriter + surface v3 stays the reference arm
+  because it needs no GPU and has three trials.
+- Single trials vary: one of the three prompt-rewriter trials alone gives pass
+  rate 0.61, outcome r 0.326 and ECE 0.073; the three together give 0.543,
+  0.199 and 0.106.
+- All GPU VMs are deleted; the CPU runner is stopped.
