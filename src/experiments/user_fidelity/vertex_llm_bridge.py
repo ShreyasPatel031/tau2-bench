@@ -51,7 +51,7 @@ _THROTTLED = [0]
 _RR = itertools.count(random.randrange(1000))
 
 
-def _openapi_base(project: str, short_model: str) -> str:
+def _openapi_base(project: str, short_model: str, sticky: Optional[str] = None) -> str:
     """Vertex OpenAI-compatible base URL.
 
     `TAU2_VBRIDGE_LOCATIONS` (comma list, Gemini only) spreads calls round-robin
@@ -64,7 +64,16 @@ def _openapi_base(project: str, short_model: str) -> str:
     ]
     loc = "global"
     if locs and "gemini" in short_model and "/" not in short_model:
-        loc = locs[next(_RR) % len(locs)]
+        # Gemini's implicit cache is per region: send calls that share a
+        # prompt prefix to the same region so the cached-input discount applies.
+        if sticky and os.getenv("TAU2_VBRIDGE_STICKY", "1") != "0":
+            import zlib
+
+            # three regions per prefix: keeps the cache warm, still spreads load
+            k = zlib.crc32(sticky.encode("utf-8", "ignore")) + next(_RR) % 3
+            loc = locs[k % len(locs)]
+        else:
+            loc = locs[next(_RR) % len(locs)]
     host = (
         "aiplatform.googleapis.com"
         if loc == "global"
@@ -115,20 +124,30 @@ def _shared_client(base: str, token: str) -> Any:
 
 
 def record_vbridge_spend(
-    model_key: str, prompt_tokens: int, completion_tokens: int
+    model_key: str,
+    prompt_tokens: int,
+    completion_tokens: int,
+    cache_write: int = 0,
+    cache_read: int = 0,
 ) -> float:
     in_rate, out_rate = (1.0, 5.0)
     for k, rates in _MODEL_PRICING_PER_M.items():
         if k in model_key:
             in_rate, out_rate = rates
             break
-    cost = (prompt_tokens * in_rate + completion_tokens * out_rate) / 1_000_000.0
+    fresh = prompt_tokens - cache_write - cache_read
+    cost = (
+        (fresh + 1.25 * cache_write + 0.1 * cache_read) * in_rate
+        + completion_tokens * out_rate
+    ) / 1_000_000.0
     _SPEND_TRACKER["total_usd"] += cost
     rec = _SPEND_TRACKER["by_model"].setdefault(
         model_key, {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "usd": 0.0}
     )
     rec["calls"] += 1
     rec["prompt_tokens"] += prompt_tokens
+    rec["cache_write_tokens"] = rec.get("cache_write_tokens", 0) + cache_write
+    rec["cache_read_tokens"] = rec.get("cache_read_tokens", 0) + cache_read
     rec["completion_tokens"] += completion_tokens
     rec["usd"] += cost
     if _SPEND_TRACKER["total_usd"] > _SPEND_TRACKER["budget_cap_usd"]:
@@ -273,8 +292,28 @@ def _openai_to_anthropic_payload(
     }
     if "temperature" in optional_params and optional_params["temperature"] is not None:
         body["temperature"] = float(optional_params["temperature"])
-    if system_parts:
+    cache = os.getenv("TAU2_VBRIDGE_CLAUDE_CACHE", "1") != "0"
+    if system_parts and cache:
+        # Prompt caching: tools render before system, so one breakpoint on the
+        # system block caches the tool definitions and the policy together.
+        # They are identical on every call of a conversation and across all
+        # conversations of a domain. (Silently skipped below the model's
+        # minimum cacheable prefix.)
+        body["system"] = [
+            {
+                "type": "text",
+                "text": "\n\n".join(system_parts),
+                "cache_control": {"type": "ephemeral"},
+            }
+        ]
+    elif system_parts:
         body["system"] = "\n\n".join(system_parts)
+    if cache:
+        # Second breakpoint on the last block of the conversation so far: each
+        # later call of the same conversation reads the whole earlier prefix.
+        last = anth_messages[-1]["content"]
+        if isinstance(last, list) and last:
+            last[-1] = {**last[-1], "cache_control": {"type": "ephemeral"}}
 
     if tools:
         anth_tools = []
@@ -333,7 +372,10 @@ class VertexADCBridge(CustomLLM):
             if "/" in short_model
             else f"openai/google/{short_model}"
         )
-        base = _openapi_base(project, short_model)
+        sticky = (
+            str((messages[0] or {}).get("content") or "")[:4000] if messages else None
+        )
+        base = _openapi_base(project, short_model, sticky)
         clean_messages: list[dict[str, Any]] = []
         for m in messages:
             cm = dict(m)
@@ -533,9 +575,16 @@ class VertexADCBridge(CustomLLM):
             tool_calls=tool_calls if tool_calls else None,
         )
         usage_raw = data.get("usage") or {}
-        in_tok = int(usage_raw.get("input_tokens", 0))
+        # input_tokens is only the uncached remainder; cache writes bill at
+        # 1.25x and cache reads at 0.1x of the input price.
+        fresh = int(usage_raw.get("input_tokens", 0))
+        c_write = int(usage_raw.get("cache_creation_input_tokens", 0) or 0)
+        c_read = int(usage_raw.get("cache_read_input_tokens", 0) or 0)
+        in_tok = fresh + c_write + c_read
         out_tok = int(usage_raw.get("output_tokens", 0))
-        record_vbridge_spend(claude_model, in_tok, out_tok)
+        record_vbridge_spend(
+            claude_model, in_tok, out_tok, cache_write=c_write, cache_read=c_read
+        )
         if any(
             m.get("role") == "system"
             and "Your response should be a JSON object" in str(m.get("content", ""))

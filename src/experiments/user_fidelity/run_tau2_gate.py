@@ -292,6 +292,7 @@ def main() -> None:
             )
         report["arms"][arm] = summarize(paths)
         report["spend"] = get_vbridge_spend_summary().get("total_usd")
+        report["spend_by_model"] = get_vbridge_spend_summary().get("by_model")
         sfile.write_text(json.dumps(report, indent=2))
         o = report["arms"][arm]
         print(
