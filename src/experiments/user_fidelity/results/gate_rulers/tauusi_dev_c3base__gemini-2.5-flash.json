@@ -1,0 +1,46 @@
+{
+  "ruler": "tauusi",
+  "user_llm": "vbridge/gemini-2.5-flash",
+  "arms": {
+    "humanfloor": {
+      "n_train": 551,
+      "n_test": 369,
+      "pair_text": {
+        "acc": 0.604,
+        "ci95": [
+          0.554,
+          0.658
+        ],
+        "by_domain": {
+          "airline": 0.615,
+          "retail": 0.599
+        }
+      },
+      "pair_emb": {
+        "acc": 0.626,
+        "ci95": [
+          0.56,
+          0.69
+        ],
+        "by_domain": {
+          "airline": 0.744,
+          "retail": 0.571
+        }
+      }
+    }
+  },
+  "human_behavior": {
+    "behavior_pct": {
+      "answer_exact": 13.6,
+      "over_answer": 11.4,
+      "partial_or_unknown": 13.3,
+      "question_back": 4.3,
+      "pushback": 9.5,
+      "terse_ack": 26.6,
+      "new_request": 20.3,
+      "close": 1.1
+    },
+    "floor_cond_tv_split_half": 0.196,
+    "floor_cond_tv_p95": 0.24
+  }
+}

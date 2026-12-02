@@ -182,6 +182,13 @@ class CalibrationConfig:
     verify_behavior: bool = True
     verify_tries: int = 2
     realize_tries: int = 2
+    # "slots": every ledger slot the draft uses must survive the rewrite.
+    # "atomic": only identifiers / numbers / emails, yes-no polarity and
+    # questions must survive; unasked wording and detail may be dropped.
+    guard_mode: str = "slots"
+    # "style": copy a donor's style at the donor's length. "compress": say only
+    # what was asked, the way people type in chat (bare values, no framing).
+    realize_mode: str = "style"
     seed: int = 0
     record_trace: bool = True
 
@@ -491,6 +498,17 @@ HUMANIZER_SYSTEM = (
 )
 
 
+# Compressive variant: trained on (padded LLM-style draft) -> real turn, so it
+# learns to drop greetings, framing and unasked explanation, not facts.
+HUMANIZER_SYSTEM_C = (
+    "Rewrite the customer's draft chat message the way a real customer would "
+    "type it in a support chat: say only what matters, drop greetings, framing "
+    "and explanations nobody asked for. Keep every number, ID, email and name "
+    "the draft gives, keep yes or no, and keep a question a question. Output "
+    "only the message."
+)
+
+
 def humanizer_user_prompt(agent_text: str, draft: str) -> str:
     return f"Agent: {(agent_text or '')[-400:]}\nDraft: {draft}"
 
@@ -542,6 +560,43 @@ changes plan ("instead", "what about"), your version must do the same):
 
 Write the message in about {n_words} words ({lo}-{hi} allowed; longer only if
 needed to keep the facts). Output only the message."""
+
+COMPRESS_PROMPT = """Rewrite a customer's chat message the way real people type to
+support chat: short, plain, only what matters right now.
+
+How this customer writes: {persona}
+
+Real customers at similar moments (note how little they write):
+<donor>{donor}</donor>
+{examples}
+
+Agent's last message:
+<agent>{agent}</agent>
+
+Draft of what the customer means:
+<draft>{draft}</draft>
+
+Rules:
+- Answer what the agent asked with the bare values. No framing such as "My
+  first name is", "The order ID is", "I would like to inform you".
+- Drop greetings, explanations, justifications and feelings the agent did not
+  ask for, unless the draft's whole point is a complaint or a question.
+- Keep every ID, number, email, code and name that the draft gives, exactly.
+- Keep yes as yes and no as no. Keep a question a question.
+- Fragments, lowercase and missing punctuation are fine when the examples
+  show them. Do not add anything that is not in the draft.
+- About {n_words} words; fewer is fine, never more than {hi}.
+It should stay {behavior_hint}. Output only the message."""
+
+_POLARITY_RE = re.compile(r"^\W*(yes|yeah|yep|yup|sure|ok|okay|correct|right|no|nope|nah)\b", re.I)
+
+
+def _polarity(text: str) -> Optional[str]:
+    m = _POLARITY_RE.search(text or "")
+    if not m:
+        return None
+    return "no" if m.group(1).lower() in ("no", "nope", "nah") else "yes"
+
 
 _BEHAVIOR_HINT = {
     "question_back": "a question",
@@ -711,6 +766,7 @@ def check_candidate(
     exposed: set[str],
     context_text: str,
     gated: bool = True,
+    atomic: bool = False,
 ) -> Optional[str]:
     """Return a rejection reason, or None if the realization is acceptable.
 
@@ -728,7 +784,7 @@ def check_candidate(
     if ledger is not None:
         for s in ledger.slots:
             in_draft = value_in_text(s.value, draft)
-            if in_draft and not value_in_text(s.value, candidate):
+            if in_draft and not atomic and not value_in_text(s.value, candidate):
                 return f"dropped_slot:{s.id}"
             if (
                 gated
@@ -739,6 +795,12 @@ def check_candidate(
                 and value_in_text(s.value, candidate)
             ):
                 return f"leaked_slot:{s.id}"
+    if atomic:
+        dp, cp = _polarity(draft), _polarity(candidate)
+        if dp and cp and dp != cp:
+            return "flipped_polarity"
+        if dp == "no" and cp is None and len(draft.split()) <= 3:
+            return "flipped_polarity"
     d_ents = extract_entities(draft)
     c_ents = extract_entities(candidate)
     if d_ents - c_ents:
@@ -1401,7 +1463,12 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                 reply = generate(
                     model=cfg.humanizer_llm,
                     messages=[
-                        SystemMessage(role="system", content=HUMANIZER_SYSTEM),
+                        SystemMessage(
+                            role="system",
+                            content=HUMANIZER_SYSTEM_C
+                            if cfg.realize_mode == "compress"
+                            else HUMANIZER_SYSTEM,
+                        ),
                         UserMessage(
                             role="user",
                             content=humanizer_user_prompt(agent_text, draft_body),
@@ -1431,9 +1498,12 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                 exposed,
                 context,
                 gated=state.ledger is not None,
+                atomic=cfg.guard_mode == "atomic",
             )
             if reason is None:
                 lost = lost_act(draft_body, cand)
+                if lost and cfg.guard_mode == "atomic" and lost != "question":
+                    lost = None
                 if lost:
                     reason = f"lost_{lost}"
             if reason is None and len(cand.split()) > 2 * max(hi, n_draft) + 4:
@@ -1467,7 +1537,11 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
             [
                 UserMessage(
                     role="user",
-                    content=REALIZE_PROMPT.format(
+                    content=(
+                        COMPRESS_PROMPT
+                        if self.calibration.realize_mode == "compress"
+                        else REALIZE_PROMPT
+                    ).format(
                         persona=describe_persona(persona),
                         donor=donor[:300],
                         n_words=n_words,

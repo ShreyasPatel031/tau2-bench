@@ -28,6 +28,7 @@ from pathlib import Path
 
 from tau2.user.user_simulator_calibrated import (
     HUMANIZER_SYSTEM,
+    HUMANIZER_SYSTEM_C,
     humanizer_user_prompt,
     value_in_text,
 )
@@ -43,6 +44,25 @@ RULES = (
     "remove information. Keep a question a question. Output only the rewritten "
     "message.\n\nAgent said: {agent}\nCustomer message: {human}"
 )
+# Compressive pairs: the draft says what the human said, wrapped in the padding
+# an LLM user adds (greeting, framing, restating the agent, justification,
+# courtesy). The padding carries no new facts, so the model learns to drop
+# padding, not facts. Target stays the real customer turn.
+VERBOSE = [
+    "Rewrite this customer chat message the way a wordy AI role-playing a "
+    "customer would write it, in {n} to {m} words: full sentences, a greeting or "
+    "acknowledgement, explicit framing of each value ('My order ID is ...'), a "
+    "restatement of what the agent asked, and a courteous closing.",
+    "Expand this customer chat message into {n} to {m} words the way an LLM "
+    "user simulator writes: polite, explicit, complete sentences, explaining "
+    "its own reasoning and feelings and thanking the agent.",
+]
+VRULES = (
+    " The padding must not introduce any new fact, name, number, ID, product "
+    "or request: only wording. Keep every fact, name, number and ID of the "
+    "original exactly. Keep a question a question and a no a no. Output only "
+    "the rewritten message.\n\nAgent said: {agent}\nCustomer message: {human}"
+)
 ENT_RE = re.compile(
     r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b[A-Za-z]*\d[A-Za-z0-9]*\b"
 )
@@ -54,6 +74,8 @@ def main() -> None:
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--n", type=int, default=15000)
     ap.add_argument("--workers", type=int, default=40)
+    ap.add_argument("--mode", choices=["stiff", "compress"], default="stiff")
+    ap.add_argument("--skip", type=int, default=0)
     args = ap.parse_args()
     from experiments.user_fidelity.vertex_llm_bridge import register_vertex_bridge
     from tau2.data_model.message import UserMessage
@@ -63,14 +85,21 @@ def main() -> None:
     load = lambda p: [json.loads(x) for x in open(p)]  # noqa: E731
     rows = [r for r in load(args.lora_data / "sft.jsonl") if r["kind"] == "abcd"]
     rows += load(args.lora_data / "dpo_r1.jsonl")
-    rows = rows[: args.n]
+    rows = rows[args.skip : args.skip + args.n]
     dev = load(args.lora_data / "dev.jsonl")
 
     def one(r: dict) -> dict | None:
         rng = random.Random(r["id"])
-        prompt = rng.choice(STIFF) + RULES.format(
-            agent=r["agent"][-400:], human=r["human"]
-        )
+        if args.mode == "compress":
+            hw = len(r["human"].split())
+            n = max(12, min(30, 3 * hw + 8))
+            prompt = rng.choice(VERBOSE).format(n=n, m=n + 14) + VRULES.format(
+                agent=r["agent"][-400:], human=r["human"]
+            )
+        else:
+            prompt = rng.choice(STIFF) + RULES.format(
+                agent=r["agent"][-400:], human=r["human"]
+            )
         try:
             out = generate(
                 model="vbridge/gemini-2.5-flash",
@@ -84,6 +113,13 @@ def main() -> None:
         draft = re.sub(r"\s+", " ", out or "").strip().strip('"')
         if not draft or draft.lower() == r["human"].lower():
             return None
+        if args.mode == "compress":
+            # no identifier may appear in the draft that the human did not give
+            he = {e.lower() for e in ENT_RE.findall(r["human"] + " " + r["agent"])}
+            if any(e.lower() not in he for e in ENT_RE.findall(draft)):
+                return None
+            if len(draft.split()) < 1.5 * len(r["human"].split()) + 4:
+                return None
         # the draft must carry every identifier of the human turn
         for e in ENT_RE.findall(r["human"]):
             if not value_in_text(e, draft):
@@ -95,13 +131,19 @@ def main() -> None:
             "human": r["human"],
             "draft": draft,
             "messages": [
-                {"role": "system", "content": HUMANIZER_SYSTEM},
+                {
+                    "role": "system",
+                    "content": HUMANIZER_SYSTEM_C
+                    if args.mode == "compress"
+                    else HUMANIZER_SYSTEM,
+                },
                 {"role": "user", "content": humanizer_user_prompt(r["agent"], draft)},
             ],
             "target": {"content": r["human"]},
         }
 
-    for name, src in (("humanizer_train", rows), ("humanizer_dev", dev)):
+    sfx = "_c" if args.mode == "compress" else ""
+    for name, src in ((f"humanizer_train{sfx}", rows), (f"humanizer_dev{sfx}", dev)):
         with ThreadPoolExecutor(args.workers) as pool:
             out = [x for x in pool.map(one, src) if x]
         with open(args.out_dir / f"{name}.jsonl", "w") as f:
