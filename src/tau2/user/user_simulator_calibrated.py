@@ -189,6 +189,8 @@ class CalibrationConfig:
     # "style": copy a donor's style at the donor's length. "compress": say only
     # what was asked, the way people type in chat (bare values, no framing).
     realize_mode: str = "style"
+    # Name of a surface-habit profile applied after realization (None = off).
+    surface_profile: Optional[str] = None
     seed: int = 0
     record_trace: bool = True
 
@@ -847,6 +849,97 @@ def apply_persona_surface(
     elif out[-1:] not in ".!?" and lock(persona.ends_punct):
         out += "."
     return out
+
+
+# Surface-habit profiles. Each number is the probability of applying one
+# deterministic edit, set so that the simulator's turn-level rate of that habit
+# moves to the human rate. "tauusi_calib" is fitted on the TAU-USI calibration
+# half only: it uses eleven scalar rates (no text) and is evaluated on the
+# other half. It is the second disclosed use of TAU-USI aggregates.
+SURFACE_PROFILES: dict[str, dict[str, float]] = {
+    "tauusi_calib": {
+        "open_greet": 0.69,  # opening turn starts with a greeting: 78% human, 30% sim
+        "strip_final_period": 0.40,  # ends with ".": 26% human, 44% sim
+        "all_lower": 0.18,  # no capital letters: 27% human, 11% sim
+        "start_lower": 0.05,  # lowercase first letter: 33% human, 16% sim
+        "strip_commas": 0.15,  # no punctuation at all: 40% human, 27% sim
+        "drop_thanks": 0.57,  # thanks: 3.7% human, 8.6% sim
+        "drop_ok_lead": 0.60,  # starts with ok/okay: 3.7% human, 9.4% sim
+        "drop_yes_comma": 0.58,  # "Yes," / "No,": 4.2% human, 10.1% sim
+        "expand_contraction": 0.24,  # contractions: 19% human, 27% sim
+        "drop_apostrophe": 0.07,
+        "curly_apostrophe": 0.25,  # typographic apostrophe: 4.8% of turns human, 0.1% sim
+    }
+}
+_EXPAND = {
+    "i'm": "I am", "i'll": "I will", "i'd": "I would", "i've": "I have",
+    "don't": "do not", "can't": "cannot", "didn't": "did not", "doesn't": "does not",
+    "it's": "it is", "that's": "that is", "won't": "will not", "isn't": "is not",
+    "wasn't": "was not", "haven't": "have not", "couldn't": "could not",
+    "wouldn't": "would not", "what's": "what is", "there's": "there is",
+}
+_CODE_RE = re.compile(r"\d|^[A-Z]{2,}$|@|_")
+
+
+def apply_surface_profile(
+    text: str, profile: dict[str, float], key: str, opening: bool, rng: random.Random
+) -> str:
+    """Deterministic surface edits. Conversation-level habits are drawn from
+    `key` (stable within a conversation); turn-level ones from `rng`."""
+    if not text or not profile:
+        return text
+    conv = random.Random("surface:" + key)
+    trait = {
+        k: conv.random() < profile.get(k, 0.0)
+        for k in (
+            "strip_final_period", "all_lower", "start_lower", "strip_commas",
+            "expand_contraction", "drop_apostrophe", "curly_apostrophe",
+        )
+    }
+    out = text.strip()
+    if rng.random() < profile.get("drop_thanks", 0.0):
+        new = re.sub(
+            r"(?i)(^|(?<=[.!?,])\s*|\s+)(thanks|thank you)( so much| very much| a lot)?[.! ]*$",
+            "", out,
+        ).strip()
+        new = re.sub(r"(?i)^(thanks|thank you)[.!,]\s+", "", new).strip()
+        if len(new.split()) >= 1 and new:
+            out = new
+    if rng.random() < profile.get("drop_ok_lead", 0.0):
+        new = re.sub(r"(?i)^(ok|okay)[,.!]?\s+(?=\S)", "", out)
+        if new and new != out:
+            out = new[0].upper() + new[1:] if out[0].isupper() else new
+    if rng.random() < profile.get("drop_yes_comma", 0.0):
+        out = re.sub(r"(?i)^(yes|no),\s+", lambda m: m.group(1) + " ", out)
+    if trait["expand_contraction"]:
+        def _ex(m):
+            w = _EXPAND.get(m.group(0).lower().replace("’", "'"))
+            if not w:
+                return m.group(0)
+            return w[0].upper() + w[1:] if m.group(0)[0].isupper() else w
+        out = re.sub(r"\b[A-Za-z]+['’](?:m|ll|d|ve|t|s)\b", _ex, out)
+    elif trait["drop_apostrophe"]:
+        out = re.sub(r"(?<=[A-Za-z])['’](?=(?:m|ll|d|ve|t|s)\b)", "", out)
+    elif trait["curly_apostrophe"]:
+        out = out.replace("'", "’")
+    if opening and rng.random() < profile.get("open_greet", 0.0):
+        if not re.match(r"(?i)\W*(hi|hello|hey|good (morning|afternoon|evening))\b", out):
+            g = rng.choices(["Hi, ", "Hello, ", "Hi ", "Hi there, ", "Hello. ", "Hey, "], [42, 16, 14, 6, 14, 8])[0]
+            body = out if out[:2] in ("I ", "I'", "I’") else out[0].lower() + out[1:]
+            if g.endswith(". "):
+                body = out
+            out = g + body
+    if trait["strip_commas"]:
+        out = re.sub(r",(?=\s)", "", out)
+    if trait["strip_final_period"] or trait["strip_commas"]:
+        out = re.sub(r"\.\s*$", "", out)
+    if trait["all_lower"]:
+        out = " ".join(w if _CODE_RE.search(w) else w.lower() for w in out.split(" "))
+    elif trait["start_lower"] and out[:2] not in ("I ", "I'", "I’"):
+        first = out.split(" ")[0]
+        if not _CODE_RE.search(first):
+            out = out[0].lower() + out[1:]
+    return out or text
 
 
 def describe_persona(p: ConversationPersona) -> str:
@@ -1512,13 +1605,30 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                 trace.realized = True
                 trace.reject_reasons = reasons or None
                 if self.calibration.humanizer_llm:
-                    return cand, costs  # learned wording: no heuristic surface pass
-                return apply_persona_surface(cand, persona, rng), costs
+                    return self._surface(cand, state, behavior, rng), costs
+                return (
+                    self._surface(
+                        apply_persona_surface(cand, persona, rng), state, behavior, rng
+                    ),
+                    costs,
+                )
             reasons.append(reason)
         trace.reject_reasons = reasons
         if self.calibration.humanizer_llm:
-            return draft_body, costs
-        return apply_persona_surface(draft_body, persona, rng), costs
+            return self._surface(draft_body, state, behavior, rng), costs
+        return (
+            self._surface(
+                apply_persona_surface(draft_body, persona, rng), state, behavior, rng
+            ),
+            costs,
+        )
+
+    def _surface(self, text: str, state, behavior: str, rng: random.Random) -> str:
+        prof = SURFACE_PROFILES.get(self.calibration.surface_profile or "")
+        if not prof:
+            return text
+        key = f"{self.calibration.seed}:{(self.instructions or '')[:400]}"
+        return apply_surface_profile(text, prof, key, behavior == "opening", rng)
 
     def _prompt_realize(
         self,
