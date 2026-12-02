@@ -1,0 +1,137 @@
+{
+  "tasks": {
+    "airline": [
+      "0",
+      "1",
+      "12",
+      "13",
+      "15",
+      "23",
+      "24",
+      "26",
+      "28",
+      "32",
+      "36",
+      "37"
+    ]
+  },
+  "arms": {
+    "full+cachetest": {
+      "per_domain": {
+        "airline": {
+          "n": 12,
+          "infra_errors": 0,
+          "pass1": 0.5,
+          "pass1_ci95": [
+            0.25,
+            0.75
+          ],
+          "user_turns_mean": 9.2,
+          "user_words_mean": 12.6,
+          "user_tool_calls_mean": 0.0
+        }
+      },
+      "overall": {
+        "n": 12,
+        "pass1": 0.5,
+        "pass1_ci95": [
+          0.25,
+          0.75
+        ]
+      },
+      "calibration_trace": {
+        "turns": 110,
+        "scheduled_behaviors": {
+          "opening": 11,
+          "answer_exact": 24,
+          "close": 7,
+          "over_answer": 2,
+          "terse_ack": 22,
+          "partial_or_unknown": 13,
+          "new_request": 14,
+          "pushback": 6,
+          "question_back": 10,
+          "lookup_friction": 1
+        },
+        "slot_retention": 1.0,
+        "slots_used": 69,
+        "realized_pct": 72.7
+      },
+      "usi": {
+        "all": {
+          "n": 12,
+          "USI": 65.4,
+          "D1_style": 86.3,
+          "D2_pacing": 92.28,
+          "D3_clarification": 54.98,
+          "D4_affect": 28.03
+        },
+        "airline_retail": {
+          "n": 12,
+          "USI": 65.4,
+          "D1_style": 86.3,
+          "D2_pacing": 92.28,
+          "D3_clarification": 54.98,
+          "D4_affect": 28.03
+        }
+      },
+      "task_pass": {
+        "airline:13": [
+          1.0
+        ],
+        "airline:1": [
+          0.0
+        ],
+        "airline:0": [
+          0.0
+        ],
+        "airline:12": [
+          1.0
+        ],
+        "airline:15": [
+          1.0
+        ],
+        "airline:36": [
+          1.0
+        ],
+        "airline:26": [
+          1.0
+        ],
+        "airline:23": [
+          0.0
+        ],
+        "airline:28": [
+          1.0
+        ],
+        "airline:24": [
+          0.0
+        ],
+        "airline:32": [
+          0.0
+        ],
+        "airline:37": [
+          0.0
+        ]
+      }
+    }
+  },
+  "spend": 0.518,
+  "spend_by_model": {
+    "gemini-2.5-flash": {
+      "calls": 587,
+      "prompt_tokens": 573817,
+      "completion_tokens": 24439,
+      "usd": 0.2332,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 0
+    },
+    "claude-haiku-4-5@20251001": {
+      "calls": 141,
+      "prompt_tokens": 1085858,
+      "completion_tokens": 21646,
+      "usd": 0.2847,
+      "cache_write_tokens": 58620,
+      "cache_read_tokens": 1026700
+    }
+  }
+}
