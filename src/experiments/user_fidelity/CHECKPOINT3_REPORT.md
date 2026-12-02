@@ -103,7 +103,7 @@ Held-out half:
 | Surface v3 | 0.792 | 0.660 | 0.107 |
 | Fit + surface v1 | 0.822 | 0.699 | 0.079 |
 | LoRA humanizer + surface v1 | 0.824 | 0.676 | 0.094 |
-| Compressive LoRA humanizer | pending | | |
+| Compressive LoRA humanizer (no surface profile) | 0.799 | 0.645 | 0.078 |
 
 Findings against the audit's diagnosis:
 
@@ -114,8 +114,15 @@ Findings against the audit's diagnosis:
 - **The slot guard does reject a lot** (25% of turns fall back to the
   unrewritten 26-word draft while rewritten turns average 7 words), but
   neither relaxing it nor replacing the fallback improved the detector.
-- **The fine-tuned rewriter does not beat the prompt rewriter** once the
+- **The 1:1 fine-tuned rewriter does not beat the prompt rewriter** once the
   surface profile is on (0.824 against 0.792).
+- **The compressive fine-tuned rewriter does help, contrary to what the
+  prompt-compression result suggested.** Alone, without the surface profile,
+  it scores 0.799 text / 0.645 embedding / TV 0.078 on the held-out half: as
+  good as the prompt rewriter with the profile, and the best embedding and
+  behaviour scores of any arm. It was trained on ABCD only. Its combination
+  with the surface profile and its 164-task rollout were started afterwards
+  (results in section 10 when available).
 
 ## 5. Outcomes and trajectories (164 tasks)
 
