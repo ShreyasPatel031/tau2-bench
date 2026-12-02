@@ -864,7 +864,9 @@ SURFACE_PROFILES: dict[str, dict[str, float]] = {
         "start_lower": 0.05,  # lowercase first letter: 33% human, 16% sim
         "strip_commas": 0.15,  # no punctuation at all: 40% human, 27% sim
         "drop_thanks": 0.35,  # thanks: 3.7% human, 8.6% sim (ruler); rollouts need less
-        "dash": 0.013,  # turn has a dash: 1.1% human, 0.1% sim
+        "dash": 0.035,  # turn has a dash: 1.1% human; the edit applies to about a third of turns
+        "pushback_scale": 0.55,  # pushback turns in rollouts: 1.5% human, 2.9% sim
+        "question_scale": 0.8,  # clarifying questions: 0.45% human, 0.86% sim
         "bare_ack": 0.7,  # "yes please" -> "yes": bare acknowledgements 14.5% human, 7.6% sim
         "bare_ack_terse": 0.35,
         "drop_ok_lead": 0.60,  # starts with ok/okay: 3.7% human, 9.4% sim
@@ -1367,6 +1369,10 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         elif not dist:
             plan.behavior = "terse_ack"
         else:
+            prof = SURFACE_PROFILES.get(self.calibration.surface_profile or "") or {}
+            for b, key in (("pushback", "pushback_scale"), ("question_back", "question_scale")):
+                if b in dist and key in prof:
+                    dist[b] = dist[b] * prof[key]
             plan.behavior = rng.choices(list(dist), weights=list(dist.values()))[0]
         # A terse "yes" to an offered hand-off ends the chat with goals undone;
         # people with open requests say what they still need instead.
