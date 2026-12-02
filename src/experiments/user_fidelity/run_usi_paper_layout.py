@@ -184,6 +184,12 @@ def main() -> None:
     ap.add_argument("--runs", nargs="*", default=[], help="arm=glob ...")
     ap.add_argument("--out-name", default="usi_paper_layout.json")
     ap.add_argument("--nrc-json", type=Path, default=None, help="NRC lexicon json")
+    ap.add_argument(
+        "--half",
+        choices=["all", "calib", "eval"],
+        default="all",
+        help="score only tasks of one TAU-USI half (same task split as the rulers)",
+    )
     args = ap.parse_args()
     calls = uf.load_reference_bundle(human_data_dir=args.human_dir)["human_calls"][
         "tau_usi"
@@ -203,6 +209,21 @@ def main() -> None:
 
     nrc = load_nrc(args.nrc_json)
     tmap = tau_usi_to_tau2(args.human_dir)
+    keep_sim: set[str] | None = None
+    if args.half != "all":
+        from experiments.user_fidelity.run_tau_usi_eval import half_of
+
+        def v1key(c) -> str:
+            base = re.sub(r"_ann\d+$", "", str(c.call_id))
+            dom, idx = base.rsplit("_", 1)
+            return f"{dom}:{idx}"
+
+        batches = {
+            b: [c for c in v if half_of(v1key(c)) == args.half]
+            for b, v in batches.items()
+        }
+        calls = [c for v in batches.values() for c in v]
+        keep_sim = {t2 for t1, t2 in tmap.items() if half_of(t1) == args.half}
     panels = {b: panel(v, nrc) for b, v in batches.items() if v}
     hpass = {b: task_pass(v, tmap) for b, v in batches.items() if v}
     allp = panel(calls, nrc)
@@ -212,6 +233,8 @@ def main() -> None:
         sc = []
         for p in sorted(glob.glob(pattern)):
             sc += uf.load_tau2_results_calls(Path(p))[1]
+        if keep_sim is not None:
+            sc = [c for c in sc if f"{c.domain}:{c.task_id}" in keep_sim]
         if sc:
             arms[arm] = sc
     spass = {a: task_pass(v) for a, v in arms.items()}
@@ -245,6 +268,7 @@ def main() -> None:
     report = {
         "nrc_lexicon_loaded": bool(nrc),
         "join": "bijective scenario map",
+        "half": args.half,
         "ece_bins": "third human batch (independent of both compared series)",
         "batch_sizes": {b: len(v) for b, v in batches.items()},
         "human_inter_batch_this_extractor": human,
