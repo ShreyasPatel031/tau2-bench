@@ -48,14 +48,17 @@ def human_rewards(human_dir: Path) -> dict[str, list[float]]:
 
 
 def sim_pass(pattern: str) -> dict[str, float]:
-    out = {}
+    """Mean pass per task over every run the pattern matches (all trials)."""
+    acc: dict[str, list[float]] = {}
     for p in sorted(glob.glob(pattern)):
         f = Path(p) / "results.json" if Path(p).is_dir() else Path(p)
         dom = Path(p).name.split("_")[2]
         for s in json.load(open(f))["simulations"]:
             if s.get("reward_info"):
-                out[f"{dom}:{s['task_id']}"] = float(s["reward_info"]["reward"] >= 1.0)
-    return out
+                acc.setdefault(f"{dom}:{s['task_id']}", []).append(
+                    float(s["reward_info"]["reward"] >= 1.0)
+                )
+    return {k: float(np.mean(v)) for k, v in acc.items()}
 
 
 def stats(sim: np.ndarray, hum: np.ndarray, diff: np.ndarray) -> dict:
@@ -75,7 +78,7 @@ def stats(sim: np.ndarray, hum: np.ndarray, diff: np.ndarray) -> dict:
     return {
         "pass_rate": float(sim.mean()),
         "human_pass_rate": float(hum.mean()),
-        "agree_with_human_majority": float((sim == maj).mean()),
+        "agree_with_human_majority": float(((sim >= 0.5).astype(float) == maj).mean()),
         "pearson_r": r,
         "spearman_rho": rho,
         "mae": float(np.abs(sim - hum).mean()),

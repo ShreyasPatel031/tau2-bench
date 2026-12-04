@@ -1,0 +1,93 @@
+{
+  "ruler": "tauusi",
+  "user_llm": "openai/clone",
+  "arms": {
+    "humanfloor": {
+      "n_train": 920,
+      "n_test": 1050,
+      "pair_text": {
+        "acc": 0.567,
+        "ci95": [
+          0.528,
+          0.602
+        ],
+        "by_domain": {
+          "airline": 0.564,
+          "retail": 0.568
+        }
+      },
+      "pair_emb": {
+        "acc": 0.614,
+        "ci95": [
+          0.585,
+          0.647
+        ],
+        "by_domain": {
+          "airline": 0.661,
+          "retail": 0.596
+        }
+      }
+    },
+    "lora": {
+      "n_train": 706,
+      "n_test": 822,
+      "pair_text": {
+        "acc": 0.7,
+        "ci95": [
+          0.669,
+          0.733
+        ],
+        "by_domain": {
+          "airline": 0.695,
+          "retail": 0.701
+        }
+      },
+      "pair_emb": {
+        "acc": 0.636,
+        "ci95": [
+          0.6,
+          0.672
+        ],
+        "by_domain": {
+          "airline": 0.699,
+          "retail": 0.609
+        }
+      },
+      "n_generated": 1970,
+      "empty_pct": 5.3,
+      "words_mean": 9.2,
+      "slot_retention": null,
+      "slots_used": 0,
+      "realized_pct": 0.0,
+      "behavior": {
+        "n": 994,
+        "cond_tv_vs_human": 0.092,
+        "behavior_pct": {
+          "answer_exact": 18.3,
+          "over_answer": 6.3,
+          "partial_or_unknown": 19.0,
+          "question_back": 2.4,
+          "pushback": 5.1,
+          "terse_ack": 27.7,
+          "new_request": 20.9,
+          "close": 0.2
+        }
+      }
+    }
+  },
+  "human_behavior": {
+    "behavior_pct": {
+      "answer_exact": 15.3,
+      "over_answer": 9.5,
+      "partial_or_unknown": 16.0,
+      "question_back": 5.0,
+      "pushback": 7.1,
+      "terse_ack": 26.6,
+      "new_request": 19.7,
+      "close": 0.7
+    },
+    "floor_cond_tv_split_half": 0.123,
+    "floor_cond_tv_p95": 0.153
+  },
+  "spend_vbridge_usd": 0.0
+}
