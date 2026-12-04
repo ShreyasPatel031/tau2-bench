@@ -76,6 +76,14 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=40)
     ap.add_argument("--mode", choices=["stiff", "compress"], default="stiff")
     ap.add_argument("--skip", type=int, default=0)
+    ap.add_argument(
+        "--rows-file",
+        type=Path,
+        default=None,
+        help="clone rows (messages + target) to use instead of the ABCD files, "
+        "e.g. TAU-USI calibration-half turns (training permitted, never committed)",
+    )
+    ap.add_argument("--tag", default="", help="output name suffix for --rows-file")
     args = ap.parse_args()
     from experiments.user_fidelity.vertex_llm_bridge import register_vertex_bridge
     from tau2.data_model.message import UserMessage
@@ -83,6 +91,20 @@ def main() -> None:
 
     register_vertex_bridge()
     load = lambda p: [json.loads(x) for x in open(p)]  # noqa: E731
+    if args.rows_file:
+        seen: set[str] = set()
+        src = []
+        for r in load(args.rows_file):
+            if r.get("kind") != "tauusi_clone" or not r["id"].endswith("_tau2"):
+                continue
+            agent = next(
+                (m["content"] for m in reversed(r["messages"]) if m["role"] == "user"), ""
+            )
+            human = r["target"]["content"]
+            if len(human.split()) < 1 or r["id"] in seen:
+                continue
+            seen.add(r["id"])
+            src.append({"id": r["id"], "agent": agent, "human": human})
     rows = [r for r in load(args.lora_data / "sft.jsonl") if r["kind"] == "abcd"]
     rows += load(args.lora_data / "dpo_r1.jsonl")
     rows = rows[args.skip : args.skip + args.n]
@@ -143,7 +165,10 @@ def main() -> None:
         }
 
     sfx = "_c" if args.mode == "compress" else ""
-    for name, src in ((f"humanizer_train{sfx}", rows), (f"humanizer_dev{sfx}", dev)):
+    jobs = ((f"humanizer_train{sfx}", rows), (f"humanizer_dev{sfx}", dev))
+    if args.rows_file:
+        jobs = ((f"humanizer_{args.tag}", src),)
+    for name, src in jobs:
         with ThreadPoolExecutor(args.workers) as pool:
             out = [x for x in pool.map(one, src) if x]
         with open(args.out_dir / f"{name}.jsonl", "w") as f:
