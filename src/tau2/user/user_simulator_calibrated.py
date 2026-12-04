@@ -191,6 +191,10 @@ class CalibrationConfig:
     realize_mode: str = "style"
     # Name of a surface-habit profile applied after realization (None = off).
     surface_profile: Optional[str] = None
+    # Single-pass (cloned) user: resample a turn that repeats one of the user's
+    # own earlier messages, or that ends the conversation while the agent is
+    # waiting for an answer. No extra model, at most two extra calls per turn.
+    clone_guards: bool = False
     seed: int = 0
     record_trace: bool = True
 
@@ -964,6 +968,38 @@ def apply_surface_profile(
         if not _CODE_RE.search(first):
             out = out[0].lower() + out[1:]
     return out or text
+
+
+_AGENT_WAITING_RE = re.compile(
+    r"(would you like|do you want|shall i|should i|can you (please )?(confirm|provide)"
+    r"|could you (please )?(confirm|provide)|please (confirm|provide|let me know)"
+    r"|\(yes/no\)|\byes or no\b|which (one|option)|to proceed)[^?]*\?",
+    re.I,
+)
+_ANYTHING_ELSE_RE = re.compile(r"anything else|further assistance|have a (great|good|nice)", re.I)
+
+
+def _trigrams(text: str) -> list[tuple[str, ...]]:
+    w = re.findall(r"[a-z0-9']+", (text or "").lower())
+    return [tuple(w[i : i + 3]) for i in range(len(w) - 2)]
+
+
+def clone_guard_reason(
+    candidate: str, previous: list[str], agent_text: str
+) -> Optional[str]:
+    """Why a single-pass turn should be resampled, or None."""
+    body, tokens = split_control_tokens(candidate or "")
+    if "###STOP###" in tokens:
+        tail = (agent_text or "")[-400:]
+        if _AGENT_WAITING_RE.search(tail) and not _ANYTHING_ELSE_RE.search(tail):
+            return "stop_while_asked"
+        return None
+    grams = _trigrams(body)
+    if len(grams) >= 4:
+        seen = {g for p in previous for g in _trigrams(p)}
+        if sum(g in seen for g in grams) / len(grams) > 0.6:
+            return "repeat"
+    return None
 
 
 def describe_persona(p: ConversationPersona) -> str:
@@ -1940,6 +1976,26 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
             call_name="user_simulator_response",
             **self.llm_args,
         )
+        if cfg.clone_guards and reply.tool_calls is None:
+            prev = [
+                m.content
+                for m in state.messages
+                if isinstance(m, UserMessage) and m.content
+            ]
+            agent_text = self._last_agent_text(state)
+            for attempt in range(2):
+                why = clone_guard_reason(reply.content or "", prev, agent_text)
+                if why is None:
+                    break
+                args = dict(self.llm_args or {})
+                args["temperature"] = min(1.2, float(args.get("temperature", 0.7)) + 0.3)
+                reply = generate(
+                    model=self.llm,
+                    messages=system_messages + state.flip_roles(),
+                    tools=self.tools,
+                    call_name=f"user_simulator_response_retry_{why}",
+                    **args,
+                )
         msg = UserMessage(
             role="user",
             content=reply.content,
