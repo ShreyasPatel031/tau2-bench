@@ -45,10 +45,6 @@ def system_prompt(scenario: str) -> str:
     return UserSimulator(llm="none", instructions=scenario).system_prompt
 
 
-def is_dev(task_key: str) -> bool:
-    return int(hashlib.md5(("clone-dev:" + task_key).encode()).hexdigest(), 16) % 10 == 0
-
-
 def turns_of(msgs: list[dict]) -> list[tuple[str, str]]:
     """(speaker, text) with consecutive agent messages merged; stops at a command."""
     out: list[tuple[str, str]] = []
@@ -82,6 +78,7 @@ def main() -> None:
     ap.add_argument("--human-dir", type=Path, required=True)
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--max-chars", type=int, default=9000)
+    ap.add_argument("--val-tasks", type=int, default=15)
     args = ap.parse_args()
     from tau2.registry import registry
 
@@ -93,6 +90,22 @@ def main() -> None:
     data = json.load(
         open(args.human_dir / "tau_usi" / "data" / "tau_bench_tasks_unified.json")
     )
+    # Val: a fixed set of calibration-half tasks (all three participants of a
+    # task stay together), chosen by hash so it never changes between builds.
+    calib_keys = set()
+    for inst_id, rec in data.items():
+        msgs0 = rec.get("conversation") or []
+        f0 = str(msgs0[0].get("content") or "") if msgs0 else ""
+        m0 = re.search(r"task_index:(\S+)", f0)
+        k0 = m0.group(1) if m0 else f"{inst_id.split('_')[0]}:{rec.get('task_id')}"
+        if half_of(k0) == "calib":
+            calib_keys.add(k0)
+    order = sorted(
+        calib_keys,
+        key=lambda k: hashlib.md5(("clone-dev:" + k).encode()).hexdigest(),
+    )
+    val_keys = set(order[: args.val_tasks])
+    assert not (val_keys & (calib_keys - val_keys))
     rows: dict[str, list[dict]] = {"train": [], "dev": []}
     stats: Counter = Counter()
     for inst_id, rec in sorted(data.items()):
@@ -114,7 +127,7 @@ def main() -> None:
             continue
         if turns[0][0] == "user":
             turns.insert(0, ("agent", GREETING))
-        split = "dev" if is_dev(task_key) else "train"
+        split = "dev" if task_key in val_keys else "train"
         # TAU-USI keys read "airline-0"; the join table uses "airline:0"
         t2 = scen.get(tmap.get(task_key.replace("-", ":", 1), ""))
         scenarios = [("tau2", t2)] if t2 else []
@@ -170,6 +183,17 @@ def main() -> None:
             for r in rs:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
     tasks = {s: len({r["task_key"] for r in rs}) for s, rs in rows.items()}
+    split_file = args.out_dir / "tau_usi_task_splits_v1.json"
+    split_file.write_text(
+        json.dumps(
+            {
+                "rule": "test = evaluation half (half_of); val = first N calibration tasks by md5('clone-dev:'+key)",
+                "train": sorted(calib_keys - val_keys),
+                "val": sorted(val_keys),
+            },
+            indent=1,
+        )
+    )
     print(json.dumps({"rows": {s: len(r) for s, r in rows.items()}, "tasks": tasks, **stats}, indent=1))
 
 
