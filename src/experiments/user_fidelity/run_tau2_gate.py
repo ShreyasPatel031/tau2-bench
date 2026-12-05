@@ -62,6 +62,7 @@ def run_arm(
     seed: int,
     llm_extra=None,
     cal_extra=None,
+    agent_args=None,
 ) -> list[Path]:
     from tau2.data_model.semantic_communication import (
         CommunicateScorer,
@@ -86,7 +87,9 @@ def run_arm(
             task_ids=ids,
             agent="llm_agent",
             llm_agent=agent_llm,
-            llm_args_agent={"temperature": 0.0},
+            llm_args_agent=agent_args
+            if agent_args is not None
+            else {"temperature": 0.0},
             user=user,
             llm_user=user_llm,
             llm_args_user=user_args,
@@ -243,6 +246,11 @@ def main() -> None:
     ap.add_argument("--domains", nargs="+", default=None)
     ap.add_argument("--calibration", default="{}")
     ap.add_argument(
+        "--agent-llm-args",
+        default=None,
+        help="JSON llm args for the agent (default: temperature 0)",
+    )
+    ap.add_argument(
         "--task-keys-file", default=None, help='JSON list of "domain:task_id" to run'
     )
     args = ap.parse_args()
@@ -297,6 +305,7 @@ def main() -> None:
                 args.seed,
                 json.loads(args.user_llm_args),
                 json.loads(args.calibration),
+                json.loads(args.agent_llm_args) if args.agent_llm_args else None,
             )
         report["arms"][arm] = summarize(paths)
         report["spend"] = get_vbridge_spend_summary().get("total_usd")

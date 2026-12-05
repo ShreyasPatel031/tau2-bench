@@ -395,4 +395,48 @@ PYR
     gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
     echo C6U_DONE; date -u
     finish ;;
+  usersim-c10-a)
+    # C10: settled clone3 (T=1.0, top_p 0.95) on telecom (Haiku agent) and with a matched GPT-5.2 agent.
+    cd /opt/p3; setup_repo; vllm_install
+    mkdir -p $A/clone $A/clone_v3; [ -f $A/clone/adapter_config.json ] || gsutil -q -m cp "$G3/out_usersim-c4-b/adapters/clone/*" $A/clone/
+    [ -f $A/clone_v3/adapter_config.json ] || gsutil -q -m cp "$G3/out_usersim-c6-u/adapters/clone_v3/*" $A/clone_v3/
+    NEED=0
+    grep -q '^C10T_DONE' /opt/p3/run.log || NEED=1
+    set +x
+    OAI=$(gcloud secrets versions access latest --secret usersim-openai-key 2>/dev/null)
+    [ -n "$OAI" ] && echo C10_KEY_PRESENT || echo C10_KEY_ABSENT
+    GO=$(gsutil cat $G3/c10_go 2>/dev/null | head -1)
+    [ -n "$OAI" ] && ! grep -q '^C10P_DONE' /opt/p3/run.log && NEED=1
+    [ -n "$OAI" ] && [ "$GO" = full ] && ! grep -q '^C10G_DONE' /opt/p3/run.log && NEED=1
+    [ $NEED = 0 ] && { echo C10_NOTHING_TO_DO; finish; exit 0; }
+    serve_vllm clone=$A/clone clone3=$A/clone_v3 || { finish; exit 1; }
+    cd /opt/p3/repo/src
+    VP='{"api_base":"http://127.0.0.1:8001/v1","api_key":"x","max_tokens":220,"temperature":1.0,"top_p":0.95,"extra_body":{"chat_template_kwargs":{"enable_thinking":false}}}'
+    GD=experiments/user_fidelity/gpu
+    if ! grep -q '^C10T_DONE' /opt/p3/run.log; then
+      gate c10tel timeout 5400 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/clone3 --agent-llm vbridge/claude-haiku-4-5@20251001 --budget-cap-usd 6 --max-concurrency 24 --domains telecom --per-domain 40 --seed 311 --arms lora+c10telH --tag c10_telecom --user-llm-args "$VP" --calibration '{"lookup_mask":false,"seed":1}'
+      echo C10T_DONE; date -u
+    fi
+    AG='{"extra_body":{"prompt_cache_key":"tau2-usersim-c10","prompt_cache_retention":"24h"}}'
+    GPT="uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/clone3 --agent-llm openai/gpt-5.2 --agent-llm-args $AG --budget-cap-usd 5 --max-concurrency 8 --domains airline retail --per-domain 500"
+    if [ -n "$OAI" ] && ! grep -q '^C10P_DONE' /opt/p3/run.log; then
+      OPENAI_API_KEY="$OAI" gate c10gpilot timeout 2400 $GPT --seed 321 --arms lora+c10gGt1 --tag c10_gpt52_pilot --task-keys-file $GD/gpt_pilot_keys.json --user-llm-args "$VP" --calibration '{"lookup_mask":false,"seed":1}'
+      grep -i -m3 -E "error|invalid|unsupported" /opt/p3/gate_c10gpilot.log | cut -c1-300
+      uv run python $GD/openai_cost.py "experiments/user_fidelity/results/gate45/runs/gate_lora+c10gGt1_*" 2>&1 | grep OPENAI_COST
+      echo C10P_DONE; date -u
+    fi
+    if [ -n "$OAI" ] && [ "$GO" = full ] && ! grep -q '^C10G_DONE' /opt/p3/run.log; then
+      CAP=$(gsutil cat $G3/c10_cap_usd 2>/dev/null | head -1); CAP=${CAP:-40}
+      for t in 1 2 3; do
+        OPENAI_API_KEY="$OAI" gate c10gG$t timeout 7200 $GPT --seed 32$t --arms lora+c10gGt$t --tag c10_gpt52_t$t --task-keys-file $GD/heldout_task_keys_tau2.json --user-llm-args "$VP" --calibration "{\"lookup_mask\":false,\"seed\":$t}"
+        C=$(uv run python $GD/openai_cost.py "experiments/user_fidelity/results/gate45/runs/gate_lora+c10gGt*" 2>&1 | grep OPENAI_COST); echo "trial $t $C"
+        U=$(echo "$C" | sed 's/.*"usd": \([0-9.]*\).*/\1/')
+        awk -v u="$U" -v c="$CAP" 'BEGIN{exit !(u>c)}' && { echo "C10G_CAP_HIT $U > $CAP"; break; }
+      done
+      echo C10G_DONE; date -u
+    fi
+    set -x
+    pkill -f "vllm serve"
+    finish; exit 0
+    ;;
 esac
