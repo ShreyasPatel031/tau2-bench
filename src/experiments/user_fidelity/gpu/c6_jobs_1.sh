@@ -1,4 +1,5 @@
 set -x
+# c6 v2: the first pair build copied no rollouts (cp without -r), so it had 0 live pairs.
 # c6: failure-harvest + real-prefix preference pairs, length-normalised DPO from the clone
 # (AUDIT_RESPONSE_C5_MID.md); pairs and evaluation on c5-a, training on c6-t when it exists.
 # c5: ledger (Gemini) + clone (Qwen LoRA) hybrid.
@@ -170,14 +171,14 @@ case "$SHARD" in
     grep -q '^C6_DONE' /opt/p3/run.log && { finish; exit 0; }
     setup_repo; vllm_install
     gsutil -q cp $G3/data/train_task_keys_tau2.json $G3/data/clone_mix_train.jsonl data/
-    mkdir -p $A/clone /opt/p3/c4runs /opt/p3/out/fix && gsutil -q -m cp "$G3/out_usersim-c4-b/adapters/clone/*" $A/clone/
-    gsutil -q -m cp "$G3/out_usersim-c4-b/eval/results/gate45/runs/gate_lora+c4Ht*" /opt/p3/c4runs/
-    if [ ! -f /opt/p3/out/fix/DONE ]; then
+    mkdir -p $A/clone /opt/p3/c4runs /opt/p3/out/fix2 && gsutil -q -m cp "$G3/out_usersim-c4-b/adapters/clone/*" $A/clone/
+    gsutil -q -m cp -r "$G3/out_usersim-c4-b/eval/results/gate45/runs/gate_lora+c4Ht*" /opt/p3/c4runs/; ls /opt/p3/c4runs | head -3
+    if [ ! -f /opt/p3/out/fix2/DONE ]; then
       pgrep -f "vllm serve" >/dev/null || serve_vllm clone=$A/clone || { finish; exit 1; }
       cd /opt/p3/repo/src
       uv run python -m experiments.user_fidelity.build_clone_fix_pairs --runs "/opt/p3/c4runs/gate_lora+c4Ht*" \
         --train-keys /opt/p3/data/train_task_keys_tau2.json --api-base http://127.0.0.1:8001/v1 --model clone \
-        --out-dir /opt/p3/out/fix --max-live 300 --real-rows /opt/p3/data/clone_mix_train.jsonl --real-per-tell 70 2>&1 | grep -E "^\[fix\]|Traceback|Error" | cut -c1-600
+        --out-dir /opt/p3/out/fix2 --max-live 300 --real-rows /opt/p3/data/clone_mix_train.jsonl --real-per-tell 70 2>&1 | grep -E "^\[fix\]|Traceback|Error" | cut -c1-600
       cd /opt/p3
       $PY - <<'PYR'
 import json, random, re
@@ -192,16 +193,16 @@ for r in rows:
     elif r["kind"] in ("tauusi_stop", "stop") and random.Random(r["id"]).random() < 0.3:
         out.append(r)
 random.Random(0).shuffle(out)
-with open("/opt/p3/out/fix/replay.jsonl", "w") as f:
+with open("/opt/p3/out/fix2/replay.jsonl", "w") as f:
     for r in out[:800]:
         f.write(json.dumps(r) + "\n")
 print("[fix] replay rows", min(800, len(out)))
 PYR
-      [ -s /opt/p3/out/fix/fix_pairs.jsonl ] && touch /opt/p3/out/fix/DONE
-      gsutil -q -m rsync -r /opt/p3/out/fix $G3/c6_fix
+      [ -s /opt/p3/out/fix2/fix_pairs.jsonl ] && touch /opt/p3/out/fix2/DONE
+      gsutil -q -m rsync -r /opt/p3/out/fix2 $G3/c6_fix2
     fi
     echo C6_PAIRS_DONE; date -u
-    DPO="--data /opt/p3/out/fix/fix_ctx.jsonl --pairs /opt/p3/out/fix/fix_pairs.jsonl --adapter-in $A/clone --out $A/clone_v2 --norm --beta 0.5 --lr 2e-5 --replay /opt/p3/out/fix/replay.jsonl --max-len 3072"
+    DPO="--data /opt/p3/out/fix2/fix_ctx.jsonl --pairs /opt/p3/out/fix2/fix_pairs.jsonl --adapter-in $A/clone --out $A/clone_v2 --norm --beta 0.5 --lr 2e-5 --replay /opt/p3/out/fix2/replay.jsonl --max-len 3072"
     if [ ! -f $A/clone_v2/DONE ]; then
       if gsutil -q stat $G3/c6_trainer; then
         t=0; until gsutil -q stat $G3/out_usersim-c6-t/adapters/clone_v2/DONE || [ $t -gt 18000 ] || ! gsutil -q stat $G3/c6_trainer; do sleep 60; t=$((t+60)); done
@@ -234,10 +235,10 @@ PYR
   usersim-c6-t)
     grep -q '^C6T_DONE' /opt/p3/run.log && { finish; exit 0; }
     fast_kernels
-    mkdir -p $A/clone /opt/p3/out/fix && gsutil -q -m cp "$G3/out_usersim-c4-b/adapters/clone/*" $A/clone/
-    until gsutil -q stat $G3/c6_fix/DONE; do sleep 30; done
-    gsutil -q -m cp "$G3/c6_fix/*" /opt/p3/out/fix/
-    $PY lora_train.py dpo --data /opt/p3/out/fix/fix_ctx.jsonl --pairs /opt/p3/out/fix/fix_pairs.jsonl --adapter-in $A/clone --out $A/clone_v2 --norm --beta 0.5 --lr 2e-5 --replay /opt/p3/out/fix/replay.jsonl --max-len 3072 --max-hours 3 2>&1 | lb
+    mkdir -p $A/clone /opt/p3/out/fix2 && gsutil -q -m cp "$G3/out_usersim-c4-b/adapters/clone/*" $A/clone/
+    until gsutil -q stat $G3/c6_fix2/DONE; do sleep 30; done
+    gsutil -q -m cp "$G3/c6_fix2/*" /opt/p3/out/fix2/
+    $PY lora_train.py dpo --data /opt/p3/out/fix2/fix_ctx.jsonl --pairs /opt/p3/out/fix2/fix_pairs.jsonl --adapter-in $A/clone --out $A/clone_v2 --norm --beta 0.5 --lr 2e-5 --replay /opt/p3/out/fix2/replay.jsonl --max-len 3072 --max-hours 3 2>&1 | lb
     [ -f $A/clone_v2/adapter_config.json ] && touch $A/clone_v2/DONE
     gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
     echo C6T_DONE; date -u
