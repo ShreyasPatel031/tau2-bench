@@ -1,4 +1,6 @@
 set -x
+# c7t: every clone rollout so far sampled the user at temperature 0 (run_tau2_gate default);
+# the clone is a distribution model, so this run samples at 1.0 with nothing else changed.
 # c7a: no training. Clone adapter + repeat guard keeping the lowest-overlap resample (4 tries)
 # + dash-only surface edit, three Haiku trials (adapter named in phase3/c7_adapter, default clone3).
 # c6b: clone2 overshot (shorter, fewer periods, more lowercase), so clone3 is retrained from the
@@ -172,23 +174,26 @@ serve_vllm() { # name=adapter_dir ...
 }
 case "$SHARD" in
   usersim-c5-a)
-    grep -q '^C7A_DONE' /opt/p3/run.log && { finish; exit 0; }
+    grep -q '^C7T_DONE' /opt/p3/run.log && { finish; exit 0; }
     if grep -q '^C6B_DONE' /opt/p3/run.log; then
       setup_repo
-      AD=$(gsutil cat $G3/c7_adapter 2>/dev/null || echo clone3); echo "C7A adapter $AD"
+      AD=$(gsutil cat $G3/c7_adapter 2>/dev/null || echo clone3); echo "C7T adapter $AD"
       mkdir -p $A/clone_v3 && gsutil -q -m cp "$G3/out_usersim-c6-u/adapters/clone_v3/*" $A/clone_v3/
       serve_vllm clone=$A/clone clone3=$A/clone_v3 || { finish; exit 1; }
       cd /opt/p3/repo/src
+      VT='{"api_base":"http://127.0.0.1:8001/v1","api_key":"x","max_tokens":220,"temperature":1.0,"extra_body":{"chat_template_kwargs":{"enable_thinking":false}}}'
       GTC="timeout 5400 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/$AD --agent-llm vbridge/claude-haiku-4-5@20251001 --budget-cap-usd 10 --max-concurrency 32 --domains airline retail --per-domain 500"
       PIDS=""
       for t in 1 2 3; do
-        ( gate c7aH$t $GTC --seed 30$t --arms lora+c7aHt$t --tag c7a_${AD}_guard_dash_t$t --user-llm-args "$VL" --calibration "{\"lookup_mask\":false,\"clone_guards\":true,\"clone_guard_tries\":4,\"surface_profile\":\"clone_dash\",\"seed\":$t}" ) &
+        ( gate c7tH$t $GTC --seed 30$t --arms lora+c7tHt$t --tag c7t_${AD}_temp1_t$t --user-llm-args "$VT" --calibration "{\"lookup_mask\":false,\"seed\":$t}" ) &
         PIDS="$PIDS $!"
       done
+      uv run python -m experiments.user_fidelity.run_gate_rulers --human-dir /opt/p3/ext --user-llm openai/$AD --workers 48 --ruler tauusi --tag c7${AD}t10 --arms lora --user-llm-args "$VT" --calibration '{"lookup_mask":false}' 2>&1 | flt; sync
+      gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
       wait $PIDS
       gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
       pkill -f "vllm serve"
-      echo C7A_DONE; date -u
+      echo C7T_DONE; date -u
       finish; exit 0
     fi
     if grep -q '^C6_DONE' /opt/p3/run.log; then
