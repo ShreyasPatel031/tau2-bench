@@ -1,5 +1,29 @@
-{"config": "clone3, temperature 1.0, top_p 0.95, zero-shot telecom (no telecom or user-tool training), Claude Haiku 4.5 agent, 40 tasks, 1 trial",
- "pass1": 0.2, "pass1_ci95": [0.1, 0.325], "termination": {"user_stop": 31, "max_steps": 9},
- "user_turns": 1047, "user_tool_calls": 336, "user_tool_call_errors": 0, "valid_tool_call_rate": 1.0,
- "tool_call_text_leaked_into_content": 0, "empty_user_messages": 0,
- "note": "No same-agent baseline yet; earlier 15-task telecom runs with a Gemini agent passed 0.13-0.33 across user simulators."}
+{
+ "config": "clone3, temperature 1.0, top_p 0.95, zero-shot telecom (no telecom or user-tool training), Claude Haiku 4.5 agent, 40 tasks, 1 trial",
+ "pass1": 0.2,
+ "pass1_ci95": [
+  0.1,
+  0.325
+ ],
+ "termination": {
+  "user_stop": 31,
+  "max_steps": 9
+ },
+ "user_turns": 1047,
+ "user_tool_calls": 336,
+ "user_tool_call_errors": 0,
+ "valid_tool_call_rate": 1.0,
+ "tool_call_text_leaked_into_content": 0,
+ "empty_user_messages": 0,
+ "note": "Same 40 tasks, same agent: the stock Gemini simulator passes 0.205 (39 completed), the clone 0.20.",
+ "same_agent_baseline": {
+  "user": "stock tau2 simulator on Gemini 2.5 Flash",
+  "agent": "Claude Haiku 4.5",
+  "n": 39,
+  "pass1": 0.205,
+  "pass1_ci95": [
+   0.103,
+   0.333
+  ]
+ }
+}

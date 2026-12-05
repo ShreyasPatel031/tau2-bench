@@ -57,9 +57,9 @@ Delex masks emails and every digit-bearing token; names are kept.
 | Trigram repeat | ≤ 8% | 5.3% | met |
 | Outcome r | ≥ 0.35 | 0.338 | **not met** (by 0.012; CI overlaps v3 and the bar) |
 | Delex RoBERTa | ≤ 0.60 | 0.586 | met on the point estimate; see caveat 1 |
-| Telecom valid tool calls | ≥ 98% | – | not measured |
+| Telecom valid tool calls | ≥ 98% | 100% (336 / 336) | met; pass 0.20 vs 0.205 for the stock Gemini simulator, same agent and tasks |
 | Matched GPT-5.2 agent run | – | – | not run (owner decision) |
-| Blind human test | – | – | not run |
+| Blind human test | – | 20 / 40 correct (50%) | one rater (the owner), single-turn held-out pairs |
 
 ## Caveats
 
@@ -81,6 +81,14 @@ Delex masks emails and every digit-bearing token; names are kept.
 4. **Calibration.** ECE 0.158 is the weakest USI term (humans 0.051).
 5. **Rejected along the way.** The hybrid (C5) was slow and repetitive; clone2 (C6) collapsed
    reply length to 5.1 words per turn.
+
+6. **Telecom is zero-shot.** The clone never saw telecom or user-side tools in training. All
+   336 tool calls were valid, 9 of 40 conversations hit the step limit, and the pass rate
+   matches the stock simulator with the same agent.
+7. **Blind test is one rater.** The owner picked the simulator in 20 of 40 pairs and noted the
+   simulator seems to recount details more completely than real customers. A rough check agrees
+   in direction (reply contains a value when asked: 26.0% clone, 23.3% humans), but humans
+   talked to a different agent, so this needs the matched GPT-5.2 run.
 
 ## TAU-USI conditions
 
