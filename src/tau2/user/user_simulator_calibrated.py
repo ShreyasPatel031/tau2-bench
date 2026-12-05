@@ -200,6 +200,8 @@ class CalibrationConfig:
     # own earlier messages, or that ends the conversation while the agent is
     # waiting for an answer. No extra model, at most two extra calls per turn.
     clone_guards: bool = False
+    # resample attempts for the single-pass guards; the lowest-overlap candidate is kept
+    clone_guard_tries: int = 2
     seed: int = 0
     record_trace: bool = True
 
@@ -885,7 +887,9 @@ SURFACE_PROFILES: dict[str, dict[str, float]] = {
         "expand_contraction": 0.24,  # contractions: 19% human, 27% sim
         "drop_apostrophe": 0.07,
         "curly_apostrophe": 0.25,  # typographic apostrophe: 4.8% of turns human, 0.1% sim
-    }
+    },
+    # The cloned user never writes a dash (0% vs 1.1% of human turns); nothing else is edited.
+    "clone_dash": {"dash": 0.035},
 }
 _EXPAND = {
     "i'm": "I am",
@@ -2048,10 +2052,22 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                 if isinstance(m, UserMessage) and m.content
             ]
             agent_text = self._last_agent_text(state)
-            for attempt in range(2):
+            seen = {g for t in prev for g in _trigrams(t)}
+
+            def _overlap(text: str) -> float:
+                grams = _trigrams(split_control_tokens(text or "")[0])
+                return sum(g in seen for g in grams) / max(1, len(grams))
+
+            best = None
+            for attempt in range(max(1, cfg.clone_guard_tries)):
                 why = clone_guard_reason(reply.content or "", prev, agent_text)
                 if why is None:
+                    best = None
                     break
+                if why == "repeat":
+                    ov = _overlap(reply.content or "")
+                    if best is None or ov < best[0]:
+                        best = (ov, reply)
                 args = dict(self.llm_args or {})
                 args["temperature"] = min(
                     1.2, float(args.get("temperature", 0.7)) + 0.3
@@ -2063,6 +2079,26 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                     call_name=f"user_simulator_response_retry_{why}",
                     **args,
                 )
+            if best is not None:
+                if (
+                    clone_guard_reason(reply.content or "", prev, agent_text)
+                    == "repeat"
+                ):
+                    if best[0] < _overlap(reply.content or ""):
+                        reply = best[1]
+        if (
+            cfg.surface_profile
+            and reply.tool_calls is None
+            and reply.content
+            and "###" not in reply.content
+        ):
+            n_user = sum(isinstance(m, UserMessage) for m in state.messages)
+            reply.content = self._surface(
+                reply.content,
+                state,
+                "opening" if opening else "",
+                random.Random(f"{cfg.seed}:{n_user}:{(self.instructions or '')[:200]}"),
+            )
         msg = UserMessage(
             role="user",
             content=reply.content,

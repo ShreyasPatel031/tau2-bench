@@ -1,4 +1,6 @@
 set -x
+# c7a: no training. Clone adapter + repeat guard keeping the lowest-overlap resample (4 tries)
+# + dash-only surface edit, three Haiku trials (adapter named in phase3/c7_adapter, default clone3).
 # c6b: clone2 overshot (shorter, fewer periods, more lowercase), so clone3 is retrained from the
 # clone on 144 length-balanced pairs (phase3/c6_fix3/); c5-a evaluates it after the clone2 trials.
 # c6 v2: the first pair build copied no rollouts (cp without -r), so it had 0 live pairs.
@@ -170,7 +172,25 @@ serve_vllm() { # name=adapter_dir ...
 }
 case "$SHARD" in
   usersim-c5-a)
-    grep -q '^C6B_DONE' /opt/p3/run.log && { finish; exit 0; }
+    grep -q '^C7A_DONE' /opt/p3/run.log && { finish; exit 0; }
+    if grep -q '^C6B_DONE' /opt/p3/run.log; then
+      setup_repo
+      AD=$(gsutil cat $G3/c7_adapter 2>/dev/null || echo clone3); echo "C7A adapter $AD"
+      mkdir -p $A/clone_v3 && gsutil -q -m cp "$G3/out_usersim-c6-u/adapters/clone_v3/*" $A/clone_v3/
+      serve_vllm clone=$A/clone clone3=$A/clone_v3 || { finish; exit 1; }
+      cd /opt/p3/repo/src
+      GTC="timeout 5400 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/$AD --agent-llm vbridge/claude-haiku-4-5@20251001 --budget-cap-usd 10 --max-concurrency 32 --domains airline retail --per-domain 500"
+      PIDS=""
+      for t in 1 2 3; do
+        ( gate c7aH$t $GTC --seed 30$t --arms lora+c7aHt$t --tag c7a_${AD}_guard_dash_t$t --user-llm-args "$VL" --calibration "{\"lookup_mask\":false,\"clone_guards\":true,\"clone_guard_tries\":4,\"surface_profile\":\"clone_dash\",\"seed\":$t}" ) &
+        PIDS="$PIDS $!"
+      done
+      wait $PIDS
+      gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+      pkill -f "vllm serve"
+      echo C7A_DONE; date -u
+      finish; exit 0
+    fi
     if grep -q '^C6_DONE' /opt/p3/run.log; then
       t=0; until gsutil -q stat $G3/out_usersim-c6-u/adapters/clone_v3/DONE || [ $t -gt 10800 ]; do sleep 60; t=$((t+60)); done
       mkdir -p $A/clone_v3 && gsutil -q -m cp "$G3/out_usersim-c6-u/adapters/clone_v3/*" $A/clone_v3/
