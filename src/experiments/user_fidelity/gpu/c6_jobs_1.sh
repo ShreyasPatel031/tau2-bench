@@ -400,6 +400,13 @@ PYR
     cd /opt/p3; setup_repo; vllm_install
     mkdir -p $A/clone $A/clone_v3; [ -f $A/clone/adapter_config.json ] || gsutil -q -m cp "$G3/out_usersim-c4-b/adapters/clone/*" $A/clone/
     [ -f $A/clone_v3/adapter_config.json ] || gsutil -q -m cp "$G3/out_usersim-c6-u/adapters/clone_v3/*" $A/clone_v3/
+    if grep -q '^C10T_DONE' /opt/p3/run.log && ! grep -q '^C10B_DONE' /opt/p3/run.log; then
+      # same-agent baseline for the telecom pass rate: stock Gemini user, Haiku agent, same 40 tasks (no GPU)
+      cd /opt/p3/repo/src
+      gate c10telbase timeout 5400 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm vbridge/gemini-2.5-flash --agent-llm vbridge/claude-haiku-4-5@20251001 --budget-cap-usd 6 --max-concurrency 24 --domains telecom --per-domain 40 --seed 311 --arms stock+c10telH --tag c10_telecom_stock
+      echo C10B_DONE; date -u
+      cd /opt/p3
+    fi
     NEED=0
     grep -q '^C10T_DONE' /opt/p3/run.log || NEED=1
     set +x
