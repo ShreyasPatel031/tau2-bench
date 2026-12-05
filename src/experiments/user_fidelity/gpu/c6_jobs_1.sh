@@ -175,7 +175,22 @@ serve_vllm() { # name=adapter_dir ...
 }
 case "$SHARD" in
   usersim-c5-a)
-    grep -q '^C9B_DONE' /opt/p3/run.log && { finish; exit 0; }
+    grep -q '^C9C_DONE' /opt/p3/run.log && { finish; exit 0; }
+    if grep -q '^C9B_DONE' /opt/p3/run.log; then
+      # C9c: C9b's in-domain detector never left chance loss (761 pairs, 6 epochs) -> train harder so the test means something
+      cd /opt/p3
+      T="tauusi_floor=$O/test_tauusi_floor.jsonl tauusi_c9=$O/test_tauusi_c9.jsonl"
+      for m in raw delex; do
+        F=""; [ $m = delex ] && F="--delex"
+        for sd in 0 1; do
+          $PY train_roberta_pairs.py $F --epochs 20 --lr 3e-5 --bs 16 --seed $sd --train $O/train_c9b_sim.jsonl --test $T --out $O/roberta_c9c_${m}_s$sd.json 2>&1 | grep -E "^\[(train\] epoch (0|9|19)|test)|Error|Traceback" | cut -c1-200
+        done
+      done
+      $PY train_roberta_pairs.py --delex --epochs 20 --lr 3e-5 --bs 16 --train $O/train_c9b_floor.jsonl --test tauusi_floor=$O/test_tauusi_floor.jsonl --out $O/roberta_c9c_floorctl.json 2>&1 | grep -E "^\[(train\] epoch (0|9|19)|test)|Error|Traceback" | cut -c1-200
+      gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+      echo C9C_DONE; date -u
+      finish; exit 0
+    fi
     if grep -q '^C9_DONE' /opt/p3/run.log; then
       # C9b: in-domain stress test - train on TAU-USI calibration-half (tune) ruler pairs, test on held-out. Stays on the VM/GCS.
       cd /opt/p3; gsutil -q cp $G3/train_roberta_pairs.py .
