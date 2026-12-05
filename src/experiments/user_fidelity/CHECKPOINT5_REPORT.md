@@ -1,0 +1,79 @@
+# Checkpoint 5 report: Qwen3.8-27B clone, C5–C9
+
+Date: 2026-12-05. Evaluation: 88 held-out TAU-USI tasks (airline + retail), 3 trials,
+Claude Haiku 4.5 agent. Human references come from the three TAU-USI participant batches on the
+same tasks (those conversations used a GPT-5.2 agent, so pass rates are not agent-matched).
+
+## Settled configuration
+
+`clone3` LoRA (r=16) on Qwen3.8-27B, one open call per turn, **temperature 1.0, top_p 0.95**,
+thinking off, served with vLLM FP8 on one A100-40GB.
+
+- `clone` (C4): SFT on the TAU-USI calibration half plus permissive data.
+- `clone3` (C6b): `clone` + length-normalised DPO on 144 filtered, length-balanced pairs.
+- Sampling (C7t/C8p): every clone rollout before C7t ran at temperature 0, because
+  `run_tau2_gate.py` defaults the user to `temperature: 0.0`. Sampling removed the repetition
+  and the zero-rate terms.
+
+## Results
+
+| Arm | ruler text / emb / TV | USI_5 | outcome r [95% CI] | traj. AUROC | trigram repeat | pass |
+|---|---|---|---|---|---|---|
+| Humans (floor / ceiling) | 0.567 / 0.614 / 0.112 | 89.2 ± 1.3 | 0.474 | 0.50 | 4.8% | 0.64 |
+| v3 Gemini 2.5 Flash, ledger | 0.792 / 0.660 / 0.107 | 87.2 ± 2.1 | 0.353 [0.201, 0.481] | 0.781 | 5.8% | 0.567 |
+| clone, T=0 (C4) | 0.678 / 0.635 / 0.101 | 77.6 | 0.257 | 0.839 | 19.0% | 0.591 |
+| hybrid, airline only (C5) | – | 74.5 | – | – | 38.8% | 0.407 |
+| clone2, T=0 (C6) | 0.727 / 0.631 / 0.129 | 63.5 | – | – | 3.6% | 0.526 |
+| clone3, T=0 (C6b) | 0.684 / 0.612 / 0.101 | 77.2 ± 2.4 | 0.401 | 0.808 | 16.3% | 0.579 |
+| clone3, T=1.0 (C7t) | 0.593 / 0.576 / 0.079 | 87.7 ± 0.6 | 0.265 [0.107, 0.422] | 0.681 | 4.3% | 0.575 |
+| **clone3, T=1.0, top_p 0.95 (C8p)** | **0.574 / 0.554 / 0.073** | **87.8 ± 1.4** | **0.338 [0.185, 0.475]** | **0.662** | 5.3% | 0.535 |
+
+C8p detail: D1 93.7, D2 92.6, D3 82.2, D4 86.3, ECE 0.158; agreement with human majority 0.616;
+ID-like tokens not found in the scenario or history 1.8% (v3 2.2%); 6 pooled sampled trials
+(C7t + C8p) give r 0.316 [0.159, 0.461], agreement 0.677.
+
+RoBERTa pair detector (C9, C8p config; test = 864 held-out sim-vs-human pairs, 1,050 floor pairs):
+
+| Detector | sim vs human | human vs human |
+|---|---|---|
+| Permissive bank (4,488 pairs), raw | 0.600 [0.568, 0.626] | 0.469 [0.433, 0.502] |
+| Permissive bank, delex | 0.586 [0.550, 0.620] | 0.429 [0.398, 0.460] |
+| In-domain (761 calibration pairs), raw / delex | 0.509 / 0.457 | 0.461 / 0.494 |
+
+Delex masks emails and every digit-bearing token; names are kept.
+
+## Bar status
+
+| Item | Bar | C8p | Status |
+|---|---|---|---|
+| USI_5 held-out | ≥ 86 | 87.8 | met |
+| Conditional TV | ≤ 0.112 | 0.073 | met |
+| pair_text | ≤ 0.62 | 0.574 | met |
+| pair_emb | ~0.614 | 0.554 | met |
+| Trajectory AUROC | ≤ 0.70 | 0.662 | met |
+| Trigram repeat | ≤ 8% | 5.3% | met |
+| Outcome r | ≥ 0.35 | 0.338 | **not met** (by 0.012; CI overlaps v3 and the bar) |
+| Delex RoBERTa | ≤ 0.60 | 0.586 | met on the point estimate; see caveat 1 |
+| Telecom valid tool calls | ≥ 98% | – | not measured |
+| Matched GPT-5.2 agent run | – | – | not run (owner decision) |
+| Blind human test | – | – | not run |
+
+## Caveats
+
+1. **Detector floor is off.** The permissive-bank detector scores human-vs-human pairs at
+   0.429–0.469, below 0.50, so it separates simulator from human by about 16 points relative to
+   its own floor. The absolute 0.586 is not a clean pass until this is explained.
+2. **In-domain detector did not train.** Its loss stayed at ln 2 for 6 epochs, so its numbers
+   carry no information. A harder run (C9c: 20 epochs, two seeds) is the replacement.
+3. **Pass rate is 10 points under humans** (0.535 vs 0.64). Failure types match v3 and
+   clone3 at T=0 (DB-state mismatches dominate in all three), and humans talked to a different
+   agent, so only the matched GPT-5.2 run can attribute the gap.
+4. **Calibration.** ECE 0.158 is the weakest USI term (humans 0.051).
+5. **Rejected along the way.** The hybrid (C5) was slow and repetitive; clone2 (C6) collapsed
+   reply length to 5.1 words per turn.
+
+## TAU-USI conditions
+
+Trained on the calibration half only under written permission from the dataset authors; the
+evaluation half is held out. No raw TAU-USI text is in this repository. Before any release:
+memorisation check, model-card statement and citation, and a heads-up to the authors.
