@@ -1,0 +1,77 @@
+{
+  "n_human": 492,
+  "arms": {
+    "haiku_v3_3trials": {
+      "n_sim": 492,
+      "n_human_matched": 492,
+      "accuracy": 0.723,
+      "balanced_accuracy": 0.723,
+      "auroc": 0.781,
+      "accuracy_ci95": [
+        0.693,
+        0.75
+      ],
+      "sim_turns_mean": 8.96,
+      "human_turns_mean": 10.29,
+      "sim_words_per_turn": 11.6,
+      "human_words_per_turn": 10.7,
+      "sim_first_id_turn": 1.09,
+      "human_first_id_turn": 1.19
+    },
+    "clone3_t10_3trials": {
+      "n_sim": 492,
+      "n_human_matched": 492,
+      "accuracy": 0.639,
+      "balanced_accuracy": 0.639,
+      "auroc": 0.681,
+      "accuracy_ci95": [
+        0.613,
+        0.668
+      ],
+      "sim_turns_mean": 8.62,
+      "human_turns_mean": 10.29,
+      "sim_words_per_turn": 9.1,
+      "human_words_per_turn": 10.7,
+      "sim_first_id_turn": 1.18,
+      "human_first_id_turn": 1.19
+    },
+    "clone3_t10p95_3trials": {
+      "n_sim": 492,
+      "n_human_matched": 492,
+      "accuracy": 0.626,
+      "balanced_accuracy": 0.626,
+      "auroc": 0.662,
+      "accuracy_ci95": [
+        0.596,
+        0.655
+      ],
+      "sim_turns_mean": 8.66,
+      "human_turns_mean": 10.29,
+      "sim_words_per_turn": 9.3,
+      "human_words_per_turn": 10.7,
+      "sim_first_id_turn": 1.17,
+      "human_first_id_turn": 1.19
+    },
+    "clone3_sampled_6trials": {
+      "n_sim": 984,
+      "n_human_matched": 492,
+      "accuracy": 0.693,
+      "balanced_accuracy": 0.623,
+      "auroc": 0.68,
+      "accuracy_ci95": [
+        0.669,
+        0.717
+      ],
+      "sim_turns_mean": 8.64,
+      "human_turns_mean": 10.29,
+      "sim_words_per_turn": 9.2,
+      "human_words_per_turn": 10.7,
+      "sim_first_id_turn": 1.18,
+      "human_first_id_turn": 1.19
+    }
+  },
+  "floor_human_vs_human_acc": {
+    "mean": 0.503,
+    "p95": 0.539
+  }
+}

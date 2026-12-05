@@ -175,7 +175,33 @@ serve_vllm() { # name=adapter_dir ...
 }
 case "$SHARD" in
   usersim-c5-a)
-    grep -q '^C9_DONE' /opt/p3/run.log && { finish; exit 0; }
+    grep -q '^C9B_DONE' /opt/p3/run.log && { finish; exit 0; }
+    if grep -q '^C9_DONE' /opt/p3/run.log; then
+      # C9b: in-domain stress test - train on TAU-USI calibration-half (tune) ruler pairs, test on held-out. Stays on the VM/GCS.
+      cd /opt/p3; gsutil -q cp $G3/train_roberta_pairs.py .
+      $PY - <<'PY'
+import json
+out = "/opt/p3/out/eval/"
+g = "/opt/p3/repo/src/experiments/user_fidelity/results/gate_rulers/generations/tauusi_c8clone3p95/"
+for name, src in (("c9b_sim", g + "pairs__clone3__lora.jsonl"), ("c9b_floor", g + "pairs__humanfloor.jsonl")):
+    rows = [r for r in map(json.loads, open(src)) if r["split"] == "tune" and r["sim"].strip() != r["human"].strip()]
+    with open(out + f"train_{name}.jsonl", "w") as f:
+        for r in rows: f.write(json.dumps({k: r[k] for k in ("agent", "human", "sim", "cluster")}) + "\n")
+    print("C9b train", name, len(rows))
+PY
+      T="tauusi_floor=$O/test_tauusi_floor.jsonl tauusi_c9=$O/test_tauusi_c9.jsonl"
+      for m in raw delex; do
+        F=""; [ $m = delex ] && F="--delex"
+        $PY train_roberta_pairs.py $F --epochs 6 --train $O/train_c9b_sim.jsonl --test $T --out $O/roberta_c9b_$m.json 2>&1 | grep -E "^\[|Error|Traceback" | cut -c1-200
+        echo "C9B_$m $(cat $O/roberta_c9b_$m.json | tr -d '\n' | cut -c1-600)"
+      done
+      # floor control: same recipe trained on human-vs-human tune pairs, tested on held-out floor (must be ~0.50)
+      $PY train_roberta_pairs.py --delex --epochs 6 --train $O/train_c9b_floor.jsonl --test tauusi_floor=$O/test_tauusi_floor.jsonl --out $O/roberta_c9b_floorctl.json 2>&1 | grep -E "^\[|Error|Traceback" | cut -c1-200
+      echo "C9B_floorctl $(cat $O/roberta_c9b_floorctl.json | tr -d '\n' | cut -c1-400)"
+      gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+      echo C9B_DONE; date -u
+      finish; exit 0
+    fi
     if grep -q '^C8P_DONE' /opt/p3/run.log; then
       # C9: delex + raw RoBERTa pair detector on clone3 @ T=1.0 top_p 0.95 (GPU only, no API spend)
       cd /opt/p3; gsutil -q cp $G3/vllm_gen.py $G3/train_roberta_pairs.py .
