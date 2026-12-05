@@ -38,7 +38,10 @@ RoBERTa pair detector (C9, C8p config; test = 864 held-out sim-vs-human pairs, 1
 |---|---|---|
 | Permissive bank (4,488 pairs), raw | 0.600 [0.568, 0.626] | 0.469 [0.433, 0.502] |
 | Permissive bank, delex | 0.586 [0.550, 0.620] | 0.429 [0.398, 0.460] |
-| In-domain (761 calibration pairs), raw / delex | 0.509 / 0.457 | 0.461 / 0.494 |
+| In-domain (761 calibration pairs), 6 epochs, raw / delex | 0.509 / 0.457 | 0.461 / 0.494 |
+| In-domain, 20 epochs, raw (2 seeds) | 0.458, 0.502 | 0.442, 0.490 |
+| In-domain, 20 epochs, delex (2 seeds) | 0.487, 0.440 | 0.453, 0.389 |
+| Floor control: human-vs-human calibration pairs, 20 epochs, delex | – | 0.558 [0.525, 0.591] |
 
 Delex masks emails and every digit-bearing token; names are kept.
 
@@ -60,11 +63,18 @@ Delex masks emails and every digit-bearing token; names are kept.
 
 ## Caveats
 
-1. **Detector floor is off.** The permissive-bank detector scores human-vs-human pairs at
-   0.429–0.469, below 0.50, so it separates simulator from human by about 16 points relative to
-   its own floor. The absolute 0.586 is not a clean pass until this is explained.
-2. **In-domain detector did not train.** Its loss stayed at ln 2 for 6 epochs, so its numbers
-   carry no information. A harder run (C9c: 20 epochs, two seeds) is the replacement.
+1. **The human-vs-human pairs are not a chance floor for this detector.** The floor pairs put
+   a participant's reply next to another participant's reply to the *most similar* agent turn
+   (`floor_generation` in `run_gate_rulers.py`), so one side fits the context less well. A
+   context-aware detector can learn that asymmetry (the floor control reaches 0.558), and the
+   permissive-bank detector scores the floor at 0.429–0.469. The right reference for the RoBERTa
+   detector is chance, 0.50. Against chance, the clone is detected at 0.586 delex
+   [0.550, 0.620]: a small residual signal, inside the bar on the point estimate only.
+2. **In-domain detector cannot learn the task.** Across six runs (6 and 20 epochs, raw and
+   delex, two seeds) its training loss stayed at ln 2 on 761 simulator-vs-human calibration
+   pairs, while the same recipe did learn human-vs-human pairs. Its sub-0.50 accuracies are an
+   untrained model plus the strict `> 0.5` tie rule, not evidence. The honest reading is "not
+   separable from 761 pairs", which is weak support, not a pass with a large detector.
 3. **Pass rate is 10 points under humans** (0.535 vs 0.64). Failure types match v3 and
    clone3 at T=0 (DB-state mismatches dominate in all three), and humans talked to a different
    agent, so only the matched GPT-5.2 run can attribute the gap.

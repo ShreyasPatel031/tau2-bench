@@ -1,0 +1,23 @@
+{
+  "model": "FacebookAI/roberta-base",
+  "delex": true,
+  "n_train_pairs": 761,
+  "tests": {
+    "tauusi_floor": {
+      "n": 1050,
+      "acc": 0.453,
+      "ci95": [
+        0.42,
+        0.487
+      ]
+    },
+    "tauusi_c9": {
+      "n": 864,
+      "acc": 0.487,
+      "ci95": [
+        0.457,
+        0.516
+      ]
+    }
+  }
+}
