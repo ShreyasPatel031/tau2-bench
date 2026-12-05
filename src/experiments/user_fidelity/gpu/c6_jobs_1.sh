@@ -396,11 +396,12 @@ PYR
     echo C6U_DONE; date -u
     finish ;;
   usersim-c10-a)
+    # (telecom stages already done on the first c10 VM; skipped on a fresh VM)
     # C10: settled clone3 (T=1.0, top_p 0.95) on telecom (Haiku agent) and with a matched GPT-5.2 agent.
     cd /opt/p3; setup_repo; vllm_install
     mkdir -p $A/clone $A/clone_v3; [ -f $A/clone/adapter_config.json ] || gsutil -q -m cp "$G3/out_usersim-c4-b/adapters/clone/*" $A/clone/
     [ -f $A/clone_v3/adapter_config.json ] || gsutil -q -m cp "$G3/out_usersim-c6-u/adapters/clone_v3/*" $A/clone_v3/
-    if grep -q '^C10T_DONE' /opt/p3/run.log && ! grep -q '^C10B_DONE' /opt/p3/run.log; then
+    if true && ! true; then
       # same-agent baseline for the telecom pass rate: stock Gemini user, Haiku agent, same 40 tasks (no GPU)
       cd /opt/p3/repo/src
       gate c10telbase timeout 5400 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm vbridge/gemini-2.5-flash --agent-llm vbridge/claude-haiku-4-5@20251001 --budget-cap-usd 6 --max-concurrency 24 --domains telecom --per-domain 40 --seed 311 --arms stock+c10telH --tag c10_telecom_stock
@@ -408,7 +409,7 @@ PYR
       cd /opt/p3
     fi
     NEED=0
-    grep -q '^C10T_DONE' /opt/p3/run.log || NEED=1
+    true || NEED=1
     set +x
     OAI=$(gcloud secrets versions access latest --secret usersim-openai-key 2>/dev/null)
     [ -n "$OAI" ] && echo C10_KEY_PRESENT || echo C10_KEY_ABSENT
@@ -420,7 +421,7 @@ PYR
     cd /opt/p3/repo/src
     VP='{"api_base":"http://127.0.0.1:8001/v1","api_key":"x","max_tokens":220,"temperature":1.0,"top_p":0.95,"extra_body":{"chat_template_kwargs":{"enable_thinking":false}}}'
     GD=experiments/user_fidelity/gpu
-    if ! grep -q '^C10T_DONE' /opt/p3/run.log; then
+    if ! true; then
       gate c10tel timeout 5400 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/clone3 --agent-llm vbridge/claude-haiku-4-5@20251001 --budget-cap-usd 6 --max-concurrency 24 --domains telecom --per-domain 40 --seed 311 --arms lora+c10telH --tag c10_telecom --user-llm-args "$VP" --calibration '{"lookup_mask":false,"seed":1}'
       echo C10T_DONE; date -u
     fi
