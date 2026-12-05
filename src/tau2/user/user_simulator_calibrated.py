@@ -177,6 +177,11 @@ class CalibrationConfig:
     # realizer), e.g. {"thinking_budget": 0} to turn provider "thinking" off
     # there. The reply draft always uses the user's own llm_args.
     aux_llm_args: Optional[dict] = None
+    # Model for the auxiliary calls (scenario parsing, controller, behaviour
+    # check, prompt realizer). Unset: the user's own model. Set: that model with
+    # `aux_llm_args` only, so the reply itself can come from a different model
+    # (for example a fine-tuned open model behind a closed-model planner).
+    aux_llm: Optional[str] = None
     # After drafting, check that the reply did the scheduled behavior and
     # retry (strict directive) up to `verify_tries` times if it did not.
     verify_behavior: bool = True
@@ -594,7 +599,9 @@ Rules:
 - About {n_words} words; fewer is fine, never more than {hi}.
 It should stay {behavior_hint}. Output only the message."""
 
-_POLARITY_RE = re.compile(r"^\W*(yes|yeah|yep|yup|sure|ok|okay|correct|right|no|nope|nah)\b", re.I)
+_POLARITY_RE = re.compile(
+    r"^\W*(yes|yeah|yep|yup|sure|ok|okay|correct|right|no|nope|nah)\b", re.I
+)
 
 
 def _polarity(text: str) -> Optional[str]:
@@ -881,11 +888,24 @@ SURFACE_PROFILES: dict[str, dict[str, float]] = {
     }
 }
 _EXPAND = {
-    "i'm": "I am", "i'll": "I will", "i'd": "I would", "i've": "I have",
-    "don't": "do not", "can't": "cannot", "didn't": "did not", "doesn't": "does not",
-    "it's": "it is", "that's": "that is", "won't": "will not", "isn't": "is not",
-    "wasn't": "was not", "haven't": "have not", "couldn't": "could not",
-    "wouldn't": "would not", "what's": "what is", "there's": "there is",
+    "i'm": "I am",
+    "i'll": "I will",
+    "i'd": "I would",
+    "i've": "I have",
+    "don't": "do not",
+    "can't": "cannot",
+    "didn't": "did not",
+    "doesn't": "does not",
+    "it's": "it is",
+    "that's": "that is",
+    "won't": "will not",
+    "isn't": "is not",
+    "wasn't": "was not",
+    "haven't": "have not",
+    "couldn't": "could not",
+    "wouldn't": "would not",
+    "what's": "what is",
+    "there's": "there is",
 }
 _CODE_RE = re.compile(r"\d|^[A-Z]{2,}$|@|_")
 
@@ -906,8 +926,13 @@ def apply_surface_profile(
     trait = {
         k: conv.random() < profile.get(k, 0.0)
         for k in (
-            "strip_final_period", "all_lower", "start_lower", "strip_commas",
-            "expand_contraction", "drop_apostrophe", "curly_apostrophe",
+            "strip_final_period",
+            "all_lower",
+            "start_lower",
+            "strip_commas",
+            "expand_contraction",
+            "drop_apostrophe",
+            "curly_apostrophe",
         )
     }
     out = text.strip()
@@ -915,20 +940,28 @@ def apply_surface_profile(
     m = re.match(r"(?i)^(yes|yeah|yep|no|nope|ok|okay|sure)\b[,.! ]", out + " ")
     if m and not re.search(r"\d|@", out) and "?" not in out:
         if (len(words) <= 4 and rng.random() < profile.get("bare_ack", 0.0)) or (
-            terse and len(words) <= 7 and rng.random() < profile.get("bare_ack_terse", 0.0)
+            terse
+            and len(words) <= 7
+            and rng.random() < profile.get("bare_ack_terse", 0.0)
         ):
             rest = " ".join(words[1:]).lower()
             # never collapse a turn that negates or redirects after the first word
-            if not re.search(r"\b(not|but|instead|only|just|except|other|different|second|first|third)\b", rest):
+            if not re.search(
+                r"\b(not|but|instead|only|just|except|other|different|second|first|third)\b",
+                rest,
+            ):
                 out = m.group(1)
     if len(out.split()) >= 8 and rng.random() < profile.get("dash", 0.0):
         d = rng.choice([" – ", " — ", " -- "])
-        new = re.sub(r"(?<=[a-z]),\s+(?=[a-z])|(?<=[a-z])\.\s+(?=[A-Z])", d, out, count=1)
+        new = re.sub(
+            r"(?<=[a-z]),\s+(?=[a-z])|(?<=[a-z])\.\s+(?=[A-Z])", d, out, count=1
+        )
         out = new
     if rng.random() < profile.get("drop_thanks", 0.0):
         new = re.sub(
             r"(?i)(^|(?<=[.!?,])\s*|\s+)(thanks|thank you)( so much| very much| a lot)?[.! ]*$",
-            "", out,
+            "",
+            out,
         ).strip()
         new = re.sub(r"(?i)^(thanks|thank you)[.!,]\s+", "", new).strip()
         if len(new.split()) >= 1 and new:
@@ -940,19 +973,26 @@ def apply_surface_profile(
     if rng.random() < profile.get("drop_yes_comma", 0.0):
         out = re.sub(r"(?i)^(yes|no),\s+", lambda m: m.group(1) + " ", out)
     if trait["expand_contraction"]:
+
         def _ex(m):
             w = _EXPAND.get(m.group(0).lower().replace("’", "'"))
             if not w:
                 return m.group(0)
             return w[0].upper() + w[1:] if m.group(0)[0].isupper() else w
+
         out = re.sub(r"\b[A-Za-z]+['’](?:m|ll|d|ve|t|s)\b", _ex, out)
     elif trait["drop_apostrophe"]:
         out = re.sub(r"(?<=[A-Za-z])['’](?=(?:m|ll|d|ve|t|s)\b)", "", out)
     elif trait["curly_apostrophe"]:
         out = out.replace("'", "’")
     if opening and rng.random() < profile.get("open_greet", 0.0):
-        if not re.match(r"(?i)\W*(hi|hello|hey|good (morning|afternoon|evening))\b", out):
-            g = rng.choices(["Hi, ", "Hello, ", "Hi ", "Hi there, ", "Hello. ", "Hey, "], [42, 16, 14, 6, 14, 8])[0]
+        if not re.match(
+            r"(?i)\W*(hi|hello|hey|good (morning|afternoon|evening))\b", out
+        ):
+            g = rng.choices(
+                ["Hi, ", "Hello, ", "Hi ", "Hi there, ", "Hello. ", "Hey, "],
+                [42, 16, 14, 6, 14, 8],
+            )[0]
             body = out if out[:2] in ("I ", "I'", "I’") else out[0].lower() + out[1:]
             if g.endswith(". "):
                 body = out
@@ -976,7 +1016,9 @@ _AGENT_WAITING_RE = re.compile(
     r"|\(yes/no\)|\byes or no\b|which (one|option)|to proceed)[^?]*\?",
     re.I,
 )
-_ANYTHING_ELSE_RE = re.compile(r"anything else|further assistance|have a (great|good|nice)", re.I)
+_ANYTHING_ELSE_RE = re.compile(
+    r"anything else|further assistance|have a (great|good|nice)", re.I
+)
 
 
 def _trigrams(text: str) -> list[tuple[str, ...]]:
@@ -1216,7 +1258,10 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         domain = _guess_domain(self.instructions or "")
         if cfg.ledger:
             state.ledger = build_ledger(
-                self.instructions or "", self.llm, self.llm_args, cfg.aux_llm_args
+                self.instructions or "",
+                cfg.aux_llm or self.llm,
+                {} if cfg.aux_llm else self.llm_args,
+                cfg.aux_llm_args,
             )
             domain = state.ledger.domain
             # Teacher-forced histories: mark what earlier user turns already gave.
@@ -1231,7 +1276,10 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                 state.guard = ScenarioSlotLedger(domain=domain)
             elif state.ledger is None:
                 state.guard = build_ledger(
-                    self.instructions or "", self.llm, self.llm_args, cfg.aux_llm_args
+                    self.instructions or "",
+                    cfg.aux_llm or self.llm,
+                    {} if cfg.aux_llm else self.llm_args,
+                    cfg.aux_llm_args,
                 )
                 domain = state.guard.domain
             state.persona = get_bank().sample_persona(domain, rng)
@@ -1269,8 +1317,15 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
         return "\n".join(lines) or "(start of conversation)"
 
     def _llm(self, messages: list, call_name: str, **overrides) -> AssistantMessage:
-        args = {**self.llm_args, **(self.calibration.aux_llm_args or {}), **overrides}
-        return generate(model=self.llm, messages=messages, call_name=call_name, **args)
+        cfg = self.calibration
+        base = {} if cfg.aux_llm else self.llm_args
+        args = {**base, **(cfg.aux_llm_args or {}), **overrides}
+        return generate(
+            model=cfg.aux_llm or self.llm,
+            messages=messages,
+            call_name=call_name,
+            **args,
+        )
 
     # -- behavior layer ------------------------------------------------------
 
@@ -1406,7 +1461,10 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
             plan.behavior = "terse_ack"
         else:
             prof = SURFACE_PROFILES.get(self.calibration.surface_profile or "") or {}
-            for b, key in (("pushback", "pushback_scale"), ("question_back", "question_scale")):
+            for b, key in (
+                ("pushback", "pushback_scale"),
+                ("question_back", "question_scale"),
+            ):
                 if b in dist and key in prof:
                     dist[b] = dist[b] * prof[key]
             plan.behavior = rng.choices(list(dist), weights=list(dist.values()))[0]
@@ -1697,8 +1755,13 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                 if (
                     backup is None
                     and check_candidate(
-                        cand, draft_body, led, exposed, context,
-                        gated=state.ledger is not None, atomic=True,
+                        cand,
+                        draft_body,
+                        led,
+                        exposed,
+                        context,
+                        gated=state.ledger is not None,
+                        atomic=True,
                     )
                     is None
                     and lost_act(draft_body, cand) != "question"
@@ -1928,7 +1991,9 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                 if not _ROLE_INVERSION_RE.search(x)
             ]
             content = " ".join([" ".join(keep).strip() or "Okay", *tokens]).strip()
-            trace.note = (trace.note + " " if trace.note else "") + "role_inversion_scrubbed"
+            trace.note = (
+                trace.note + " " if trace.note else ""
+            ) + "role_inversion_scrubbed"
         trace.final = content
         state.turn += 1
         raw = dict(planned.raw_data or {}) if planned.raw_data else {}
@@ -1988,7 +2053,9 @@ class CalibratedUserSimulator(UserSimulator[CalibratedUserState]):
                 if why is None:
                     break
                 args = dict(self.llm_args or {})
-                args["temperature"] = min(1.2, float(args.get("temperature", 0.7)) + 0.3)
+                args["temperature"] = min(
+                    1.2, float(args.get("temperature", 0.7)) + 0.3
+                )
                 reply = generate(
                     model=self.llm,
                     messages=system_messages + state.flip_roles(),
