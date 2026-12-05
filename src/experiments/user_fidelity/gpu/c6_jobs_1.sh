@@ -1,4 +1,5 @@
 set -x
+# c8p: clone3 at temperature 1.0 with top_p 0.95 (trims the tail that produced a few invented ids).
 # c7t: every clone rollout so far sampled the user at temperature 0 (run_tau2_gate default);
 # the clone is a distribution model, so this run samples at 1.0 with nothing else changed.
 # c7a: no training. Clone adapter + repeat guard keeping the lowest-overlap resample (4 tries)
@@ -174,6 +175,25 @@ serve_vllm() { # name=adapter_dir ...
 }
 case "$SHARD" in
   usersim-c5-a)
+    grep -q '^C8P_DONE' /opt/p3/run.log && { finish; exit 0; }
+    if grep -q '^C7T_DONE' /opt/p3/run.log; then
+      serve_vllm clone=$A/clone clone3=$A/clone_v3 || { finish; exit 1; }
+      cd /opt/p3/repo/src
+      VP='{"api_base":"http://127.0.0.1:8001/v1","api_key":"x","max_tokens":220,"temperature":1.0,"top_p":0.95,"extra_body":{"chat_template_kwargs":{"enable_thinking":false}}}'
+      GTC="timeout 5400 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/clone3 --agent-llm vbridge/claude-haiku-4-5@20251001 --budget-cap-usd 10 --max-concurrency 32 --domains airline retail --per-domain 500"
+      PIDS=""
+      for t in 1 2 3; do
+        ( gate c8pH$t $GTC --seed 30$t --arms lora+c8pHt$t --tag c8p_clone3_t1_p95_t$t --user-llm-args "$VP" --calibration "{\"lookup_mask\":false,\"seed\":$t}" ) &
+        PIDS="$PIDS $!"
+      done
+      uv run python -m experiments.user_fidelity.run_gate_rulers --human-dir /opt/p3/ext --user-llm openai/clone3 --workers 48 --ruler tauusi --tag c8clone3p95 --arms lora --user-llm-args "$VP" --calibration '{"lookup_mask":false}' 2>&1 | flt; sync
+      gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+      wait $PIDS
+      gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+      pkill -f "vllm serve"
+      echo C8P_DONE; date -u
+      finish; exit 0
+    fi
     grep -q '^C7T_DONE' /opt/p3/run.log && { finish; exit 0; }
     if grep -q '^C6B_DONE' /opt/p3/run.log; then
       setup_repo

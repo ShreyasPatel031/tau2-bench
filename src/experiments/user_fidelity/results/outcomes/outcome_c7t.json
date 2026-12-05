@@ -1,0 +1,198 @@
+{
+  "n_tasks": 164,
+  "join": "bijective scenario map",
+  "arms": {
+    "haiku_v3_3trials": {
+      "point": {
+        "pass_rate": 0.567,
+        "human_pass_rate": 0.64,
+        "agree_with_human_majority": 0.64,
+        "pearson_r": 0.353,
+        "spearman_rho": 0.36,
+        "mae": 0.313,
+        "ece5": 0.098
+      },
+      "ci95": {
+        "pass_rate": [
+          0.508,
+          0.626
+        ],
+        "human_pass_rate": [
+          0.587,
+          0.693
+        ],
+        "agree_with_human_majority": [
+          0.567,
+          0.714
+        ],
+        "pearson_r": [
+          0.201,
+          0.481
+        ],
+        "spearman_rho": [
+          0.215,
+          0.487
+        ],
+        "mae": [
+          0.268,
+          0.362
+        ],
+        "ece5": [
+          0.065,
+          0.175
+        ]
+      },
+      "by_domain": {
+        "airline": {
+          "pass_rate": 0.507,
+          "human_pass_rate": 0.52,
+          "agree_with_human_majority": 0.7,
+          "pearson_r": 0.483,
+          "spearman_rho": 0.484,
+          "mae": 0.267,
+          "ece5": 0.147
+        },
+        "retail": {
+          "pass_rate": 0.594,
+          "human_pass_rate": 0.693,
+          "agree_with_human_majority": 0.614,
+          "pearson_r": 0.264,
+          "spearman_rho": 0.275,
+          "mae": 0.333,
+          "ece5": 0.105
+        }
+      }
+    },
+    "clone3_3trials": {
+      "point": {
+        "pass_rate": 0.579,
+        "human_pass_rate": 0.64,
+        "agree_with_human_majority": 0.707,
+        "pearson_r": 0.401,
+        "spearman_rho": 0.402,
+        "mae": 0.313,
+        "ece5": 0.138
+      },
+      "ci95": {
+        "pass_rate": [
+          0.512,
+          0.65
+        ],
+        "human_pass_rate": [
+          0.587,
+          0.693
+        ],
+        "agree_with_human_majority": [
+          0.64,
+          0.78
+        ],
+        "pearson_r": [
+          0.257,
+          0.533
+        ],
+        "spearman_rho": [
+          0.254,
+          0.537
+        ],
+        "mae": [
+          0.26,
+          0.364
+        ],
+        "ece5": [
+          0.085,
+          0.205
+        ]
+      },
+      "by_domain": {
+        "airline": {
+          "pass_rate": 0.453,
+          "human_pass_rate": 0.52,
+          "agree_with_human_majority": 0.7,
+          "pearson_r": 0.362,
+          "spearman_rho": 0.351,
+          "mae": 0.36,
+          "ece5": 0.133
+        },
+        "retail": {
+          "pass_rate": 0.635,
+          "human_pass_rate": 0.693,
+          "agree_with_human_majority": 0.711,
+          "pearson_r": 0.383,
+          "spearman_rho": 0.392,
+          "mae": 0.292,
+          "ece5": 0.14
+        }
+      }
+    },
+    "clone3_t10_3trials": {
+      "point": {
+        "pass_rate": 0.575,
+        "human_pass_rate": 0.64,
+        "agree_with_human_majority": 0.64,
+        "pearson_r": 0.265,
+        "spearman_rho": 0.263,
+        "mae": 0.329,
+        "ece5": 0.081
+      },
+      "ci95": {
+        "pass_rate": [
+          0.516,
+          0.63
+        ],
+        "human_pass_rate": [
+          0.587,
+          0.693
+        ],
+        "agree_with_human_majority": [
+          0.567,
+          0.72
+        ],
+        "pearson_r": [
+          0.107,
+          0.422
+        ],
+        "spearman_rho": [
+          0.106,
+          0.421
+        ],
+        "mae": [
+          0.28,
+          0.376
+        ],
+        "ece5": [
+          0.057,
+          0.159
+        ]
+      },
+      "by_domain": {
+        "airline": {
+          "pass_rate": 0.433,
+          "human_pass_rate": 0.52,
+          "agree_with_human_majority": 0.64,
+          "pearson_r": 0.367,
+          "spearman_rho": 0.378,
+          "mae": 0.313,
+          "ece5": 0.127
+        },
+        "retail": {
+          "pass_rate": 0.637,
+          "human_pass_rate": 0.693,
+          "agree_with_human_majority": 0.64,
+          "pearson_r": 0.149,
+          "spearman_rho": 0.145,
+          "mae": 0.336,
+          "ece5": 0.085
+        }
+      }
+    }
+  },
+  "human_leave_one_out": {
+    "pass_rate": 0.64,
+    "human_pass_rate": 0.64,
+    "agree_with_human_majority": 0.738,
+    "pearson_r": 0.474,
+    "spearman_rho": 0.471,
+    "mae": 0.28,
+    "ece5": 0.057
+  }
+}
