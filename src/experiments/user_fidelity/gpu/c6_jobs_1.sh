@@ -1,4 +1,6 @@
 set -x
+# c6b: clone2 overshot (shorter, fewer periods, more lowercase), so clone3 is retrained from the
+# clone on 144 length-balanced pairs (phase3/c6_fix3/); c5-a evaluates it after the clone2 trials.
 # c6 v2: the first pair build copied no rollouts (cp without -r), so it had 0 live pairs.
 # c6: failure-harvest + real-prefix preference pairs, length-normalised DPO from the clone
 # (AUDIT_RESPONSE_C5_MID.md); pairs and evaluation on c5-a, training on c6-t when it exists.
@@ -168,7 +170,28 @@ serve_vllm() { # name=adapter_dir ...
 }
 case "$SHARD" in
   usersim-c5-a)
-    grep -q '^C6_DONE' /opt/p3/run.log && { finish; exit 0; }
+    grep -q '^C6B_DONE' /opt/p3/run.log && { finish; exit 0; }
+    if grep -q '^C6_DONE' /opt/p3/run.log; then
+      t=0; until gsutil -q stat $G3/out_usersim-c6-u/adapters/clone_v3/DONE || [ $t -gt 10800 ]; do sleep 60; t=$((t+60)); done
+      mkdir -p $A/clone_v3 && gsutil -q -m cp "$G3/out_usersim-c6-u/adapters/clone_v3/*" $A/clone_v3/
+      [ -f $A/clone_v3/DONE ] || { echo C6B_NO_ADAPTER; finish; exit 1; }
+      serve_vllm clone=$A/clone clone3=$A/clone_v3 || { finish; exit 1; }
+      cd /opt/p3/repo/src
+      RGC="uv run python -m experiments.user_fidelity.run_gate_rulers --human-dir /opt/p3/ext --user-llm openai/clone3 --workers 64"
+      GTC="timeout 5400 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/clone3 --agent-llm vbridge/claude-haiku-4-5@20251001 --budget-cap-usd 10 --max-concurrency 32 --domains airline retail --per-domain 500"
+      $RGC --ruler tauusi --tag c6clone3 --arms lora --user-llm-args "$VL" --calibration '{"lookup_mask":false}' 2>&1 | flt; sync
+      gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+      PIDS=""
+      for t in 1 2 3; do
+        ( gate c6bH$t $GTC --seed 30$t --arms lora+c6bHt$t --tag c6_clone3_haiku_t$t --user-llm-args "$VL" --calibration "{\"lookup_mask\":false,\"seed\":$t}" ) &
+        PIDS="$PIDS $!"
+      done
+      wait $PIDS
+      gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+      pkill -f "vllm serve"
+      echo C6B_DONE; date -u
+      finish; exit 0
+    fi
     setup_repo; vllm_install
     gsutil -q cp $G3/data/train_task_keys_tau2.json $G3/data/clone_mix_train.jsonl data/
     mkdir -p $A/clone /opt/p3/c4runs /opt/p3/out/fix2 && gsutil -q -m cp "$G3/out_usersim-c4-b/adapters/clone/*" $A/clone/
@@ -242,5 +265,15 @@ PYR
     [ -f $A/clone_v2/adapter_config.json ] && touch $A/clone_v2/DONE
     gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
     echo C6T_DONE; date -u
+    finish ;;
+  usersim-c6-u)
+    grep -q '^C6U_DONE' /opt/p3/run.log && { finish; exit 0; }
+    fast_kernels
+    mkdir -p $A/clone /opt/p3/out/fix3 && gsutil -q -m cp "$G3/out_usersim-c4-b/adapters/clone/*" $A/clone/
+    gsutil -q -m cp "$G3/c6_fix3/*" /opt/p3/out/fix3/
+    $PY lora_train.py dpo --data /opt/p3/out/fix3/fix_ctx.jsonl --pairs /opt/p3/out/fix3/fix_pairs.jsonl --adapter-in $A/clone --out $A/clone_v3 --norm --beta 0.5 --lr 2e-5 --replay /opt/p3/out/fix3/replay.jsonl --max-len 3072 --max-hours 2 2>&1 | lb
+    [ -f $A/clone_v3/adapter_config.json ] && touch $A/clone_v3/DONE
+    gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+    echo C6U_DONE; date -u
     finish ;;
 esac
