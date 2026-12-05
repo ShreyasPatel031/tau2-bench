@@ -175,7 +175,40 @@ serve_vllm() { # name=adapter_dir ...
 }
 case "$SHARD" in
   usersim-c5-a)
-    grep -q '^C8P_DONE' /opt/p3/run.log && { finish; exit 0; }
+    grep -q '^C9_DONE' /opt/p3/run.log && { finish; exit 0; }
+    if grep -q '^C8P_DONE' /opt/p3/run.log; then
+      # C9: delex + raw RoBERTa pair detector on clone3 @ T=1.0 top_p 0.95 (GPU only, no API spend)
+      cd /opt/p3; gsutil -q cp $G3/vllm_gen.py $G3/train_roberta_pairs.py .
+      (tail -n +1001 data/dpo_r1.jsonl; sed -n '1001,3400p' data/dpo_r2.jsonl) | head -5000 > data/fair_train_ctx.jsonl
+      serve_vllm clone=$A/clone clone3=$A/clone_v3 || { finish; exit 1; }
+      cd /opt/p3
+      $PY vllm_gen.py --data data/fair_train_ctx.jsonl --out $O/fair_train_gen_c9.jsonl --model clone3 --temp 1.0 --top-p 0.95 2>&1 | tail -5 | cut -c1-200
+      pkill -f "vllm serve"; sleep 20
+      $PY - <<'PY'
+import json
+out = "/opt/p3/out/eval/"
+n = 0
+with open(out + "fair_train_pairs_c9.jsonl", "w") as f:
+    for l in open(out + "fair_train_gen_c9.jsonl"):
+        r = json.loads(l)
+        if r.get("sim") and r.get("human") and r["sim"].strip() != r["human"].strip():
+            f.write(json.dumps({"agent": r["agent"], "human": r["human"], "sim": r["sim"], "cluster": r["id"].rsplit("_u", 1)[0]}) + "\n"); n += 1
+print("C9 fair train pairs", n)
+g = "/opt/p3/repo/src/experiments/user_fidelity/results/gate_rulers/generations/tauusi_c8clone3p95/"
+for name, src in (("tauusi_c9", g + "pairs__clone3__lora.jsonl"), ("tauusi_floor", g + "pairs__humanfloor.jsonl")):
+    rows = [r for r in map(json.loads, open(src)) if r["split"] == "heldout"]
+    with open(out + f"test_{name}.jsonl", "w") as f:
+        for r in rows: f.write(json.dumps({k: r[k] for k in ("agent", "human", "sim", "cluster")}) + "\n")
+    print("C9 test", name, len(rows))
+PY
+      T="tauusi_floor=$O/test_tauusi_floor.jsonl tauusi_c9=$O/test_tauusi_c9.jsonl"
+      $PY train_roberta_pairs.py --train $O/fair_train_pairs_c9.jsonl --test $T --out $O/roberta6k_c9_raw.json 2>&1 | grep -E "^\[|Error|Traceback" | cut -c1-200
+      $PY train_roberta_pairs.py --delex --train $O/fair_train_pairs_c9.jsonl --test $T --out $O/roberta6k_c9_delex.json 2>&1 | grep -E "^\[|Error|Traceback" | cut -c1-200
+      echo "C9_RAW $(cat $O/roberta6k_c9_raw.json | tr -d '\n' | cut -c1-600)"; echo "C9_DELEX $(cat $O/roberta6k_c9_delex.json | tr -d '\n' | cut -c1-600)"
+      gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+      echo C9_DONE; date -u
+      finish; exit 0
+    fi
     if grep -q '^C7T_DONE' /opt/p3/run.log; then
       serve_vllm clone=$A/clone clone3=$A/clone_v3 || { finish; exit 1; }
       cd /opt/p3/repo/src

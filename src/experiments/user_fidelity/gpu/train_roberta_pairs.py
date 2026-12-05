@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -35,13 +36,25 @@ def load(p):
     return [json.loads(x) for x in open(p) if x.strip()]
 
 
+DELEX = False
+
+
+def delex(t):
+    """Mask entity values so the detector cannot key on ids/numbers/emails."""
+    if not DELEX:
+        return t
+    t = re.sub(r"\S+@\S+\.\w+", "<EMAIL>", t)
+    return re.sub(r"[#$]?\b(?=\w*\d)[\w.,/-]*\w\b", "<ID>", t)
+
+
 def texts(rows):
     out, y = [], []
     for r in rows:
-        a = r["agent"][-300:]
+        a = delex(r["agent"][-300:])
+        h, s = delex(r["human"]), delex(r["sim"])
         out += [
-            a + SEP + r["human"] + SEP + r["sim"],
-            a + SEP + r["sim"] + SEP + r["human"],
+            a + SEP + h + SEP + s,
+            a + SEP + s + SEP + h,
         ]
         y += [1, 0]  # 1 = second reply is the simulated one
     return out, y
@@ -77,7 +90,10 @@ def main():
     ap.add_argument("--bs", type=int, default=32)
     ap.add_argument("--max-len", type=int, default=192)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--delex", action="store_true")
     args = ap.parse_args()
+    global DELEX
+    DELEX = args.delex
     torch.manual_seed(args.seed)
     tok = AutoTokenizer.from_pretrained(args.model)
     model = AutoModelForSequenceClassification.from_pretrained(
@@ -106,7 +122,7 @@ def main():
             flush=True,
         )
     model.eval()
-    report = {"model": args.model, "n_train_pairs": len(tr), "tests": {}}
+    report = {"model": args.model, "delex": args.delex, "n_train_pairs": len(tr), "tests": {}}
     for spec in args.test:
         name, path = spec.split("=", 1)
         te = load(path)
