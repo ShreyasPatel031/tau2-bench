@@ -242,6 +242,9 @@ def main() -> None:
     ap.add_argument("--user-llm-args", default="{}")
     ap.add_argument("--domains", nargs="+", default=None)
     ap.add_argument("--calibration", default="{}")
+    ap.add_argument(
+        "--task-keys-file", default=None, help='JSON list of "domain:task_id" to run'
+    )
     args = ap.parse_args()
 
     os.environ["TAU2_VBRIDGE_MAX_USD"] = str(args.budget_cap_usd)
@@ -262,6 +265,11 @@ def main() -> None:
     work = OUT / "runs"
     work.mkdir(parents=True, exist_ok=True)
     tasks = gate_tasks(args.per_domain, domains=args.domains)
+    if args.task_keys_file:
+        # restrict to given "domain:task_id" keys (e.g. the clone's training tasks)
+        keep = set(json.load(open(args.task_keys_file)))
+        tasks = {d: [i for i in ids if f"{d}:{i}" in keep] for d, ids in tasks.items()}
+        tasks = {d: ids for d, ids in tasks.items() if ids}
     sfile = (
         OUT
         / f"gate45_{tag(args.user_llm)}__agent_{tag(args.agent_llm)}{('_' + args.tag) if args.tag else ''}.json"

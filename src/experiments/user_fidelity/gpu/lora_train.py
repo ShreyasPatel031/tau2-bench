@@ -476,7 +476,11 @@ def cmd_dpo(a):
     ctx = {r["id"]: r for r in load_rows(a.data)}
     pairs = [p for p in load_rows(a.pairs, a.limit) if p["id"] in ctx]
     random.Random(a.seed).shuffle(pairs)
-    log(f"[dpo] {len(pairs)} preference pairs, beta {a.beta}")
+    replay = load_rows(a.replay) if a.replay else []
+    random.Random(a.seed + 1).shuffle(replay)
+    log(
+        f"[dpo] {len(pairs)} preference pairs, beta {a.beta}, replay rows {len(replay)}"
+    )
     enc = []
     for p in pairs:
         r = ctx[p["id"]]
@@ -490,9 +494,10 @@ def cmd_dpo(a):
     t0 = time.time()
     with torch.no_grad():
         for i, (pos, neg) in enumerate(enc):
-            refs.append(
-                (float(seq_logp(model, *pos)[0]), float(seq_logp(model, *neg)[0]))
-            )
+            (lp0, n_p), (ln0, n_n) = seq_logp(model, *pos), seq_logp(model, *neg)
+            if a.norm:
+                lp0, ln0 = lp0 / max(1, n_p), ln0 / max(1, n_n)
+            refs.append((float(lp0), float(ln0)))
             if (i + 1) % 400 == 0:
                 log(
                     f"[dpo] ref {i + 1}/{len(enc)} {(i + 1) / (time.time() - t0):.2f} pairs/s"
@@ -507,10 +512,18 @@ def cmd_dpo(a):
     opt.zero_grad()
     for i, ((pos, neg), (rp, rn)) in enumerate(zip(enc, refs)):
         try:
-            lp, _ = seq_logp(model, *pos)
-            ln, _ = seq_logp(model, *neg)
+            lp, n_p = seq_logp(model, *pos)
+            ln, n_n = seq_logp(model, *neg)
+            if a.norm:  # per-token margins: no reward for simply being shorter
+                lp, ln = lp / max(1, n_p), ln / max(1, n_n)
             margin = (lp - rp) - (ln - rn)
             loss = -torch.nn.functional.logsigmoid(a.beta * margin)
+            if replay:  # keep the cloned behaviour: one supervised row per pair
+                rr = replay[i % len(replay)]
+                renc = encode(tok, rr, a.max_len)
+                if renc:
+                    rlp, rn_tok = seq_logp(model, *renc)
+                    loss = loss + a.replay_weight * (-rlp / max(1, rn_tok))
             (loss / a.accum).backward()
         except (torch.OutOfMemoryError, RuntimeError) as e:
             if "out of memory" not in str(e).lower():
@@ -610,6 +623,13 @@ def main():
     s.add_argument("--adapter-in", required=True)
     s.add_argument("--out", required=True)
     s.add_argument("--beta", type=float, default=0.15)
+    s.add_argument("--replay", default="", help="SFT rows mixed in, one per pair")
+    s.add_argument("--replay-weight", type=float, default=1.0)
+    s.add_argument(
+        "--norm",
+        action="store_true",
+        help="length-normalised (per-token) log-probabilities in the margin",
+    )
     s.add_argument("--lr", type=float, default=2e-5)
     s.add_argument("--accum", type=int, default=8)
     s.add_argument("--max-len", type=int, default=2048)
