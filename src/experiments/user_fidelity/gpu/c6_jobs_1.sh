@@ -448,3 +448,4 @@ PYR
     finish; exit 0
     ;;
 esac
+# c10 full run: pilot 0.076 USD/sim, cache hit 0.84
