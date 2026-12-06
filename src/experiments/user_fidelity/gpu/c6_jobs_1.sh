@@ -492,6 +492,49 @@ PYR
     echo C11_DONE; date -u
     finish; exit 0
     ;;
+  usersim-c12-a)
+    # C12: one DPO round for stop calibration, starting from clone3. Gate = ruler (stop hazard) + Haiku x3 held-out.
+    grep -q '^C12_DONE' /opt/p3/run.log && { finish; exit 0; }
+    cd /opt/p3; setup_repo; vllm_install; fast_kernels
+    gsutil -q cp $G3/data/train_task_keys_tau2.json $G3/data/clone_mix_train.jsonl data/
+    mkdir -p $A/clone_v3 /opt/p3/out/fix5 /opt/p3/fix3
+    [ -f $A/clone_v3/adapter_config.json ] || gsutil -q -m cp "$G3/out_usersim-c6-u/adapters/clone_v3/*" $A/clone_v3/
+    gsutil -q cp $G3/c6_fix3/replay.jsonl /opt/p3/fix3/
+    if [ ! -f $A/clone_v5/DONE ]; then
+      if [ ! -s /opt/p3/out/fix5/fix_pairs.jsonl ]; then
+        serve_vllm clone3=$A/clone_v3 || { finish; exit 1; }
+        cd /opt/p3/repo/src
+        uv run python -m experiments.user_fidelity.build_stop_pairs --rows /opt/p3/data/clone_mix_train.jsonl \
+          --train-keys /opt/p3/data/train_task_keys_tau2.json --api-base http://127.0.0.1:8001/v1 --model clone3 \
+          --out-dir /opt/p3/out/fix5 2>&1 | grep -E "^\[stopfix\]|Traceback|Error" | cut -c1-900
+        cd /opt/p3; pkill -f "vllm serve"; sleep 20
+        gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+      fi
+      [ -s /opt/p3/out/fix5/fix_pairs.jsonl ] || { echo C12_NO_PAIRS; finish; exit 1; }
+      cp /opt/p3/repo/src/experiments/user_fidelity/gpu/lora_train.py lora_train.py
+      $PY lora_train.py dpo --data /opt/p3/out/fix5/fix_ctx.jsonl --pairs /opt/p3/out/fix5/fix_pairs.jsonl --adapter-in $A/clone_v3 --out $A/clone_v5 --norm --norm-min 10 --beta 0.5 --lr 2e-5 --replay /opt/p3/fix3/replay.jsonl --max-len 3072 --max-hours 2 2>&1 | lb
+      [ -f $A/clone_v5/adapter_config.json ] && touch $A/clone_v5/DONE
+      gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+      echo C12_TRAINED; date -u
+    fi
+    [ -f $A/clone_v5/DONE ] || { echo C12_NO_ADAPTER; finish; exit 1; }
+    serve_vllm clone5=$A/clone_v5 || { finish; exit 1; }
+    cd /opt/p3/repo/src
+    VP='{"api_base":"http://127.0.0.1:8001/v1","api_key":"x","max_tokens":220,"temperature":1.0,"top_p":0.95,"extra_body":{"chat_template_kwargs":{"enable_thinking":false}}}'
+    GD=experiments/user_fidelity/gpu
+    uv run python -m experiments.user_fidelity.run_gate_rulers --human-dir /opt/p3/ext --user-llm openai/clone5 --workers 48 --ruler tauusi --tag c12clone5p95 --arms lora --user-llm-args "$VP" --calibration '{"lookup_mask":false}' 2>&1 | flt; sync
+    gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+    echo C12_RULER_DONE; date -u
+    PIDS=""
+    for t in 1 2 3; do
+      ( gate c12H$t timeout 5400 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/clone5 --agent-llm vbridge/claude-haiku-4-5@20251001 --budget-cap-usd 6 --max-concurrency 32 --domains airline retail --per-domain 500 --task-keys-file $GD/heldout_task_keys_tau2.json --seed 34$t --arms lora+c12Ht$t --tag c12_haiku_t$t --user-llm-args "$VP" --calibration "{\"lookup_mask\":false,\"seed\":$t}" ) &
+      PIDS="$PIDS $!"
+    done
+    wait $PIDS
+    pkill -f "vllm serve"
+    echo C12_DONE; date -u
+    finish; exit 0
+    ;;
   usersim-zt-eval)
     # Held-out Haiku x3 for the zero-TAU-USI adapter (trained on usersim-zt1 by the audit agent).
     grep -q '^ZTE_DONE' /opt/p3/run.log && { finish; exit 0; }
