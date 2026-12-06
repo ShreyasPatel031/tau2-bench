@@ -129,6 +129,39 @@ USI_5 82.4 +- 1.8 (D1 77.9, D3 69.8), ECE 0.131, trajectory AUROC 0.779. clone3 
 164 tasks (half of them in its training half): pass 0.535, agreement 0.616, r 0.338
 [0.185, 0.475], USI_5 89.4 +- 1.1, AUROC 0.662.
 
+## Outcome gap diagnosis (2026-12-06) and C12
+
+**The outcome-r comparison above is not like-for-like.** The human ceiling (0.439) is one
+participant against the mean of the other two; the simulator figure (0.330) is the mean of three
+trials against the mean of three participants, which averaging flatters. Same shapes, held-out,
+GPT-5.2 agent:
+
+| | Humans | clone3 |
+|---|---|---|
+| One run vs mean of two participants | 0.434 | 0.183 |
+| One run vs one other run of the same kind | 0.362 | 0.253 |
+| Mean of 3 vs mean of 3 participants | 0.63 expected for a second human group (Spearman-Brown) | 0.330 |
+
+So the simulator is at roughly half the human ceiling, and its own trial-to-trial consistency
+is lower than participants' (0.253 vs 0.362).
+
+**Where it diverges.** 13 of 92 tasks have simulator pass at least 0.67 below participants; 4
+the other way. On those 13, participants use 13.5 turns and 125 words, the simulator 9.7 turns
+and 82 words; 33 of 34 failing runs are database mismatches and 28 have a required agent action
+that never happened.
+
+**Verified cause on real prefixes.** On 1,970 held-out contexts where the participant kept
+talking, clone3 ends the conversation in 3.3% of samples: 0% in turns 1-3, 2.8% in turns 4-7,
+8.1% in turns 8-12, 10.3% after turn 12; 7.1% right after an agent confirmation, 13.9% after a
+transfer mention, 17.9% after "anything else?". Compounded over a 12-turn conversation that is
+roughly a 40% chance of leaving before the participant would have.
+
+**C12 (running).** One preference round from clone3 on calibration-half pairs: participant
+continued but a clone sample stops (prefer the participant's reply), balanced 1:1 with
+participant stopped but a sample keeps talking (prefer stop). Gate: stop rate on held-out
+prefixes, text ruler <= 0.59, then held-out Haiku x3 against clone3 (pass 0.507, r 0.293,
+turns). GPT-5.2 only if that passes.
+
 ## Memorisation check
 
 `run_memorisation_check.py`: simulator replies of 8+ words on held-out tasks against the 2,608
