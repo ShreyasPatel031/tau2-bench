@@ -71,18 +71,23 @@ USI_5 are at the human level. Outcome r (0.330) is still under the 0.35 bar and 
 ceiling (0.439), with a wide interval. Pass rate is 7 points under humans and conversations are
 about 1.7 user turns shorter.
 
-**Disclosure check (owner's blind-test note).** When the agent asks for a detail (regex on the
-agent turn), held-out, GPT-5.2 agent on both sides:
+**Disclosure check (owner's blind-test note) — corrected 2026-12-06.** The first version of
+this table ran the "agent asks for a detail" regex on raw TAU-USI agent messages, which embed
+tool calls and tool output. That inflated the human-side count of "asks" and understated how
+often participants answer. With customer-visible agent text only (`visible_agent_text`),
+held-out:
 
-| | Humans | clone3 |
-|---|---|---|
-| Reply contains a value | 23.3% | 28.0% |
-| Asked for 2+ details: gives all | 1.5% | 5.2% |
-| Asked for 2+ details: gives none | 71.4% | 57.6% |
-| Reply hedges | 6.9% | 8.4% |
+| | Humans | clone3, GPT-5.2 | clone3, Haiku | zt1, Haiku |
+|---|---|---|---|---|
+| Reply contains a value | 27.4% | 28.0% | 26.0% | 32.9% |
+| Asked for 2+ details: gives all | 3.5% | 5.2% | 1.6% | 3.0% |
+| Asked for 2+ details: gives none | 59.9% | 57.6% | 63.1% | 57.3% |
+| Reply hedges | 8.3% | 8.4% | 7.1% | 9.1% |
 
-The clone hands over requested details more readily than real customers. This supports the
-owner's observation and is a candidate cause of the shorter conversations.
+(Uncorrected human figures were 23.3% / 1.5% / 71.4% / 6.9%.) clone3 is within about 2 points
+of participants on every row. The over-disclosure gap reported earlier was mostly a measurement
+artefact; it is one rater's impression plus a small residual on "gives all". Only zt1 gives
+values clearly more often.
 
 ## C11 (over-disclosure DPO round) and zero-TAU-USI clone (zt1)
 
@@ -97,10 +102,10 @@ the 92 held-out keys (5.50 USD at assumed prices).
 | asked 2+ details: gives all | 1-3% | 4.7% | 4.4% |
 | user turns per conversation | >= 9.5 | 8.9 | 8.6 |
 
-All four bars missed and disclosure did not move. The pair statistics explain why: on 1,855
-calibration contexts where the agent asks for a detail, clone3 already gives a value slightly
-less often than participants (28.6% vs 30.8%). The over-disclosure seen in rollouts is not a
-single-turn effect on real prefixes, so pairs from real prefixes cannot fix it. clone3 stays the
+All four bars missed and disclosure did not move. The premise was wrong: the corrected
+disclosure table above shows clone3 was already at the participants' rate (and the pair
+statistics agreed: 28.6% vs 30.8% on 1,855 calibration contexts). The "gives all 1-3%" bar was
+set from the uncorrected human figure. clone3 stays the
 release candidate.
 
 **zt1: clone recipe with no TAU-USI data.** SFT on 6,000 non-TAU-USI rows (audit agent's run),
@@ -112,7 +117,7 @@ same serving configuration, 92 held-out keys, Haiku 4.5 agent, 3 trials.
 | zt1 (zero TAU-USI) | 0.608 / 0.601 / 0.134 | 82.1 +- 2.6 | 0.471 | 0.674 | 0.397 [0.207, 0.573] | 0.780 |
 
 zt1 detail: D1 78.4, D2 92.9, D3 69.8, D4 87.8, ECE 0.185; reply has a value when asked 32.9%
-(humans 23.3%). Reading: without TAU-USI the recipe is close on the single-turn text ruler but
+(humans 27.4%). Reading: without TAU-USI the recipe is close on the single-turn text ruler but
 misses the TV, USI_5 and trajectory bars; the TAU-USI calibration half buys about 6 USI points
 and 0.12 trajectory AUROC. Outcome r is higher for zt1 but the intervals overlap. With every arm restricted to the
 92 held-out keys, trajectory AUROC is 0.647 (clone3, Haiku), 0.622 (clone3, GPT-5.2) and 0.780
@@ -185,9 +190,8 @@ Draft model card: `MODEL_CARD_DRAFT.md`.
    336 tool calls were valid, 9 of 40 conversations hit the step limit, and the pass rate
    matches the stock simulator with the same agent.
 7. **Blind test is one rater.** The owner picked the simulator in 20 of 40 pairs and noted the
-   simulator seems to recount details more completely than real customers. A rough check agrees
-   in direction (reply contains a value when asked: 26.0% clone, 23.3% humans), but humans
-   talked to a different agent, so this needs the matched GPT-5.2 run.
+   simulator seems to recount details more completely than real customers. The corrected
+   disclosure table does not show a gap (28.0% vs 27.4% with the agent matched).
 
 ## TAU-USI conditions
 

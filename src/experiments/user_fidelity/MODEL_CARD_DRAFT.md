@@ -53,9 +53,11 @@ detectability; outcome measures are within each other's intervals.
 
 - Conversations are about 2 user turns shorter than human ones, and the simulator gives up
   earlier on tasks that fail (10.2 vs 13.5 user turns).
-- It hands over requested details more readily than people do (gives every requested detail
-  5.2% of the time when asked for two or more; humans 1.5%). One tuning round aimed at this
-  (C11) did not help and was rejected.
+- After the agent first refuses something, participants keep going for about 8 more turns on
+  tasks that fail; the simulator for about 7. Failing simulator conversations end on a transfer
+  to a human agent more often (rough regex estimate: 21% vs 5%).
+- One blind rater felt the simulator recounts details too completely. Measured disclosure rates
+  are within about 2 points of participants (gives a value when asked: 28.0% vs 27.4%).
 - Whole conversations are detectable above chance (AUROC 0.62–0.65).
 - Outcome correlation is below the human ceiling, with a wide interval.
 - Evaluated on two domains and 92 held-out tasks; one blind rater.
