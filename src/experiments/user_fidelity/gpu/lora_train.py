@@ -496,7 +496,7 @@ def cmd_dpo(a):
         for i, (pos, neg) in enumerate(enc):
             (lp0, n_p), (ln0, n_n) = seq_logp(model, *pos), seq_logp(model, *neg)
             if a.norm:
-                lp0, ln0 = lp0 / max(1, n_p), ln0 / max(1, n_n)
+                lp0, ln0 = lp0 / max(a.norm_min, n_p), ln0 / max(a.norm_min, n_n)
             refs.append((float(lp0), float(ln0)))
             if (i + 1) % 400 == 0:
                 log(
@@ -515,7 +515,7 @@ def cmd_dpo(a):
             lp, n_p = seq_logp(model, *pos)
             ln, n_n = seq_logp(model, *neg)
             if a.norm:  # per-token margins: no reward for simply being shorter
-                lp, ln = lp / max(1, n_p), ln / max(1, n_n)
+                lp, ln = lp / max(a.norm_min, n_p), ln / max(a.norm_min, n_n)
             margin = (lp - rp) - (ln - rn)
             loss = -torch.nn.functional.logsigmoid(a.beta * margin)
             if replay:  # keep the cloned behaviour: one supervised row per pair
@@ -623,6 +623,7 @@ def main():
     s.add_argument("--adapter-in", required=True)
     s.add_argument("--out", required=True)
     s.add_argument("--beta", type=float, default=0.15)
+    s.add_argument("--norm-min", type=int, default=1, help="floor on the token count used by --norm")
     s.add_argument("--replay", default="", help="SFT rows mixed in, one per pair")
     s.add_argument("--replay-weight", type=float, default=1.0)
     s.add_argument(

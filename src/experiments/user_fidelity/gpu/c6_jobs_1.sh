@@ -447,5 +447,50 @@ PYR
     pkill -f "vllm serve"
     finish; exit 0
     ;;
+  usersim-c11-a)
+    # C11: one DPO round against over-disclosure, starting from clone3. Gate = ruler + 1 GPT-5.2 trial.
+    grep -q '^C11_DONE' /opt/p3/run.log && { finish; exit 0; }
+    cd /opt/p3; setup_repo; vllm_install; fast_kernels
+    gsutil -q cp $G3/data/train_task_keys_tau2.json $G3/data/clone_mix_train.jsonl data/
+    mkdir -p $A/clone_v3 /opt/p3/out/fix4 /opt/p3/fix3
+    [ -f $A/clone_v3/adapter_config.json ] || gsutil -q -m cp "$G3/out_usersim-c6-u/adapters/clone_v3/*" $A/clone_v3/
+    gsutil -q cp $G3/c6_fix3/replay.jsonl /opt/p3/fix3/
+    if [ ! -f $A/clone_v4/DONE ]; then
+      if [ ! -s /opt/p3/out/fix4/fix_pairs.jsonl ]; then
+        serve_vllm clone3=$A/clone_v3 || { finish; exit 1; }
+        cd /opt/p3/repo/src
+        uv run python -m experiments.user_fidelity.build_disclosure_pairs --rows /opt/p3/data/clone_mix_train.jsonl \
+          --train-keys /opt/p3/data/train_task_keys_tau2.json --api-base http://127.0.0.1:8001/v1 --model clone3 \
+          --out-dir /opt/p3/out/fix4 2>&1 | grep -E "^\[disc\]|Traceback|Error" | cut -c1-900
+        cd /opt/p3; pkill -f "vllm serve"; sleep 20
+        gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+      fi
+      [ -s /opt/p3/out/fix4/fix_pairs.jsonl ] || { echo C11_NO_PAIRS; finish; exit 1; }
+      cp /opt/p3/repo/src/experiments/user_fidelity/gpu/lora_train.py lora_train.py
+      $PY lora_train.py dpo --data /opt/p3/out/fix4/fix_ctx.jsonl --pairs /opt/p3/out/fix4/fix_pairs.jsonl --adapter-in $A/clone_v3 --out $A/clone_v4 --norm --norm-min 10 --beta 0.5 --lr 2e-5 --replay /opt/p3/fix3/replay.jsonl --max-len 3072 --max-hours 2 2>&1 | lb
+      [ -f $A/clone_v4/adapter_config.json ] && touch $A/clone_v4/DONE
+      gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+      echo C11_TRAINED; date -u
+    fi
+    [ -f $A/clone_v4/DONE ] || { echo C11_NO_ADAPTER; finish; exit 1; }
+    serve_vllm clone4=$A/clone_v4 || { finish; exit 1; }
+    cd /opt/p3/repo/src
+    VP='{"api_base":"http://127.0.0.1:8001/v1","api_key":"x","max_tokens":220,"temperature":1.0,"top_p":0.95,"extra_body":{"chat_template_kwargs":{"enable_thinking":false}}}'
+    GD=experiments/user_fidelity/gpu
+    uv run python -m experiments.user_fidelity.run_gate_rulers --human-dir /opt/p3/ext --user-llm openai/clone4 --workers 48 --ruler tauusi --tag c11clone4p95 --arms lora --user-llm-args "$VP" --calibration '{"lookup_mask":false}' 2>&1 | flt; sync
+    gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+    echo C11_RULER_DONE; date -u
+    set +x
+    OAI=$(gcloud secrets versions access latest --secret usersim-openai-key 2>/dev/null)
+    AG='{"extra_body":{"prompt_cache_key":"tau2-usersim-c10","prompt_cache_retention":"24h"}}'
+    if [ -n "$OAI" ]; then
+      OPENAI_API_KEY="$OAI" gate c11gG1 timeout 7200 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/clone4 --agent-llm openai/gpt-5.2 --agent-llm-args $AG --budget-cap-usd 5 --max-concurrency 8 --domains airline retail --per-domain 500 --seed 321 --arms lora+c11gGt1 --tag c11_gpt52_t1 --task-keys-file $GD/heldout_task_keys_tau2.json --user-llm-args "$VP" --calibration '{"lookup_mask":false,"seed":1}'
+      uv run python $GD/openai_cost.py "experiments/user_fidelity/results/gate45/runs/gate_lora+c11gGt*" 2>&1 | grep OPENAI_COST
+    else echo C11_KEY_ABSENT; fi
+    unset OAI; set -x
+    pkill -f "vllm serve"
+    echo C11_DONE; date -u
+    finish; exit 0
+    ;;
 esac
 # c10 full run: pilot 0.076 USD/sim, cache hit 0.84
