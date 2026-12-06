@@ -45,6 +45,45 @@ RoBERTa pair detector (C9, C8p config; test = 864 held-out sim-vs-human pairs, 1
 
 Delex masks emails and every digit-bearing token; names are kept.
 
+## Matched GPT-5.2 agent run (C10)
+
+Humans in TAU-USI talked to `gpt-5.2`. This run uses the same agent (API defaults) with the
+settled clone on the 92 held-out task keys, 3 trials. OpenAI usage: 23.5M prompt tokens (81.9%
+cached), 0.38M completion tokens; about 16 USD at assumed list prices (1.75 / 0.175 / 14 USD
+per 1M), not read from a bill.
+
+**Correction.** `run_outcome_alignment` has no held-out filter, so every outcome number above
+this section (r, agreement, pass rate, and the human ceiling 0.474 / 0.738 / 0.64) was computed
+on all 164 tasks, including calibration-half tasks. The table below is held-out only.
+
+| Held-out only (92 task keys) | pass | agreement [95% CI] | outcome r [95% CI] | outcome ECE | USI_5 | traj. AUROC | invented ids |
+|---|---|---|---|---|---|---|---|
+| Humans (leave-one-out) | 0.656 | 0.717 | 0.439 | 0.094 | 89.2 ± 1.3 | 0.50 | – |
+| clone3, Haiku 4.5 agent | 0.507 | 0.598 [0.500, 0.696] | 0.293 [0.103, 0.466] | 0.149 | 87.8 ± 1.4 | 0.662 | 1.8% |
+| **clone3, GPT-5.2 agent** | **0.587** | **0.707 [0.620, 0.794]** | **0.330 [0.151, 0.514]** | **0.098** | **90.4 ± 0.9** | **0.622** | 0.7% |
+
+GPT-5.2 run detail: D1 95.3, D2 95.6, D3 84.8, D4 86.7, USI ECE 0.104; per trial pass 0.598 /
+0.587 / 0.576; airline pass 0.487 (humans 0.564), r 0.365; retail pass 0.626 (humans 0.692),
+r 0.285; 8.6 user turns per conversation (humans 10.4), 9.8 words per turn (humans 10.3).
+
+Reading: with the agent matched, agreement with the human majority, outcome calibration and
+USI_5 are at the human level. Outcome r (0.330) is still under the 0.35 bar and under the human
+ceiling (0.439), with a wide interval. Pass rate is 7 points under humans and conversations are
+about 1.7 user turns shorter.
+
+**Disclosure check (owner's blind-test note).** When the agent asks for a detail (regex on the
+agent turn), held-out, GPT-5.2 agent on both sides:
+
+| | Humans | clone3 |
+|---|---|---|
+| Reply contains a value | 23.3% | 28.0% |
+| Asked for 2+ details: gives all | 1.5% | 5.2% |
+| Asked for 2+ details: gives none | 71.4% | 57.6% |
+| Reply hedges | 6.9% | 8.4% |
+
+The clone hands over requested details more readily than real customers. This supports the
+owner's observation and is a candidate cause of the shorter conversations.
+
 ## Bar status
 
 | Item | Bar | C8p | Status |
@@ -55,10 +94,10 @@ Delex masks emails and every digit-bearing token; names are kept.
 | pair_emb | ~0.614 | 0.554 | met |
 | Trajectory AUROC | ≤ 0.70 | 0.662 | met |
 | Trigram repeat | ≤ 8% | 5.3% | met |
-| Outcome r | ≥ 0.35 | 0.338 | **not met** (by 0.012; CI overlaps v3 and the bar) |
+| Outcome r (held-out, GPT-5.2 agent) | ≥ 0.35 | 0.330 [0.151, 0.514] | **not met**; human ceiling 0.439 |
 | Delex RoBERTa | ≤ 0.60 | 0.586 | met on the point estimate; see caveat 1 |
 | Telecom valid tool calls | ≥ 98% | 100% (336 / 336) | met; pass 0.20 vs 0.205 for the stock Gemini simulator, same agent and tasks |
-| Matched GPT-5.2 agent run | – | – | not run (owner decision) |
+| Matched GPT-5.2 agent run | – | agreement 0.707 vs 0.717, USI_5 90.4, AUROC 0.622 | run; see section above |
 | Blind human test | – | 20 / 40 correct (50%) | one rater (the owner), single-turn held-out pairs |
 
 ## Caveats
