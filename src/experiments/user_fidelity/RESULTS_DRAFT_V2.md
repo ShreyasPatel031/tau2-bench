@@ -8,8 +8,10 @@ Date: 2026-12-06. Supersedes the summary of `RESULTS_DRAFT.md` (1 Dec). All numb
 A rank-16 LoRA on an open 27B model (Qwen3.8-27B, one call per turn, one A100-40GB) plays the
 tau2-bench customer so that
 
-1. **single replies are not told apart from real customers' replies** by a text detector, an
-   embedding detector, a RoBERTa pair detector, or one blind human rater; and
+1. **single replies sit at the human-vs-human floor** on a text detector and an embedding
+   detector. A RoBERTa pair detector trained on other dialogue data keeps a small residual
+   signal (0.586, interval excludes chance). One rater's blind check (20 / 40, interval roughly
+   0.34–0.66) is preliminary; and
 2. **with the agent matched to the one the humans talked to (GPT-5.2), task outcomes agree with
    the human majority as often as another human does**, with human-level outcome calibration
    and USI.
@@ -22,7 +24,8 @@ is below the human ceiling.
 
 - Human reference: TAU-USI (495 conversations, 165 tasks, three participants per task, GPT-5.2
   agent), airline and retail. Tasks are split by hash; training used the calibration half only.
-  Every number below is on the 92 held-out task keys unless stated.
+  The hash split puts 92 of the 164 tau2 task keys (56%) in the held-out half.
+  Every number below is on those 92 keys unless stated.
 - Simulator ("clone3"): supervised fine-tuning on the calibration half plus permissive dialogue
   data, then one length-normalised preference round on 144 pairs. Temperature 1.0, top_p 0.95.
 - Floors and ceilings: human-vs-human for detectors; leave-one-participant-out for outcomes.
@@ -34,7 +37,11 @@ is below the human ceiling.
 | Text pair detector | 0.567 | 0.574 [0.542, 0.603] |
 | Embedding pair detector | 0.614 | 0.554 |
 | RoBERTa pair detector, identifiers masked | chance 0.50 | 0.586 [0.550, 0.620] |
-| Blind human rater, 40 pairs | chance 0.50 | 0.50 (20 / 40) |
+| RoBERTa trained in-domain (761 calibration pairs) | – | did not learn (loss stayed at ln 2) |
+| Blind human rater, 40 pairs, one rater | chance 0.50 | 0.50 (20 / 40) |
+
+Baselines on the text pair detector: stock Qwen3.8-27B prompt simulator 0.853; our earlier
+Gemini 2.5 Flash ledger simulator (v3, 3–4 closed-model calls per turn) 0.792.
 
 Conditional TV of reply-act distributions: 0.073 (human floor 0.112).
 
@@ -51,13 +58,19 @@ Conditional TV of reply-act distributions: 0.073 (human floor 0.112).
 | User turns, passing / failing tasks | 11.5 / 13.5 | 9.1 / 10.2 | 8.7 / 10.1 |
 | Tasks with mixed outcome across 3 | 43% | 54% | 46% |
 
+Outcome calibration error here is on task outcomes; the USI calibration term is separate
+(0.104 with GPT-5.2, 0.158 with Haiku). Baseline, all 164 tasks, Haiku agent: v3 Gemini ledger
+USI_5 87.2 ± 2.1, trajectory AUROC 0.781, r 0.353 [0.201, 0.481].
+
 The agent matters: the same simulator moves from 0.598 to 0.707 agreement when the agent is the
 one the humans used. Comparisons of simulator and human pass rates across different agents are
 not interpretable.
 
 ## 5. What the human data buys (ablation)
 
-Same recipe trained with no TAU-USI data ("zt1", 6,000 non-TAU-USI rows), Haiku agent:
+Supervised fine-tuning only, on 6,000 rows with no TAU-USI data ("zt1"; the audit agent's
+run), Haiku agent. clone3 additionally has the 144-pair preference round, so the difference
+below is TAU-USI data plus that round, not TAU-USI data alone:
 
 | | clone3 | zt1 |
 |---|---|---|
@@ -81,13 +94,16 @@ overlap within their intervals; the data does not show that either is better the
 - A two-model hybrid and an earlier preference round (clone2) were slower or collapsed reply
   length.
 - Greedy decoding (temperature 0), the harness default, produced repetition and inflated
-  detectability; every earlier clone number at temperature 0 is superseded.
+  detectability: moving to temperature 1.0 took USI_5 from 77.2 to 87.8, trajectory AUROC from
+  0.808 to 0.662 (all tasks) and trigram repetition from 16.3% to 5.3%. Every earlier clone
+  number at temperature 0 is superseded.
 
 ## 7. Limitations
 
 - Shorter conversations and less persistence: after the agent's first refusal, participants
   continue about 8 turns on failing tasks, the simulator about 7; failing simulator
-  conversations end on a transfer more often (rough estimate 21% vs 5%).
+  conversations end on a transfer more often (rough estimate 21% vs 5%), and 7.0% end while
+  the agent's last message still asks a question (humans 1.0%).
 - Trajectory detector above chance; per-task outcome correlation below the human ceiling with a
   wide interval (92 tasks).
 - Two domains, one benchmark, one blind rater on single turns only.
