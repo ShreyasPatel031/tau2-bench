@@ -492,5 +492,26 @@ PYR
     echo C11_DONE; date -u
     finish; exit 0
     ;;
+  usersim-zt-eval)
+    # Held-out Haiku x3 for the zero-TAU-USI adapter (trained on usersim-zt1 by the audit agent).
+    grep -q '^ZTE_DONE' /opt/p3/run.log && { finish; exit 0; }
+    cd /opt/p3; setup_repo; vllm_install
+    t=0; until gsutil -q stat $G3/out_usersim-zt1/adapters/zero_tau_v1/DONE || [ $t -gt 21600 ]; do sleep 120; t=$((t+120)); done
+    mkdir -p $A/zero_tau_v1 && gsutil -q -m cp "$G3/out_usersim-zt1/adapters/zero_tau_v1/*" $A/zero_tau_v1/
+    [ -f $A/zero_tau_v1/adapter_config.json ] || { echo ZTE_NO_ADAPTER; finish; exit 1; }
+    serve_vllm zt1=$A/zero_tau_v1 || { finish; exit 1; }
+    cd /opt/p3/repo/src
+    VP='{"api_base":"http://127.0.0.1:8001/v1","api_key":"x","max_tokens":220,"temperature":1.0,"top_p":0.95,"extra_body":{"chat_template_kwargs":{"enable_thinking":false}}}'
+    GD=experiments/user_fidelity/gpu
+    PIDS=""
+    for t in 1 2 3; do
+      ( gate zteH$t timeout 5400 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/zt1 --agent-llm vbridge/claude-haiku-4-5@20251001 --budget-cap-usd 10 --max-concurrency 32 --domains airline retail --per-domain 500 --task-keys-file $GD/heldout_task_keys_tau2.json --seed 33$t --arms lora+zteHt$t --tag zt1_haiku_t$t --user-llm-args "$VP" --calibration "{\"lookup_mask\":false,\"seed\":$t}" ) &
+      PIDS="$PIDS $!"
+    done
+    wait $PIDS
+    pkill -f "vllm serve"
+    echo ZTE_DONE; date -u
+    finish; exit 0
+    ;;
 esac
 # c10 full run: pilot 0.076 USD/sim, cache hit 0.84
