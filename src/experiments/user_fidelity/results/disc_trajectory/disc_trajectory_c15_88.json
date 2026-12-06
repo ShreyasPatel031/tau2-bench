@@ -1,0 +1,26 @@
+{
+  "n_human": 264,
+  "arms": {
+    "clone3_gpt52": {
+      "n_sim": 264,
+      "n_human_matched": 264,
+      "accuracy": 0.581,
+      "balanced_accuracy": 0.581,
+      "auroc": 0.622,
+      "accuracy_ci95": [
+        0.54,
+        0.619
+      ],
+      "sim_turns_mean": 8.45,
+      "human_turns_mean": 10.17,
+      "sim_words_per_turn": 10.3,
+      "human_words_per_turn": 10.6,
+      "sim_first_id_turn": 1.09,
+      "human_first_id_turn": 1.28
+    }
+  },
+  "floor_human_vs_human_acc": {
+    "mean": 0.493,
+    "p95": 0.546
+  }
+}

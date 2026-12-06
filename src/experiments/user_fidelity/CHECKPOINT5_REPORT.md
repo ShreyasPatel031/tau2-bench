@@ -311,3 +311,22 @@ rejected. (e) Memorisation on the corrected split: exact copies 0.27–0.30% for
 held-out humans, 0.17% zt1, 0.08% v3; 8-word-run share 4.2–4.5% vs humans 7.1%.
 
 Missing for a clean matched-agent claim: GPT-5.2 rollouts on the other 37 unseen tasks.
+
+## C15: clone3 with the matched GPT-5.2 agent on all 88 unseen tasks (6 Dec)
+
+Added 3 trials on the 37 unseen tasks C10 did not cover (`gpu/heldout_task_keys_tau2_rest37.json`),
+scored together with C10 on `heldout_task_keys_tau2_v2.json` (264 conversations).
+
+| 88 unseen tasks, GPT-5.2 agent | Humans | clone3 |
+|---|---|---|
+| Agreement with human majority | 0.701 | 0.682 [0.58, 0.77] |
+| Per-task outcome r | 0.449 | 0.392 [0.21, 0.57] |
+| Outcome calibration error | 0.083 | 0.178 |
+| Pass rate | 0.629 | 0.602 |
+| USI_5 | 88.6 ± 4.1 | 89.3 ± 2.9 |
+| Trajectory detector AUROC (accuracy; human floor acc p95 0.546) | 0.50 | 0.622 (acc 0.581 [0.54, 0.62]) |
+| User turns | 10.2 | 8.5 |
+
+r passes the 0.35 target and its interval contains the human value. The trajectory detector is
+above the floor on 88 tasks (0.622); the 0.542 on the 51-task subset did not hold. Conversations
+remain about 1.7 user turns shorter than humans'.
