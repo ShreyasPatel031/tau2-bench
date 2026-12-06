@@ -272,7 +272,10 @@ def main() -> None:
     }
     work = OUT / "runs"
     work.mkdir(parents=True, exist_ok=True)
-    tasks = gate_tasks(args.per_domain, domains=args.domains)
+    # an explicit key list selects from all tasks, not from the per-domain sample
+    tasks = gate_tasks(
+        10**6 if args.task_keys_file else args.per_domain, domains=args.domains
+    )
     if args.task_keys_file:
         # restrict to given "domain:task_id" keys (e.g. the clone's training tasks)
         keep = set(json.load(open(args.task_keys_file)))
