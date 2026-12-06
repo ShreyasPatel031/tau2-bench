@@ -1,0 +1,43 @@
+{
+  "n_human": 492,
+  "arms": {
+    "clone3_gpt52_t1": {
+      "n_sim": 92,
+      "n_human_matched": 276,
+      "accuracy": 0.715,
+      "balanced_accuracy": 0.531,
+      "auroc": 0.572,
+      "accuracy_ci95": [
+        0.688,
+        0.745
+      ],
+      "sim_turns_mean": 8.92,
+      "human_turns_mean": 10.36,
+      "sim_words_per_turn": 9.7,
+      "human_words_per_turn": 10.3,
+      "sim_first_id_turn": 1.08,
+      "human_first_id_turn": 1.23
+    },
+    "c11_gpt52_t1": {
+      "n_sim": 92,
+      "n_human_matched": 276,
+      "accuracy": 0.726,
+      "balanced_accuracy": 0.571,
+      "auroc": 0.619,
+      "accuracy_ci95": [
+        0.685,
+        0.764
+      ],
+      "sim_turns_mean": 8.64,
+      "human_turns_mean": 10.36,
+      "sim_words_per_turn": 8.7,
+      "human_words_per_turn": 10.3,
+      "sim_first_id_turn": 1.07,
+      "human_first_id_turn": 1.23
+    }
+  },
+  "floor_human_vs_human_acc": {
+    "mean": 0.503,
+    "p95": 0.539
+  }
+}

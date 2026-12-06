@@ -84,6 +84,39 @@ agent turn), held-out, GPT-5.2 agent on both sides:
 The clone hands over requested details more readily than real customers. This supports the
 owner's observation and is a candidate cause of the shorter conversations.
 
+## C11 (over-disclosure DPO round) and zero-TAU-USI clone (zt1)
+
+**C11: rejected.** One DPO round from clone3 on 100 withhold + 100 give pairs built from
+calibration-half contexts (length-balanced, norm floor 10). Gate: ruler plus one GPT-5.2 trial on
+the 92 held-out keys (5.50 USD at assumed prices).
+
+| Gate | Bar | clone3 (trial 1) | C11 |
+|---|---|---|---|
+| pair_text | <= 0.59 | 0.574 | 0.618 [0.591, 0.645] |
+| pass | >= 0.58 | 0.598 | 0.554 |
+| asked 2+ details: gives all | 1-3% | 4.7% | 4.4% |
+| user turns per conversation | >= 9.5 | 8.9 | 8.6 |
+
+All four bars missed and disclosure did not move. The pair statistics explain why: on 1,855
+calibration contexts where the agent asks for a detail, clone3 already gives a value slightly
+less often than participants (28.6% vs 30.8%). The over-disclosure seen in rollouts is not a
+single-turn effect on real prefixes, so pairs from real prefixes cannot fix it. clone3 stays the
+release candidate.
+
+**zt1: clone recipe with no TAU-USI data.** SFT on 6,000 non-TAU-USI rows (audit agent's run),
+same serving configuration, 92 held-out keys, Haiku 4.5 agent, 3 trials.
+
+| Held-out, Haiku agent | ruler text / emb / TV | USI_5 | pass | agreement | outcome r [95% CI] | traj. AUROC |
+|---|---|---|---|---|---|---|
+| clone3 (trained on calibration half) | 0.574 / 0.554 / 0.073 | 87.8 +- 1.4 | 0.507 | 0.598 | 0.293 [0.103, 0.466] | 0.662 |
+| zt1 (zero TAU-USI) | 0.608 / 0.601 / 0.134 | 82.1 +- 2.6 | 0.471 | 0.674 | 0.397 [0.207, 0.573] | 0.780 |
+
+zt1 detail: D1 78.4, D2 92.9, D3 69.8, D4 87.8, ECE 0.185; reply has a value when asked 32.9%
+(humans 23.3%). Reading: without TAU-USI the recipe is close on the single-turn text ruler but
+misses the TV, USI_5 and trajectory bars; the TAU-USI calibration half buys about 6 USI points
+and 0.12 trajectory AUROC. Outcome r is higher for zt1 but the intervals overlap. The clone3
+trajectory AUROC row uses all 164 tasks (492 conversations); zt1 uses the 92 held-out keys.
+
 ## Bar status
 
 | Item | Bar | C8p | Status |
