@@ -162,6 +162,38 @@ participant stopped but a sample keeps talking (prefer stop). Gate: stop rate on
 prefixes, text ruler <= 0.59, then held-out Haiku x3 against clone3 (pass 0.507, r 0.293,
 turns). GPT-5.2 only if that passes.
 
+**C12 result: rejected.** Held-out, Haiku agent, 3 trials.
+
+| | clone3 | C12 |
+|---|---|---|
+| Stops where the participant continued (single-turn) | 3.3% | 2.4% |
+| Text ruler (bar <= 0.59) | 0.574 | 0.602 [0.570, 0.636] |
+| User turns per conversation (humans 10.4) | 8.6 | 8.0 |
+| Trajectory AUROC | 0.647 | 0.703 |
+| Outcome r | 0.293 [0.103, 0.466] | 0.276 [0.097, 0.448] |
+| Agreement / pass | 0.598 / 0.507 | 0.663 / 0.525 |
+| USI_5 | 87.8 +- 1.4 | 87.1 +- 1.3 |
+
+The single-turn stop rate fell but conversations got shorter and more detectable, and outcome
+correlation did not move. Early stopping on real prefixes is real but is not what makes
+rollouts short.
+
+**Where the turns actually go (`run_phase_turns.py`).** User turns per phase, held-out, split
+at the agent's tool calls:
+
+| | before first lookup | lookup to first write | between writes | after last write | agent tool calls | ends in transfer |
+|---|---|---|---|---|---|---|
+| Humans, pass | 2.2 | 5.6 | 1.1 | 1.6 | 9.3 | 26% |
+| clone3 + GPT-5.2, pass | 2.1 | 4.1 | 1.0 | 0.9 | 6.9 | 19% |
+| Humans, fail | 2.2 | 6.5 | 2.0 | 1.8 | 11.4 | 4% |
+| clone3 + GPT-5.2, fail | 2.2 | 4.2 | 1.6 | 1.3 | 7.9 | 20% |
+
+Words per turn are the same in every phase. The deficit is 1.4-2.3 turns between the first
+lookup and the first write: participants go back and forth more before anything is changed, and
+their agent makes about 2.5-3.5 more tool calls. On failing tasks participants' conversations
+almost never end in a transfer to a human agent (4%); the simulator's do 20% of the time, and
+it gets fewer writes done (1.6 vs 2.1).
+
 ## Memorisation check
 
 `run_memorisation_check.py`: simulator replies of 8+ words on held-out tasks against the 2,608
