@@ -118,6 +118,12 @@ and 0.12 trajectory AUROC. Outcome r is higher for zt1 but the intervals overlap
 92 held-out keys, trajectory AUROC is 0.647 (clone3, Haiku), 0.622 (clone3, GPT-5.2) and 0.780
 (zt1); the 0.662 in the table is clone3 on all 164 tasks.
 
+**zt1 on all 164 tasks** (none seen in training; the audit agent ran the other 72 tasks),
+Haiku agent, 3 trials: pass 0.516, agreement 0.646 [0.567, 0.720], r 0.371 [0.207, 0.516],
+USI_5 82.4 +- 1.8 (D1 77.9, D3 69.8), ECE 0.131, trajectory AUROC 0.779. clone3 on the same
+164 tasks (half of them in its training half): pass 0.535, agreement 0.616, r 0.338
+[0.185, 0.475], USI_5 89.4 +- 1.1, AUROC 0.662.
+
 ## Memorisation check
 
 `run_memorisation_check.py`: simulator replies of 8+ words on held-out tasks against the 2,608
@@ -134,7 +140,9 @@ participants against the same calibration replies.
 
 clone3 shares long phrases with the training replies no more often than held-out participants
 do. Exact copies are 3-4 replies per 1,200, above the 1 per 1,300 of untrained arms; small, but
-not zero.
+not zero. Longest run of consecutive words shared with any training reply, p99 / max:
+held-out participants 10 / 17, clone3 9 / 19 (Haiku) and 8 / 13 (GPT-5.2), zt1 8 / 17.
+Draft model card: `MODEL_CARD_DRAFT.md`.
 
 ## Bar status
 

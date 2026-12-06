@@ -23,8 +23,22 @@ def grams(w: list[str], n: int) -> set:
     return {tuple(w[i : i + n]) for i in range(len(w) - n + 1)}
 
 
+TRAIN_BY_N: dict = {}
+
+
+def longest_run(w: list[str]) -> int:
+    """Longest run of consecutive words that also appears in some training reply."""
+    best = 0
+    for n in range(1, len(w) + 1):
+        if not (grams(w, n) & TRAIN_BY_N.get(n, set())):
+            break
+        best = n
+    return best
+
+
 def rate(replies: list[str], train_full: set, train_g: set, n: int, min_words: int) -> dict:
     long = [norm(r) for r in replies]
+    runs = sorted(longest_run(w) for w in long if w)
     long = [w for w in long if len(w) >= min_words]
     exact = sum(1 for w in long if " ".join(w) in train_full)
     share = sum(1 for w in long if grams(w, n) & train_g)
@@ -32,6 +46,8 @@ def rate(replies: list[str], train_full: set, train_g: set, n: int, min_words: i
         "replies": len(long),
         "exact_copy_pct": round(100 * exact / max(1, len(long)), 2),
         f"shares_{n}gram_pct": round(100 * share / max(1, len(long)), 2),
+        "longest_shared_run_p99": runs[int(0.99 * (len(runs) - 1))] if runs else 0,
+        "longest_shared_run_max": runs[-1] if runs else 0,
     }
 
 
@@ -54,6 +70,8 @@ def main() -> None:
     tw = [norm(r) for r in cal]
     train_full = {" ".join(w) for w in tw if len(w) >= a.min_words}
     train_g = set().union(*(grams(w, a.n) for w in tw))
+    for n in range(1, max(len(w) for w in tw) + 1):
+        TRAIN_BY_N[n] = set().union(*(grams(w, n) for w in tw))
     rep = {"calibration_replies": len(cal), "heldout_humans": rate(held, train_full, train_g, a.n, a.min_words)}
     keep = set(json.load(open(a.task_keys_file))) if a.task_keys_file else None
     for spec in a.runs:
