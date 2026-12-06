@@ -583,5 +583,51 @@ PYR
     echo C13_DONE; date -u
     finish; exit 0
     ;;
+  usersim-c14-a)
+    # C14: SFT on the combined mix (non-TAU-USI scenario-conditioned rows + TAU-USI calibration half), then the
+    # same 144-pair preference round as clone3. Tests whether broader scenario coverage lifts outcome alignment.
+    grep -q '^C14_DONE' /opt/p3/run.log && { finish; exit 0; }
+    cd /opt/p3
+    t=0; until gsutil -q stat $G3/data/c14_mix_train.jsonl || [ $t -gt 7200 ]; do sleep 60; t=$((t+60)); done
+    gsutil -q cp $G3/data/c14_mix_train.jsonl data/ || { echo C14_NO_DATA; finish; exit 1; }
+    ( setup_repo; vllm_install ) > /opt/p3/c14_setup.log 2>&1 &
+    PID_SETUP=$!
+    fast_kernels
+    mkdir -p /opt/p3/fix3 && gsutil -q -m cp "$G3/c6_fix3/*" /opt/p3/fix3/
+    if [ ! -f $A/clone6s/DONE ]; then
+      $PY lora_train.py sft --data data/c14_mix_train.jsonl --out $A/clone6s --token-weighted --max-tools 6 --max-len 4096 --max-hours 7 2>&1 | lb
+      [ -f $A/clone6s/adapter_config.json ] && touch $A/clone6s/DONE
+      gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+      echo C14_SFT_DONE; date -u
+    fi
+    [ -f $A/clone6s/DONE ] || { echo C14_SFT_FAILED; finish; exit 1; }
+    if [ ! -f $A/clone6/DONE ]; then
+      $PY lora_train.py dpo --data /opt/p3/fix3/fix_ctx.jsonl --pairs /opt/p3/fix3/fix_pairs.jsonl --adapter-in $A/clone6s --out $A/clone6 --norm --beta 0.5 --lr 2e-5 --replay /opt/p3/fix3/replay.jsonl --max-len 3072 --max-hours 2 2>&1 | lb
+      [ -f $A/clone6/adapter_config.json ] && touch $A/clone6/DONE
+      gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+      echo C14_DPO_DONE; date -u
+    fi
+    wait $PID_SETUP
+    MODS="clone6s=$A/clone6s"; [ -f $A/clone6/DONE ] && MODS="$MODS clone6=$A/clone6"
+    serve_vllm $MODS || { finish; exit 1; }
+    cd /opt/p3/repo/src
+    VP='{"api_base":"http://127.0.0.1:8001/v1","api_key":"x","max_tokens":220,"temperature":1.0,"top_p":0.95,"extra_body":{"chat_template_kwargs":{"enable_thinking":false}}}'
+    GD=experiments/user_fidelity/gpu
+    for M in clone6 clone6s; do
+      [ -f $A/$M/DONE ] || continue
+      uv run python -m experiments.user_fidelity.run_gate_rulers --human-dir /opt/p3/ext --user-llm openai/$M --workers 48 --ruler tauusi --tag c14${M}p95 --arms lora --user-llm-args "$VP" --calibration '{"lookup_mask":false}' 2>&1 | flt; sync
+      PIDS=""
+      for t in 1 2 3; do
+        ( gate c14${M}H$t timeout 5400 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/$M --agent-llm vbridge/claude-haiku-4-5@20251001 --budget-cap-usd 6 --max-concurrency 32 --domains airline retail --per-domain 500 --task-keys-file $GD/heldout_task_keys_tau2.json --seed 36$t --arms lora+c14${M}Ht$t --tag c14_${M}_haiku_t$t --user-llm-args "$VP" --calibration "{\"lookup_mask\":false,\"seed\":$t}" ) &
+        PIDS="$PIDS $!"
+      done
+      wait $PIDS
+      gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+      echo "C14_${M}_EVAL_DONE"; date -u
+    done
+    pkill -f "vllm serve"
+    echo C14_DONE; date -u
+    finish; exit 0
+    ;;
 esac
 # c10 full run: pilot 0.076 USD/sim, cache hit 0.84
