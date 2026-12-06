@@ -190,6 +190,11 @@ def main() -> None:
         default="all",
         help="score only tasks of one TAU-USI half (same task split as the rulers)",
     )
+    ap.add_argument(
+        "--task-keys-file",
+        default="",
+        help="JSON list of tau2 dom:task keys to keep (overrides --half)",
+    )
     args = ap.parse_args()
     calls = uf.load_reference_bundle(human_data_dir=args.human_dir)["human_calls"][
         "tau_usi"
@@ -210,7 +215,17 @@ def main() -> None:
     nrc = load_nrc(args.nrc_json)
     tmap = tau_usi_to_tau2(args.human_dir)
     keep_sim: set[str] | None = None
-    if args.half != "all":
+    if args.task_keys_file:
+        keep_sim = set(json.load(open(args.task_keys_file)))
+
+        def _t2(c) -> str:
+            base = re.sub(r"_ann\d+$", "", str(c.call_id))
+            dom, idx = base.rsplit("_", 1)
+            return tmap.get(f"{dom}:{idx}", "")
+
+        batches = {b: [c for c in v if _t2(c) in keep_sim] for b, v in batches.items()}
+        calls = [c for v in batches.values() for c in v]
+    elif args.half != "all":
         from experiments.user_fidelity.run_tau_usi_eval import half_of
 
         def v1key(c) -> str:

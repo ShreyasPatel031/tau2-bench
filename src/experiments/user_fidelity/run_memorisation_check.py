@@ -66,7 +66,7 @@ def main() -> None:
         base = re.sub(r"_ann\d+$", "", k)
         dom, idx = base.rsplit("_", 1)
         us = [m.get("content") or "" for m in v["conversation"][2:] if m["role"] == "user"]
-        (held if half_of(f"{dom}:{idx}") == "eval" else cal).extend(us)
+        (held if half_of(f"{dom}-{idx}") == "eval" else cal).extend(us)
     tw = [norm(r) for r in cal]
     train_full = {" ".join(w) for w in tw if len(w) >= a.min_words}
     train_g = set().union(*(grams(w, a.n) for w in tw))

@@ -3,7 +3,7 @@ from pathlib import Path
 from experiments.user_fidelity.tau_usi_join import tau_usi_to_tau2
 S=sys.argv[1]
 WR=re.compile(r"^(cancel|modify|exchange|return|book|update|send_certificate)")
-keep=set(json.load(open("experiments/user_fidelity/gpu/heldout_task_keys_tau2.json")))
+keep=set(json.load(open("experiments/user_fidelity/gpu/heldout_task_keys_tau2_v2.json")))
 def phases(seq):
     """seq: list of ('u',words) | ('call',[names]). user turns per phase + writes."""
     calls=[i for i,x in enumerate(seq) if x[0]=='call']

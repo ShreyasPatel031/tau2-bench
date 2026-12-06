@@ -263,3 +263,51 @@ Draft model card: `MODEL_CARD_DRAFT.md`.
 Trained on the calibration half only under written permission from the dataset authors; the
 evaluation half is held out. No raw TAU-USI text is in this repository. Before any release:
 memorisation check, model-card statement and citation, and a heads-up to the authors.
+
+## Split correction (6 Dec): 41 of the 92 "held-out" rollout tasks were in training
+
+**Error (ours).** Training data kept tasks with `half_of("airline-0")` (hyphen key, as in the
+TAU-USI file). The task list used for every whole-conversation score
+(`gpu/heldout_task_keys_tau2.json`, `run_usi_paper_layout --half eval`, memorisation, disclosure,
+phase scripts) hashed the colon form `"airline:0"`. The two hashes are unrelated, so the 92-task
+list contains 41 tasks whose human conversations were in the training set and only 51 that were
+not. Single-reply rulers (`run_gate_rulers`) use the hyphen key and were always clean.
+
+**Fix.** `gpu/heldout_task_keys_tau2_v2.json` = the 88 tau2 tasks never trained on;
+`gpu/heldout_task_keys_tau2_clean92.json` = the 51 of those that existing 92-task runs cover.
+Scorers take `--task-keys-file`. Existing rollouts rescored, no new model calls (3 trials each):
+
+| 51 unseen tasks | Humans | clone3, GPT-5.2 | clone3, Haiku | zt1, Haiku | v3 Gemini, Haiku | C12, Haiku | clone3 T=0.7 (C13), Haiku |
+|---|---|---|---|---|---|---|---|
+| Agreement with human majority | 0.680 | 0.745 [0.63, 0.86] | 0.608 [0.47, 0.73] | 0.745 | 0.765 | 0.745 | 0.725 |
+| Per-task outcome r | 0.400 | 0.331 [0.08, 0.57] | 0.233 [-0.02, 0.44] | 0.433 [0.19, 0.63] | 0.415 | 0.319 | 0.318 |
+| Outcome calibration error | 0.111 | 0.105 | 0.111 | 0.137 | 0.124 | 0.176 | 0.163 |
+| Pass rate | 0.667 | 0.614 | 0.582 | 0.529 | 0.582 | 0.556 | 0.595 |
+| USI_5 | 84.0 ± 3.5 | 87.8 ± 3.3 | 85.3 ± 2.3 | 80.0 ± 5.4 | 86.2 ± 1.6 | 83.6 ± 2.3 | 81.6 ± 4.1 |
+| Trajectory AUROC (human floor acc p95 0.538) | 0.50 | 0.542 | 0.683 | 0.745 | 0.693 | 0.678 | 0.752 |
+| User turns (humans 10.1) | 10.1 | 8.5 | 8.4 | 8.3 | 9.2 | 7.6 | 7.3 |
+
+All 88 unseen tasks, Haiku agent (arms that were run on all 164 tasks):
+
+| 88 unseen tasks | Humans | clone3 | zt1 | v3 Gemini |
+|---|---|---|---|---|
+| Agreement | 0.701 | 0.625 [0.51, 0.73] | 0.659 [0.56, 0.75] | 0.705 [0.60, 0.81] |
+| r | 0.449 | 0.319 [0.12, 0.50] | 0.401 [0.22, 0.56] | 0.398 [0.21, 0.57] |
+| Calibration error | 0.121 | 0.061 | 0.114 | 0.148 |
+| USI_5 | 88.6 ± 4.1 | 88.9 ± 3.0 | 79.9 ± 2.1 | 88.7 ± 2.2 |
+| Trajectory AUROC | 0.50 | 0.669 | 0.773 | 0.766 |
+
+On the 41 tasks that were in training, clone3 is not better (GPT-5.2: agreement 0.659, r 0.326,
+AUROC 0.552; Haiku: 0.585, 0.353, 0.559), so the leak did not inflate outcome numbers; with
+Haiku the trajectory detector is lower on seen tasks (0.559 vs 0.683), which is a leak effect.
+
+What changes: (a) every "held-out" whole-conversation number reported before this section is on
+a 92-task list that is 45% training tasks and is superseded by the tables above; (b) with the
+matched agent, on unseen tasks, the trajectory detector is at the human floor (0.542) and
+agreement and USI are at or above the human values, but on only 51 tasks; (c) with Haiku the
+outcome measures of clone3 are no better than the v3 Gemini baseline or zt1; clone3's advantage
+there is USI and trajectory. (d) C13 (T=0.7): no outcome gain, worse trajectory and USI —
+rejected. (e) Memorisation on the corrected split: exact copies 0.27–0.30% for clone3 vs 0.22%
+held-out humans, 0.17% zt1, 0.08% v3; 8-word-run share 4.2–4.5% vs humans 7.1%.
+
+Missing for a clean matched-agent claim: GPT-5.2 rollouts on the other 37 unseen tasks.

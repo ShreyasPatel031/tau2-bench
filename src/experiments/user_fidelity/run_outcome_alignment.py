@@ -106,8 +106,12 @@ def main() -> None:
     ap.add_argument("--human-dir", type=Path, required=True)
     ap.add_argument("--runs", nargs="+", required=True)
     ap.add_argument("--out-name", default="outcome_alignment.json")
+    ap.add_argument("--task-keys-file", default="", help="JSON list of tau2 dom:task keys to keep")
     args = ap.parse_args()
     hr = human_rewards(args.human_dir)
+    if args.task_keys_file:
+        keep = set(json.load(open(args.task_keys_file)))
+        hr = {t: v for t, v in hr.items() if t in keep}
     arms = {s.split("=", 1)[0]: sim_pass(s.split("=", 1)[1]) for s in args.runs}
     # difficulty: mean simulated pass over all arms (fixed label per task)
     common = sorted(set(hr).intersection(*[set(a) for a in arms.values()]))

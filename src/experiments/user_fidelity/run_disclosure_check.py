@@ -28,10 +28,10 @@ d=json.load(open(S+"/tau_usi/data/tau_bench_tasks_unified.json"))
 hum=[]
 for k,v in d.items():
     base=re.sub(r"_ann\d+$","",k); dom,idx=base.rsplit("_",1)
-    if half_of(f"{dom}:{idx}")!="eval": continue
+    if half_of(f"{dom}-{idx}")!="eval": continue
     hum.append(pairs([{'role':m['role'],'content':visible_agent_text(m.get('content') or '') if m['role']=='assistant' else (m.get('content') or '')} for m in v['conversation'][2:] if not (m['role']=='user' and (m.get('content') or '').lower().startswith('\tau'))]))
 print('humans held-out',len(hum),stats(hum))
-keep=set(json.load(open("experiments/user_fidelity/gpu/heldout_task_keys_tau2.json")))
+keep=set(json.load(open("experiments/user_fidelity/gpu/heldout_task_keys_tau2_v2.json")))
 R='experiments/user_fidelity/results/gate45/runs/'
 for name,g in (('clone3 settled','gate_lora+c8pHt[123]_*'),('clone3 gpt52','gate_lora+c10gGt[123]_*'),('zt1 haiku','gate_lora+zteHt[123]_*'),('c11 gpt52 t1','gate_lora+c11gGt1_*'),('clone3 gpt52 t1','gate_lora+c10gGt1_*'),('v3 gemini','gate_full+c3s3Ht[123]_*')):
     cv=[]

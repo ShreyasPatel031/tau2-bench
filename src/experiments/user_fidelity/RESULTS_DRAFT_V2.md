@@ -3,6 +3,11 @@
 Date: 2026-12-06. Supersedes the summary of `RESULTS_DRAFT.md` (1 Dec). All numbers are from
 `CHECKPOINT5_REPORT.md`; nothing here is new measurement.
 
+> **Correction, 6 Dec.** The 92-task "held-out" list used in sections 4, 5 and 7 contained 41
+> tasks that were in training (a key-format error in the split). Single-reply results (section 3)
+> are unaffected. Corrected whole-conversation numbers on the 51 and 88 unseen tasks are in
+> `CHECKPOINT5_REPORT.md`, "Split correction"; sections 4, 5 and 7 below are superseded by it.
+
 ## 1. Claim
 
 A rank-16 LoRA on an open 27B model (Qwen3.8-27B, one call per turn, one A100-40GB) plays the

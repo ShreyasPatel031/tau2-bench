@@ -1,0 +1,38 @@
+{
+ "calibration_replies": 2837,
+ "heldout_humans": {
+  "replies": 1358,
+  "exact_copy_pct": 0.22,
+  "shares_8gram_pct": 7.14,
+  "longest_shared_run_p99": 10,
+  "longest_shared_run_max": 17
+ },
+ "clone3_haiku": {
+  "replies": 1091,
+  "exact_copy_pct": 0.27,
+  "shares_8gram_pct": 4.49,
+  "longest_shared_run_p99": 8,
+  "longest_shared_run_max": 20
+ },
+ "clone3_gpt52": {
+  "replies": 668,
+  "exact_copy_pct": 0.3,
+  "shares_8gram_pct": 4.19,
+  "longest_shared_run_p99": 9,
+  "longest_shared_run_max": 21
+ },
+ "zt1_haiku": {
+  "replies": 1170,
+  "exact_copy_pct": 0.17,
+  "shares_8gram_pct": 3.42,
+  "longest_shared_run_p99": 8,
+  "longest_shared_run_max": 17
+ },
+ "v3_haiku": {
+  "replies": 1221,
+  "exact_copy_pct": 0.08,
+  "shares_8gram_pct": 3.19,
+  "longest_shared_run_p99": 8,
+  "longest_shared_run_max": 11
+ }
+}

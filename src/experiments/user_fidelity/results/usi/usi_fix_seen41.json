@@ -1,0 +1,402 @@
+{
+  "nrc_lexicon_loaded": true,
+  "join": "bijective scenario map",
+  "half": "all",
+  "ece_bins": "third human batch (independent of both compared series)",
+  "batch_sizes": {
+    "ann1": 41,
+    "ann2": 41,
+    "ann3": 41
+  },
+  "human_inter_batch_this_extractor": {
+    "D1": [
+      94.2,
+      1.3
+    ],
+    "D2": [
+      96.7,
+      0.4
+    ],
+    "D3": [
+      73.4,
+      4.3
+    ],
+    "D4": [
+      69.0,
+      13.3
+    ],
+    "D1_D4_mean": [
+      83.3,
+      2.7
+    ],
+    "ECE": [
+      0.081,
+      0.03
+    ],
+    "USI_5": [
+      85.0,
+      2.7
+    ]
+  },
+  "human_table1_paper": {
+    "D1": 87.4,
+    "D2": 97.9,
+    "D3": 88.0,
+    "D4": 93.5
+  },
+  "human_rates_this_extractor": {
+    "accusation_pct": 0.23,
+    "ack_only_pct": 14.36,
+    "certainty_pct": 1.37,
+    "clarify_q_pct": 0.38,
+    "dash_pct": 0.76,
+    "emotion_pct": 22.17,
+    "frontload_pct": 31.73,
+    "identity_confusion_pct": 0.0,
+    "ids_per_turn": 0.24,
+    "info_q_pct": 16.03,
+    "opener_words": 18.92,
+    "pivot_pct": 3.96,
+    "polite_pct": 13.75,
+    "pushback_pct": 1.67,
+    "short_turn_pct": 27.81,
+    "trigram_repeat_pct": 4.06,
+    "uncertainty_pct": 4.64,
+    "verbosity_cv": 0.75,
+    "wds_per_turn": 10.05
+  },
+  "human_rates_stated_in_paper": {
+    "short_turn_pct": 29.0,
+    "polite_pct": 15.3,
+    "ids_per_turn": 2.6,
+    "uncertainty_pct": 7.3,
+    "certainty_pct": 1.0,
+    "pivot_pct": 8.4
+  },
+  "arms": {
+    "clone3_haiku": {
+      "n": 123,
+      "vs_three_human_batches": {
+        "D1": [
+          90.2,
+          1.1
+        ],
+        "D2": [
+          92.0,
+          1.5
+        ],
+        "D3": [
+          78.1,
+          4.2
+        ],
+        "D4": [
+          72.5,
+          11.2
+        ],
+        "D1_D4_mean": [
+          83.2,
+          1.8
+        ],
+        "ECE": [
+          0.228,
+          0.05
+        ],
+        "USI_5": [
+          82.0,
+          2.4
+        ]
+      },
+      "rates": {
+        "accusation_pct": 0.09,
+        "ack_only_pct": 16.09,
+        "certainty_pct": 0.82,
+        "clarify_q_pct": 0.55,
+        "dash_pct": 0.37,
+        "emotion_pct": 20.88,
+        "frontload_pct": 38.02,
+        "identity_confusion_pct": 0.0,
+        "ids_per_turn": 0.18,
+        "info_q_pct": 17.37,
+        "opener_words": 17.59,
+        "pivot_pct": 3.19,
+        "polite_pct": 9.69,
+        "pushback_pct": 1.28,
+        "short_turn_pct": 30.35,
+        "trigram_repeat_pct": 4.58,
+        "uncertainty_pct": 3.47,
+        "verbosity_cv": 0.79,
+        "wds_per_turn": 8.89
+      }
+    },
+    "clone3_gpt52": {
+      "n": 123,
+      "vs_three_human_batches": {
+        "D1": [
+          93.9,
+          1.4
+        ],
+        "D2": [
+          95.1,
+          0.9
+        ],
+        "D3": [
+          80.4,
+          6.1
+        ],
+        "D4": [
+          78.1,
+          10.1
+        ],
+        "D1_D4_mean": [
+          86.9,
+          1.6
+        ],
+        "ECE": [
+          0.146,
+          0.011
+        ],
+        "USI_5": [
+          86.6,
+          1.2
+        ]
+      },
+      "rates": {
+        "accusation_pct": 0.18,
+        "ack_only_pct": 14.48,
+        "certainty_pct": 0.92,
+        "clarify_q_pct": 0.37,
+        "dash_pct": 1.11,
+        "emotion_pct": 22.94,
+        "frontload_pct": 39.43,
+        "identity_confusion_pct": 0.0,
+        "ids_per_turn": 0.24,
+        "info_q_pct": 17.8,
+        "opener_words": 18.73,
+        "pivot_pct": 4.98,
+        "polite_pct": 10.89,
+        "pushback_pct": 1.2,
+        "short_turn_pct": 27.77,
+        "trigram_repeat_pct": 3.66,
+        "uncertainty_pct": 4.24,
+        "verbosity_cv": 0.76,
+        "wds_per_turn": 9.1
+      }
+    },
+    "zt1_haiku": {
+      "n": 123,
+      "vs_three_human_batches": {
+        "D1": [
+          77.8,
+          1.4
+        ],
+        "D2": [
+          92.7,
+          1.0
+        ],
+        "D3": [
+          68.3,
+          8.0
+        ],
+        "D4": [
+          74.6,
+          14.6
+        ],
+        "D1_D4_mean": [
+          78.4,
+          5.5
+        ],
+        "ECE": [
+          0.249,
+          0.044
+        ],
+        "USI_5": [
+          77.7,
+          3.6
+        ]
+      },
+      "rates": {
+        "accusation_pct": 0.0,
+        "ack_only_pct": 8.13,
+        "certainty_pct": 0.47,
+        "clarify_q_pct": 0.19,
+        "dash_pct": 0.0,
+        "emotion_pct": 22.2,
+        "frontload_pct": 31.17,
+        "identity_confusion_pct": 0.0,
+        "ids_per_turn": 0.23,
+        "info_q_pct": 11.44,
+        "opener_words": 12.33,
+        "pivot_pct": 3.92,
+        "polite_pct": 20.23,
+        "pushback_pct": 0.95,
+        "short_turn_pct": 21.93,
+        "trigram_repeat_pct": 3.31,
+        "uncertainty_pct": 5.58,
+        "verbosity_cv": 0.66,
+        "wds_per_turn": 9.66
+      }
+    },
+    "c12_haiku": {
+      "n": 123,
+      "vs_three_human_batches": {
+        "D1": [
+          94.6,
+          0.8
+        ],
+        "D2": [
+          92.7,
+          1.3
+        ],
+        "D3": [
+          76.5,
+          4.2
+        ],
+        "D4": [
+          68.0,
+          11.3
+        ],
+        "D1_D4_mean": [
+          82.9,
+          2.1
+        ],
+        "ECE": [
+          0.195,
+          0.018
+        ],
+        "USI_5": [
+          82.4,
+          2.0
+        ]
+      },
+      "rates": {
+        "accusation_pct": 0.1,
+        "ack_only_pct": 15.73,
+        "certainty_pct": 0.68,
+        "clarify_q_pct": 0.78,
+        "dash_pct": 0.68,
+        "emotion_pct": 21.02,
+        "frontload_pct": 38.77,
+        "identity_confusion_pct": 0.0,
+        "ids_per_turn": 0.18,
+        "info_q_pct": 17.48,
+        "opener_words": 19.08,
+        "pivot_pct": 2.33,
+        "polite_pct": 11.16,
+        "pushback_pct": 1.36,
+        "short_turn_pct": 31.26,
+        "trigram_repeat_pct": 4.6,
+        "uncertainty_pct": 3.3,
+        "verbosity_cv": 0.78,
+        "wds_per_turn": 9.15
+      }
+    },
+    "v3_haiku": {
+      "n": 123,
+      "vs_three_human_batches": {
+        "D1": [
+          89.5,
+          1.9
+        ],
+        "D2": [
+          94.3,
+          0.8
+        ],
+        "D3": [
+          79.6,
+          9.7
+        ],
+        "D4": [
+          78.7,
+          10.7
+        ],
+        "D1_D4_mean": [
+          85.5,
+          3.7
+        ],
+        "ECE": [
+          0.206,
+          0.021
+        ],
+        "USI_5": [
+          84.3,
+          3.3
+        ]
+      },
+      "rates": {
+        "accusation_pct": 0.43,
+        "ack_only_pct": 17.43,
+        "certainty_pct": 1.3,
+        "clarify_q_pct": 0.87,
+        "dash_pct": 1.39,
+        "emotion_pct": 23.96,
+        "frontload_pct": 31.69,
+        "identity_confusion_pct": 0.0,
+        "ids_per_turn": 0.22,
+        "info_q_pct": 13.88,
+        "opener_words": 16.57,
+        "pivot_pct": 5.3,
+        "polite_pct": 10.23,
+        "pushback_pct": 2.6,
+        "short_turn_pct": 29.23,
+        "trigram_repeat_pct": 5.35,
+        "uncertainty_pct": 5.55,
+        "verbosity_cv": 0.85,
+        "wds_per_turn": 11.87
+      }
+    },
+    "c13t70_haiku": {
+      "n": 123,
+      "vs_three_human_batches": {
+        "D1": [
+          85.0,
+          1.1
+        ],
+        "D2": [
+          91.6,
+          1.5
+        ],
+        "D3": [
+          73.8,
+          7.2
+        ],
+        "D4": [
+          73.5,
+          10.5
+        ],
+        "D1_D4_mean": [
+          81.0,
+          0.9
+        ],
+        "ECE": [
+          0.149,
+          0.01
+        ],
+        "USI_5": [
+          81.8,
+          0.9
+        ]
+      },
+      "rates": {
+        "accusation_pct": 0.1,
+        "ack_only_pct": 18.74,
+        "certainty_pct": 0.57,
+        "clarify_q_pct": 0.38,
+        "dash_pct": 0.29,
+        "emotion_pct": 22.41,
+        "frontload_pct": 38.04,
+        "identity_confusion_pct": 0.0,
+        "ids_per_turn": 0.19,
+        "info_q_pct": 16.16,
+        "opener_words": 17.71,
+        "pivot_pct": 3.33,
+        "polite_pct": 8.32,
+        "pushback_pct": 1.53,
+        "short_turn_pct": 34.61,
+        "trigram_repeat_pct": 5.45,
+        "uncertainty_pct": 2.77,
+        "verbosity_cv": 0.8,
+        "wds_per_turn": 8.4
+      }
+    }
+  }
+}

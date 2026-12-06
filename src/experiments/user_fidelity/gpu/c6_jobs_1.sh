@@ -623,7 +623,7 @@ PYR
       [ $M = clone3 ] || { uv run python -m experiments.user_fidelity.run_gate_rulers --human-dir /opt/p3/ext --user-llm openai/$M --workers 48 --ruler tauusi --tag c14${M}p95 --arms lora --user-llm-args "$VP" --calibration '{"lookup_mask":false}' 2>&1 | flt; sync; }
       PIDS=""
       for t in 1 2 3; do
-        ( gate c14${M}Q$t timeout 7200 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/$M --agent-llm openai/base --agent-llm-args "$AP" --budget-cap-usd 1 --max-concurrency 24 --domains airline retail --per-domain 500 --task-keys-file $GD/heldout_task_keys_tau2.json --seed 36$t --arms lora+c14${M}Qt$t --tag c14_${M}_qwenagent_t$t --user-llm-args "$VP" --calibration "{\"lookup_mask\":false,\"seed\":$t}" ) &
+        ( gate c14${M}Q$t timeout 7200 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/$M --agent-llm openai/base --agent-llm-args "$AP" --budget-cap-usd 1 --max-concurrency 24 --domains airline retail --per-domain 500 --task-keys-file $GD/heldout_task_keys_tau2_v2.json --seed 36$t --arms lora+c14${M}Qt$t --tag c14_${M}_qwenagent_t$t --user-llm-args "$VP" --calibration "{\"lookup_mask\":false,\"seed\":$t}" ) &
         PIDS="$PIDS $!"
       done
       wait $PIDS
