@@ -163,7 +163,7 @@ vllm_install() {
 serve_vllm() { # name=adapter_dir ...
   pkill -f qwen_server.py; pkill -f "vllm serve"; sleep 10
   CUDA_VISIBLE_DEVICES=0 HF_HOME=/opt/hf nohup /opt/vllm/bin/vllm serve Qwen/Qwen3.8-27B-FP8 --port 8001 --served-model-name base \
-    --tensor-parallel-size 1 --max-model-len 16384 --max-num-seqs 96 --gpu-memory-utilization 0.93 \
+    --tensor-parallel-size 1 --max-model-len ${MAXLEN:-16384} --max-num-seqs 96 --gpu-memory-utilization 0.93 \
     --limit-mm-per-prompt '{"image":0,"video":0}' --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_coder \
     --enable-lora --max-lora-rank 16 --lora-modules "$@" > /opt/p3/vllm.log 2>&1 &
   local pid=$! t=0
@@ -608,17 +608,22 @@ PYR
       echo C14_DPO_DONE; date -u
     fi
     wait $PID_SETUP
-    MODS="clone6s=$A/clone6s"; [ -f $A/clone6/DONE ] && MODS="$MODS clone6=$A/clone6"
-    serve_vllm $MODS || { finish; exit 1; }
+    # Owner rule (2026-12-06): Haiku and GPT only in final runs. Gates use the local base model as the agent (no API spend),
+    # with clone3 run under the same agent as the baseline.
+    mkdir -p $A/clone_v3; [ -f $A/clone_v3/adapter_config.json ] || gsutil -q -m cp "$G3/out_usersim-c6-u/adapters/clone_v3/*" $A/clone_v3/
+    MODS="clone3=$A/clone_v3 clone6s=$A/clone6s"; [ -f $A/clone6/DONE ] && MODS="$MODS clone6=$A/clone6"
+    MAXLEN=32768 serve_vllm $MODS || { finish; exit 1; }
     cd /opt/p3/repo/src
     VP='{"api_base":"http://127.0.0.1:8001/v1","api_key":"x","max_tokens":220,"temperature":1.0,"top_p":0.95,"extra_body":{"chat_template_kwargs":{"enable_thinking":false}}}'
+    AP='{"api_base":"http://127.0.0.1:8001/v1","api_key":"x","max_tokens":1024,"temperature":0.0,"extra_body":{"chat_template_kwargs":{"enable_thinking":false}}}'
     GD=experiments/user_fidelity/gpu
-    for M in clone6 clone6s; do
-      [ -f $A/$M/DONE ] || continue
-      uv run python -m experiments.user_fidelity.run_gate_rulers --human-dir /opt/p3/ext --user-llm openai/$M --workers 48 --ruler tauusi --tag c14${M}p95 --arms lora --user-llm-args "$VP" --calibration '{"lookup_mask":false}' 2>&1 | flt; sync
+    for M in clone6 clone6s clone3; do
+      [ -d $A/$M ] || [ $M = clone3 ] || continue
+      [ $M = clone3 ] || [ -f $A/$M/DONE ] || continue
+      [ $M = clone3 ] || { uv run python -m experiments.user_fidelity.run_gate_rulers --human-dir /opt/p3/ext --user-llm openai/$M --workers 48 --ruler tauusi --tag c14${M}p95 --arms lora --user-llm-args "$VP" --calibration '{"lookup_mask":false}' 2>&1 | flt; sync; }
       PIDS=""
       for t in 1 2 3; do
-        ( gate c14${M}H$t timeout 5400 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/$M --agent-llm vbridge/claude-haiku-4-5@20251001 --budget-cap-usd 6 --max-concurrency 32 --domains airline retail --per-domain 500 --task-keys-file $GD/heldout_task_keys_tau2.json --seed 36$t --arms lora+c14${M}Ht$t --tag c14_${M}_haiku_t$t --user-llm-args "$VP" --calibration "{\"lookup_mask\":false,\"seed\":$t}" ) &
+        ( gate c14${M}Q$t timeout 7200 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/$M --agent-llm openai/base --agent-llm-args "$AP" --budget-cap-usd 1 --max-concurrency 24 --domains airline retail --per-domain 500 --task-keys-file $GD/heldout_task_keys_tau2.json --seed 36$t --arms lora+c14${M}Qt$t --tag c14_${M}_qwenagent_t$t --user-llm-args "$VP" --calibration "{\"lookup_mask\":false,\"seed\":$t}" ) &
         PIDS="$PIDS $!"
       done
       wait $PIDS
