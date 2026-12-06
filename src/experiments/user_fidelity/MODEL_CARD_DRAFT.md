@@ -27,6 +27,10 @@ and not for impersonating real people.
 | | Humans | clone3, GPT-5.2 agent | clone3, Haiku 4.5 agent |
 |---|---|---|---|
 | Single-turn text detector accuracy | 0.567 | 0.574 [0.542, 0.603] | same replies |
+| Single-turn embedding detector accuracy | 0.614 | 0.554 | same replies |
+| RoBERTa pair detector, identifiers masked (chance 0.50) | – | 0.586 [0.550, 0.620] | same replies |
+| Conditional TV | 0.112 | 0.073 | same replies |
+| Outcome calibration error (ECE) | 0.094 | 0.098 | 0.149 |
 | USI_5 | 89.2 ± 1.3 | 90.4 ± 0.9 | 87.8 ± 1.4 |
 | Agreement with human majority outcome | 0.717 | 0.707 [0.620, 0.794] | 0.598 [0.500, 0.696] |
 | Outcome correlation r | 0.439 | 0.330 [0.151, 0.514] | 0.293 [0.103, 0.466] |
@@ -36,6 +40,14 @@ and not for impersonating real people.
 Humans in TAU-USI talked to a GPT-5.2 agent, so the GPT-5.2 column is the matched comparison.
 Blind test: one rater picked the simulator in 20 of 40 single-turn pairs.
 Telecom (never seen in training): 336 of 336 user tool calls valid on 40 tasks.
+
+## Companion result: same recipe without TAU-USI
+
+Adapter trained on 6,000 non-TAU-USI rows only, Haiku 4.5 agent, all 164 tasks, 3 trials:
+single-turn text detector 0.608, embedding detector 0.601, USI_5 82.4 ± 1.8, agreement 0.646,
+outcome r 0.371 [0.207, 0.516], whole-conversation AUROC 0.779, telecom 321 of 321 user tool
+calls valid. TAU-USI training mainly improves style match and whole-conversation
+detectability; outcome measures are within each other's intervals.
 
 ## Known limitations
 
