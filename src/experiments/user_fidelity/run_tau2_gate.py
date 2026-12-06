@@ -279,6 +279,12 @@ def main() -> None:
     if args.task_keys_file:
         # restrict to given "domain:task_id" keys (e.g. the clone's training tasks)
         keep = set(json.load(open(args.task_keys_file)))
+        # Guard: a task list must not contain tasks whose human conversations
+        # were used for training (the 6 Dec split error).
+        _tr = Path(__file__).parent / "gpu" / "train_task_keys_tau2.json"
+        if _tr.exists() and not os.environ.get("ALLOW_TRAIN_TASKS"):
+            _leak = keep & set(json.load(open(_tr)))
+            assert not _leak, f"{len(_leak)} task keys are training tasks: {sorted(_leak)[:5]}"
         tasks = {d: [i for i in ids if f"{d}:{i}" in keep] for d, ids in tasks.items()}
         tasks = {d: ids for d, ids in tasks.items() if ids}
     sfile = (
