@@ -1,0 +1,28 @@
+{
+ "calibration_replies": 2608,
+ "heldout_humans": {
+  "replies": 1475,
+  "exact_copy_pct": 0.07,
+  "shares_8gram_pct": 5.69
+ },
+ "clone3_haiku": {
+  "replies": 1173,
+  "exact_copy_pct": 0.34,
+  "shares_8gram_pct": 4.35
+ },
+ "clone3_gpt52": {
+  "replies": 1182,
+  "exact_copy_pct": 0.25,
+  "shares_8gram_pct": 4.99
+ },
+ "zt1_haiku_no_tauusi": {
+  "replies": 1254,
+  "exact_copy_pct": 0.08,
+  "shares_8gram_pct": 3.19
+ },
+ "v3_gemini_no_training": {
+  "replies": 1303,
+  "exact_copy_pct": 0.08,
+  "shares_8gram_pct": 2.92
+ }
+}

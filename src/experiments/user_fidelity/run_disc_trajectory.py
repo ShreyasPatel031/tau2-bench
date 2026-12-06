@@ -176,8 +176,12 @@ def main() -> None:
     ap.add_argument("--human-dir", type=Path, required=True)
     ap.add_argument("--runs", nargs="+", required=True, help="arm=glob ...")
     ap.add_argument("--out-name", default="disc_trajectory.json")
+    ap.add_argument("--task-keys-file", default="", help="JSON list of dom:task keys to keep")
     args = ap.parse_args()
+    keep = set(json.load(open(args.task_keys_file))) if args.task_keys_file else None
     hum = human_trajs(args.human_dir)
+    if keep:
+        hum = [h for h in hum if h["cluster"] in keep]
     Xh = np.array([feats(h["turns"]) for h in hum])
     gh = np.array([h["cluster"] for h in hum])
     report: dict = {"n_human": len(hum), "arms": {}}
@@ -198,8 +202,9 @@ def main() -> None:
     print("[floor]", report["floor_human_vs_human_acc"], flush=True)
 
     for spec in args.runs:
+
         arm, pattern = spec.split("=", 1)
-        sim = sim_trajs(pattern)
+        sim = [s for s in sim_trajs(pattern) if not keep or s["cluster"] in keep]
         if len(sim) < 20:
             print(f"[skip] {arm}: only {len(sim)} trajectories")
             continue

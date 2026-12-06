@@ -114,8 +114,27 @@ same serving configuration, 92 held-out keys, Haiku 4.5 agent, 3 trials.
 zt1 detail: D1 78.4, D2 92.9, D3 69.8, D4 87.8, ECE 0.185; reply has a value when asked 32.9%
 (humans 23.3%). Reading: without TAU-USI the recipe is close on the single-turn text ruler but
 misses the TV, USI_5 and trajectory bars; the TAU-USI calibration half buys about 6 USI points
-and 0.12 trajectory AUROC. Outcome r is higher for zt1 but the intervals overlap. The clone3
-trajectory AUROC row uses all 164 tasks (492 conversations); zt1 uses the 92 held-out keys.
+and 0.12 trajectory AUROC. Outcome r is higher for zt1 but the intervals overlap. With every arm restricted to the
+92 held-out keys, trajectory AUROC is 0.647 (clone3, Haiku), 0.622 (clone3, GPT-5.2) and 0.780
+(zt1); the 0.662 in the table is clone3 on all 164 tasks.
+
+## Memorisation check
+
+`run_memorisation_check.py`: simulator replies of 8+ words on held-out tasks against the 2,608
+calibration-half participant replies the adapter was trained on. Reference: held-out
+participants against the same calibration replies.
+
+| Replies (8+ words) | n | exact copy of a training reply | shares an 8-gram with training |
+|---|---|---|---|
+| Held-out participants | 1,475 | 0.07% | 5.7% |
+| clone3, Haiku agent | 1,173 | 0.34% | 4.4% |
+| clone3, GPT-5.2 agent | 1,182 | 0.25% | 5.0% |
+| zt1 (never saw TAU-USI) | 1,254 | 0.08% | 3.2% |
+| v3 Gemini (no training) | 1,303 | 0.08% | 2.9% |
+
+clone3 shares long phrases with the training replies no more often than held-out participants
+do. Exact copies are 3-4 replies per 1,200, above the 1 per 1,300 of untrained arms; small, but
+not zero.
 
 ## Bar status
 
