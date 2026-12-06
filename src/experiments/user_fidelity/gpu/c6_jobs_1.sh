@@ -583,6 +583,29 @@ PYR
     echo C13_DONE; date -u
     finish; exit 0
     ;;
+  usersim-c15-a)
+    # C15: clone3 with the matched GPT-5.2 agent on the 37 unseen tasks not covered by C10 (owner go, 6 Dec).
+    grep -q '^C15_DONE' /opt/p3/run.log && { finish; exit 0; }
+    cd /opt/p3; setup_repo; vllm_install
+    mkdir -p $A/clone_v3; [ -f $A/clone_v3/adapter_config.json ] || gsutil -q -m cp "$G3/out_usersim-c6-u/adapters/clone_v3/*" $A/clone_v3/
+    serve_vllm clone3=$A/clone_v3 || { finish; exit 1; }
+    cd /opt/p3/repo/src
+    GD=experiments/user_fidelity/gpu
+    VP='{"api_base":"http://127.0.0.1:8001/v1","api_key":"x","max_tokens":220,"temperature":1.0,"top_p":0.95,"extra_body":{"chat_template_kwargs":{"enable_thinking":false}}}'
+    set +x
+    OAI=$(gcloud secrets versions access latest --secret usersim-openai-key 2>/dev/null)
+    AG='{"extra_body":{"prompt_cache_key":"tau2-usersim-c10","prompt_cache_retention":"24h"}}'
+    if [ -n "$OAI" ]; then
+      for t in 1 2 3; do
+        ( OPENAI_API_KEY="$OAI" gate c15gG$t timeout 5400 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/clone3 --agent-llm openai/gpt-5.2 --agent-llm-args $AG --budget-cap-usd 5 --max-concurrency 8 --domains airline retail --per-domain 500 --seed 32$t --arms lora+c15gGt$t --tag c15_gpt52_t$t --task-keys-file $GD/heldout_task_keys_tau2_rest37.json --user-llm-args "$VP" --calibration "{\"lookup_mask\":false,\"seed\":$t}" ) &
+      done; wait
+      uv run python $GD/openai_cost.py "experiments/user_fidelity/results/gate45/runs/gate_lora+c15gGt*" 2>&1 | grep OPENAI_COST
+    else echo C15_KEY_ABSENT; fi
+    unset OAI; set -x
+    gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+    echo C15_DONE; date -u
+    finish; exit 0
+    ;;
   usersim-c14-a)
     # C14: SFT on the combined mix (non-TAU-USI scenario-conditioned rows + TAU-USI calibration half), then the
     # same 144-pair preference round as clone3. Tests whether broader scenario coverage lifts outcome alignment.
