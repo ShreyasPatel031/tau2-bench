@@ -556,5 +556,32 @@ PYR
     echo ZTE_DONE; date -u
     finish; exit 0
     ;;
+  usersim-c13-a)
+    # C13: sampling sweep on frozen clone3 (no training). Does a lower temperature make outcomes more task-determined
+    # without losing the style match? Ruler + held-out Haiku x3 per setting.
+    grep -q '^C13_DONE' /opt/p3/run.log && { finish; exit 0; }
+    cd /opt/p3; setup_repo; vllm_install
+    mkdir -p $A/clone_v3; [ -f $A/clone_v3/adapter_config.json ] || gsutil -q -m cp "$G3/out_usersim-c6-u/adapters/clone_v3/*" $A/clone_v3/
+    serve_vllm clone3=$A/clone_v3 || { finish; exit 1; }
+    cd /opt/p3/repo/src
+    GD=experiments/user_fidelity/gpu
+    for cfg in "t70 0.7 0.9" "t85 0.85 0.9"; do
+      set -- $cfg; N=$1; T=$2; P=$3
+      grep -q "^C13_${N}_DONE" /opt/p3/run.log && continue
+      VP="{\"api_base\":\"http://127.0.0.1:8001/v1\",\"api_key\":\"x\",\"max_tokens\":220,\"temperature\":$T,\"top_p\":$P,\"extra_body\":{\"chat_template_kwargs\":{\"enable_thinking\":false}}}"
+      uv run python -m experiments.user_fidelity.run_gate_rulers --human-dir /opt/p3/ext --user-llm openai/clone3 --workers 48 --ruler tauusi --tag c13clone3$N --arms lora --user-llm-args "$VP" --calibration '{"lookup_mask":false}' 2>&1 | flt; sync
+      PIDS=""
+      for t in 1 2 3; do
+        ( gate c13${N}H$t timeout 5400 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/clone3 --agent-llm vbridge/claude-haiku-4-5@20251001 --budget-cap-usd 6 --max-concurrency 32 --domains airline retail --per-domain 500 --task-keys-file $GD/heldout_task_keys_tau2.json --seed 35$t --arms lora+c13${N}Ht$t --tag c13_${N}_haiku_t$t --user-llm-args "$VP" --calibration "{\"lookup_mask\":false,\"seed\":$t}" ) &
+        PIDS="$PIDS $!"
+      done
+      wait $PIDS
+      gsutil -q -m rsync -r /opt/p3/out $G3/out_$SHARD
+      echo "C13_${N}_DONE"; date -u
+    done
+    pkill -f "vllm serve"
+    echo C13_DONE; date -u
+    finish; exit 0
+    ;;
 esac
 # c10 full run: pilot 0.076 USD/sim, cache hit 0.84
