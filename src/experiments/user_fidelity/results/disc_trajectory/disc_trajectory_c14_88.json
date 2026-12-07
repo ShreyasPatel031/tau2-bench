@@ -1,0 +1,43 @@
+{
+  "n_human": 264,
+  "arms": {
+    "clone6_qwen": {
+      "n_sim": 138,
+      "n_human_matched": 264,
+      "accuracy": 0.721,
+      "balanced_accuracy": 0.665,
+      "auroc": 0.778,
+      "accuracy_ci95": [
+        0.672,
+        0.769
+      ],
+      "sim_turns_mean": 8.3,
+      "human_turns_mean": 10.17,
+      "sim_words_per_turn": 10.8,
+      "human_words_per_turn": 10.6,
+      "sim_first_id_turn": 1.36,
+      "human_first_id_turn": 1.28
+    },
+    "clone3_qwen": {
+      "n_sim": 138,
+      "n_human_matched": 264,
+      "accuracy": 0.754,
+      "balanced_accuracy": 0.704,
+      "auroc": 0.781,
+      "accuracy_ci95": [
+        0.709,
+        0.795
+      ],
+      "sim_turns_mean": 9.5,
+      "human_turns_mean": 10.17,
+      "sim_words_per_turn": 10.2,
+      "human_words_per_turn": 10.6,
+      "sim_first_id_turn": 1.43,
+      "human_first_id_turn": 1.28
+    }
+  },
+  "floor_human_vs_human_acc": {
+    "mean": 0.493,
+    "p95": 0.546
+  }
+}

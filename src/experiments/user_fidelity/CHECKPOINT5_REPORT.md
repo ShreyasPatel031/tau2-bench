@@ -330,3 +330,31 @@ scored together with C10 on `heldout_task_keys_tau2_v2.json` (264 conversations)
 r passes the 0.35 target and its interval contains the human value. The trajectory detector is
 above the floor on 88 tasks (0.622); the 0.542 on the 51-task subset did not hold. Conversations
 remain about 1.7 user turns shorter than humans'.
+
+## C14 (clone6): combined-mix retraining — not adopted (7 Dec)
+
+Antigravity trained clone6: SFT on `c14_mix_train.jsonl` (stopped by the 4.5 h cap at 7,616 of
+10,403 rows) plus the same 144-pair preference round as clone3. Its own evaluation timed out with
+only the airline half complete; C16 reran the retail half (63 tasks, 1 trial). Agent for both
+models is the local base Qwen3.8-27B (no API spend), so these numbers compare clone6 with clone3
+only; they are not comparable with the GPT-5.2 or Haiku tables.
+
+| 88 unseen tasks, local Qwen agent (airline 3 trials, retail 1 trial) | Humans | clone3 | clone6 |
+|---|---|---|---|
+| Agreement with human majority | 0.701 | 0.568 [0.47, 0.66] | 0.602 [0.50, 0.69] |
+| Per-task outcome r | 0.449 | 0.143 [-0.06, 0.35] | 0.259 [0.05, 0.46] |
+| Pass rate | 0.629 | 0.602 | 0.598 |
+| USI_5 | 88.6 | 84.7 ± 3.1 | 85.3 ± 2.0 |
+| Trajectory AUROC | 0.50 | 0.781 | 0.778 |
+| User turns | 10.2 | 9.5 | 8.3 |
+| Single replies: text / embedding detector, TV (floor 0.567 / 0.614 / 0.112) | – | 0.574 / 0.554 / 0.073 | 0.620 / 0.597 / 0.085 |
+
+By domain the direction flips: airline (25 tasks, 3 trials) r 0.730 for clone3 vs 0.519 for
+clone6, agreement 0.84 vs 0.64, AUROC 0.634 vs 0.721; retail (63 tasks, 1 trial) r -0.049 vs
+0.163, agreement 0.46 vs 0.59, AUROC 0.831 vs 0.866. Intervals overlap everywhere. clone6 is
+clearly worse on single replies and has shorter conversations (8.3 vs 9.5 turns), the opposite of
+what is needed. Decision: keep clone3.
+
+Method note: with the local agent clone3 scores r 0.143 and AUROC 0.781, against 0.392 and 0.622
+with GPT-5.2 on the same tasks. The free local-agent gate is a weak proxy for the matched-agent
+result and cannot by itself accept or reject a candidate on outcome measures.
