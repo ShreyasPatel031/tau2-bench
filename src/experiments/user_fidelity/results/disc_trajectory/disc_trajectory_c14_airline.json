@@ -1,0 +1,60 @@
+{
+  "n_human": 264,
+  "arms": {
+    "clone6_qwen": {
+      "n_sim": 75,
+      "n_human_matched": 75,
+      "accuracy": 0.66,
+      "balanced_accuracy": 0.66,
+      "auroc": 0.721,
+      "accuracy_ci95": [
+        0.593,
+        0.733
+      ],
+      "sim_turns_mean": 7.8,
+      "human_turns_mean": 10.12,
+      "sim_words_per_turn": 12.4,
+      "human_words_per_turn": 11.8,
+      "sim_first_id_turn": 1.0,
+      "human_first_id_turn": 1.36
+    },
+    "clone3_qwen": {
+      "n_sim": 75,
+      "n_human_matched": 75,
+      "accuracy": 0.62,
+      "balanced_accuracy": 0.62,
+      "auroc": 0.634,
+      "accuracy_ci95": [
+        0.553,
+        0.687
+      ],
+      "sim_turns_mean": 9.56,
+      "human_turns_mean": 10.12,
+      "sim_words_per_turn": 11.6,
+      "human_words_per_turn": 11.8,
+      "sim_first_id_turn": 1.13,
+      "human_first_id_turn": 1.36
+    },
+    "clone3_gpt52": {
+      "n_sim": 75,
+      "n_human_matched": 75,
+      "accuracy": 0.64,
+      "balanced_accuracy": 0.64,
+      "auroc": 0.664,
+      "accuracy_ci95": [
+        0.56,
+        0.72
+      ],
+      "sim_turns_mean": 8.51,
+      "human_turns_mean": 10.12,
+      "sim_words_per_turn": 13.1,
+      "human_words_per_turn": 11.8,
+      "sim_first_id_turn": 0.91,
+      "human_first_id_turn": 1.36
+    }
+  },
+  "floor_human_vs_human_acc": {
+    "mean": 0.493,
+    "p95": 0.546
+  }
+}

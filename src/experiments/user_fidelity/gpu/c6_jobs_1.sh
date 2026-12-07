@@ -606,6 +606,29 @@ PYR
     echo C15_DONE; date -u
     finish; exit 0
     ;;
+  usersim-c16-a)
+    # C16: finish the C14 gate. Retail half of the 88 unseen tasks, clone6 vs clone3, local base agent (no API spend).
+    grep -q '^C16_DONE' /opt/p3/run.log && { finish; exit 0; }
+    cd /opt/p3; setup_repo; vllm_install
+    mkdir -p $A/clone_v3 $A/clone6
+    [ -f $A/clone_v3/adapter_config.json ] || gsutil -q -m cp "$G3/out_usersim-c6-u/adapters/clone_v3/*" $A/clone_v3/
+    [ -f $A/clone6/adapter_config.json ] || gsutil -q -m cp "$G3/out_usersim-c14-4g/adapters/clone6/*" $A/clone6/
+    MAXLEN=32768 serve_vllm clone3=$A/clone_v3 clone6=$A/clone6 || { finish; exit 1; }
+    cd /opt/p3/repo/src
+    GD=experiments/user_fidelity/gpu
+    VP='{"api_base":"http://127.0.0.1:8001/v1","api_key":"x","max_tokens":220,"temperature":1.0,"top_p":0.95,"extra_body":{"chat_template_kwargs":{"enable_thinking":false}}}'
+    AP='{"api_base":"http://127.0.0.1:8001/v1","api_key":"x","max_tokens":1024,"temperature":0.0,"extra_body":{"chat_template_kwargs":{"enable_thinking":false}}}'
+    for t in 1 2 3; do
+      grep -q "^C16_T${t}_DONE" /opt/p3/run.log && continue
+      for M in clone6 clone3; do
+        ( gate c16${M}R$t timeout 10800 uv run python -m experiments.user_fidelity.run_tau2_gate --user-llm openai/$M --agent-llm openai/base --agent-llm-args "$AP" --budget-cap-usd 1 --max-concurrency 16 --domains retail --per-domain 500 --task-keys-file $GD/heldout_task_keys_tau2_v2_retail.json --seed 36$t --arms lora+c16${M}Rt$t --tag c16_${M}_qwenagent_t$t --user-llm-args "$VP" --calibration "{\"lookup_mask\":false,\"seed\":$t}" ) &
+      done; wait
+      echo C16_T${t}_DONE; date -u
+      [ "$(gsutil cat $G3/c16_stop 2>/dev/null | head -1)" = stop ] && break
+    done
+    echo C16_DONE; date -u
+    finish; exit 0
+    ;;
   usersim-c14-a)
     # C14: SFT on the combined mix (non-TAU-USI scenario-conditioned rows + TAU-USI calibration half), then the
     # same 144-pair preference round as clone3. Tests whether broader scenario coverage lifts outcome alignment.
